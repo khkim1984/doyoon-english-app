@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 공룡섬 영어 탐험대 v2.3</title>
+<title>도윤이의 공룡섬 영어 탐험대 v2.4</title>
 <style>
   :root {
     --jungle-dark: #133827;
@@ -728,13 +728,13 @@
     </button>
   </nav>
 
-  <!-- 부모님 확인 모달 -->
+  <!-- 부모님 확인 모달 (난수 비밀번호 적용) -->
   <div class="modal-backdrop" id="parentModal">
     <div class="modal-card">
       <h3 style="margin-top:0;">🔒 학부모 확인 모드</h3>
       <div id="gateQuestionArea">
-        <p>부모님 확인을 위해 문제를 풀어주세요.<br><strong style="font-size:1.4rem;">7 × 8 = ?</strong></p>
-        <input type="number" id="gateAnswer" class="modal-input" placeholder="정답">
+        <p>부모님 확인을 위해 문제를 풀어주세요.<br><strong id="gateQuestionText" style="font-size:1.5rem; color:#1B5E3A;">7 × 8 = ?</strong></p>
+        <input type="number" id="gateAnswer" class="modal-input" placeholder="정답" onkeyup="if(event.key==='Enter') checkParentGate()">
         <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
           <button class="tool-btn" onclick="closeParentGate()">취소</button>
           <button class="tool-btn" style="background:#2E8B57; color:white;" onclick="checkParentGate()">확인</button>
@@ -885,7 +885,7 @@
   };
 
   try {
-    var saved = JSON.parse(localStorage.getItem("doyoon_dino_app_v2_3"));
+    var saved = JSON.parse(localStorage.getItem("doyoon_dino_app_v2_4"));
     if (saved && typeof saved === "object") {
       state.dayIndex = Number(saved.dayIndex) || 0;
       state.stars = typeof saved.stars === "number" ? saved.stars : 3;
@@ -896,7 +896,7 @@
   } catch (e) {}
 
   function saveState() {
-    try { localStorage.setItem("doyoon_dino_app_v2_3", JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem("doyoon_dino_app_v2_4", JSON.stringify(state)); } catch (e) {}
     document.getElementById("starCount").textContent = state.stars;
     var ranks = ["새싹 공룡 탐험가", "정글 화석 발굴대원", "티라노 수호 대장", "전설의 공룡섬 마스터"];
     document.getElementById("rankLabel").textContent = ranks[Math.min(3, Math.floor(state.completedDays / 5))];
@@ -1072,9 +1072,7 @@
     saveState();
   }
 
-  // ==========================================
   // STEP 1: 5회 따라 쓰기 및 점선 커버리지 정확도 판정
-  // ==========================================
   var isDrawing = false;
   var traceRound = 1;
   var targetMask = null;
@@ -1126,7 +1124,6 @@
     var h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // 1) 보이지 않는 기준 글자 마스크 생성 (정확도 채점용)
     var maskCanvas = document.createElement("canvas");
     maskCanvas.width = w;
     maskCanvas.height = h;
@@ -1148,7 +1145,6 @@
       }
     }
 
-    // 2) 화면에 보일 점선 가이드 그리기
     ctx.save();
     ctx.font = "900 130px 'Apple SD Gothic Neo', sans-serif";
     ctx.textAlign = "center";
@@ -1159,7 +1155,6 @@
     ctx.strokeText(letter + " " + letter.toLowerCase(), w / 2, h / 2 + 6);
     ctx.restore();
 
-    // 3) 사용자 그리기 펜 설정
     ctx.strokeStyle = "#2E8B57";
     ctx.lineWidth = 14;
     ctx.lineCap = "round";
@@ -1562,11 +1557,20 @@
     speakKorean("우와! 공룡알에서 새로운 친구가 태어났어요!");
   }
 
+  // 학부모 확인 모드 (5 이상 난수 두 개 곱셈 비밀번호)
+  var gateExpectedAnswer = 56;
+
   function openParentGate() {
+    var num1 = Math.floor(Math.random() * 5) + 5; // 5 ~ 9
+    var num2 = Math.floor(Math.random() * 5) + 5; // 5 ~ 9
+    gateExpectedAnswer = num1 * num2;
+
+    document.getElementById("gateQuestionText").textContent = num1 + " × " + num2 + " = ?";
     document.getElementById("gateQuestionArea").style.display = "block";
     document.getElementById("parentDashboardArea").style.display = "none";
     document.getElementById("gateAnswer").value = "";
     document.getElementById("parentModal").classList.add("show");
+    setTimeout(function() { document.getElementById("gateAnswer").focus(); }, 100);
   }
 
   function closeParentGate() {
@@ -1574,7 +1578,8 @@
   }
 
   function checkParentGate() {
-    if (document.getElementById("gateAnswer").value.trim() === "56") {
+    var userVal = Number(document.getElementById("gateAnswer").value.trim());
+    if (userVal === gateExpectedAnswer) {
       var currentDay = (state.dayIndex % CURRICULUM.length) + 1;
       var lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
       document.getElementById("gateQuestionArea").style.display = "none";
@@ -1615,7 +1620,7 @@
 
   function resetProgress() {
     if (confirm("도윤이의 공룡섬 탐험 기록과 보석 개수를 초기화할까요?")) {
-      localStorage.removeItem("doyoon_dino_app_v2_3");
+      localStorage.removeItem("doyoon_dino_app_v2_4");
       location.reload();
     }
   }
