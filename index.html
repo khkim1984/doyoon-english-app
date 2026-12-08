@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 신나는 15분 영어 놀이</title>
+<title>도윤이의 신나는 15분 영어 놀이 v1.2</title>
 <style>
   :root {
     --primary: #4A90E2;
@@ -35,7 +35,6 @@
     overflow: hidden;
   }
 
-  /* 상단 헤더 */
   header {
     background: var(--card);
     padding: 12px 20px;
@@ -69,7 +68,7 @@
   .header-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .star-counter {
@@ -93,15 +92,14 @@
     cursor: pointer;
   }
 
-  /* 메인 컨텐츠 영역 */
   main {
     flex: 1;
     overflow-y: auto;
-    padding: 20px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   .screen {
@@ -110,7 +108,8 @@
     max-width: 600px;
     flex-direction: column;
     align-items: center;
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn 0.25s ease;
+    margin: auto 0;
   }
 
   .screen.active {
@@ -122,12 +121,11 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* 홈 화면 */
   .mission-card {
     background: var(--card);
     width: 100%;
     border-radius: 28px;
-    padding: 30px 24px;
+    padding: 28px 22px;
     text-align: center;
     box-shadow: 0 10px 25px rgba(74, 144, 226, 0.12);
     border: 3px solid #E3F2FD;
@@ -141,13 +139,13 @@
     padding: 6px 16px;
     border-radius: 20px;
     font-size: 1rem;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .mission-title {
-    font-size: 1.8rem;
+    font-size: 1.7rem;
     font-weight: 900;
-    margin: 8px 0 20px;
+    margin: 8px 0 18px;
     color: var(--text);
   }
 
@@ -155,15 +153,15 @@
     display: flex;
     justify-content: center;
     gap: 8px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
     flex-wrap: wrap;
   }
 
   .pill {
     background: #F1F5F9;
-    padding: 8px 14px;
+    padding: 8px 12px;
     border-radius: 14px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
     color: #64748B;
   }
@@ -173,18 +171,18 @@
     color: white;
     border: none;
     width: 100%;
-    padding: 22px;
+    padding: 20px;
     border-radius: 22px;
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 8px 0 #24568A;
+    box-shadow: 0 7px 0 #24568A;
     transition: transform 0.1s;
   }
 
   .big-start-btn:active {
     transform: translateY(4px);
-    box-shadow: 0 4px 0 #24568A;
+    box-shadow: 0 3px 0 #24568A;
   }
 
   /* 학습 공통 상단바 */
@@ -193,7 +191,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     gap: 12px;
   }
 
@@ -201,17 +199,17 @@
     background: #FFE5E5;
     color: var(--danger);
     border: none;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 900;
     cursor: pointer;
   }
 
   .progress-wrap {
     flex: 1;
-    height: 16px;
+    height: 14px;
     background: #E2E8F0;
     border-radius: 10px;
     overflow: hidden;
@@ -224,48 +222,89 @@
     transition: width 0.3s ease;
   }
 
-  /* 파닉스 & 단어 카드 */
+  /* 손가락 따라 쓰기 캔버스 영역 */
+  .trace-box {
+    background: var(--card);
+    width: 100%;
+    border-radius: 28px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 200px;
+    margin: 12px auto;
+    background: #FFFDF7;
+    border: 3px dashed #CBD5E1;
+    border-radius: 20px;
+    touch-action: none;
+  }
+
+  #traceCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    cursor: crosshair;
+  }
+
+  .trace-tools {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .tool-btn {
+    background: #F1F5F9;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  /* 단어 카드 */
   .flash-card {
     background: var(--card);
     width: 100%;
     border-radius: 28px;
-    padding: 28px 20px;
+    padding: 24px 18px;
     text-align: center;
     box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-    margin-bottom: 20px;
-    position: relative;
+    margin-bottom: 16px;
   }
 
   .step-badge {
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 800;
     color: var(--secondary);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .card-emoji {
-    font-size: 6.5rem;
+    font-size: 6rem;
     line-height: 1.1;
-    margin: 10px 0;
+    margin: 8px 0;
     cursor: pointer;
-    transition: transform 0.2s;
-  }
-
-  .card-emoji:active {
-    transform: scale(1.15);
   }
 
   .card-word {
-    font-size: 3rem;
+    font-size: 2.9rem;
     font-weight: 900;
     color: var(--primary);
     letter-spacing: 1px;
     margin: 6px 0;
   }
 
-  .phonics-highlight {
+  .first-letter {
     color: var(--danger);
-    text-decoration: underline;
   }
 
   .card-meaning {
@@ -274,49 +313,44 @@
     padding: 6px 18px;
     background: #F1F5F9;
     border-radius: 14px;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: bold;
     color: #475569;
     cursor: pointer;
   }
 
-  /* 컨트롤 버튼 그룹 */
   .control-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 10px;
     width: 100%;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .ctrl-btn {
     border: none;
-    border-radius: 20px;
-    padding: 16px 8px;
-    font-size: 1.05rem;
+    border-radius: 18px;
+    padding: 14px 6px;
+    font-size: 1rem;
     font-weight: 800;
     color: white;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.15);
+    gap: 4px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
   }
 
-  .ctrl-btn:active {
-    transform: translateY(3px);
-  }
-
+  .ctrl-btn:active { transform: translateY(3px); }
   .btn-normal { background: #4A90E2; }
   .btn-slow { background: #2EC4B6; }
   .btn-mic { background: #FF9F1C; }
   .btn-mic.listening { background: #E71D36; animation: pulse 1s infinite; }
 
   @keyframes pulse {
-    0% { transform: scale(1); }
+    0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
   }
 
   .next-btn {
@@ -324,30 +358,30 @@
     background: var(--text);
     color: white;
     border: none;
-    padding: 18px;
-    border-radius: 20px;
-    font-size: 1.3rem;
+    padding: 16px;
+    border-radius: 18px;
+    font-size: 1.25rem;
     font-weight: 800;
     cursor: pointer;
   }
 
   .mic-feedback {
-    min-height: 28px;
+    min-height: 26px;
     font-weight: 800;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: var(--success);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     text-align: center;
   }
 
-  /* 미니게임 2x2 그리드 */
+  /* 미니게임 1: 그림 찾기 */
   .quiz-prompt {
     background: var(--card);
     width: 100%;
-    padding: 18px;
+    padding: 16px;
     border-radius: 22px;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   }
 
@@ -355,37 +389,33 @@
     background: var(--primary);
     color: white;
     border: none;
-    padding: 14px 28px;
+    padding: 12px 24px;
     border-radius: 30px;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 5px 0 var(--primary-dark);
+    box-shadow: 0 4px 0 var(--primary-dark);
   }
 
   .quiz-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 12px;
     width: 100%;
   }
 
   .quiz-option {
     background: var(--card);
     border: 4px solid #E2E8F0;
-    border-radius: 24px;
-    padding: 22px 10px;
+    border-radius: 22px;
+    padding: 18px 8px;
     text-align: center;
     cursor: pointer;
     transition: all 0.15s;
   }
 
-  .quiz-option:active {
-    transform: scale(0.96);
-  }
-
   .quiz-option .opt-emoji {
-    font-size: 4.5rem;
+    font-size: 4.2rem;
     display: block;
   }
 
@@ -406,12 +436,52 @@
     75% { transform: translateX(8px); }
   }
 
+  /* 미니게임 2: 카드 짝맞추기 (4쌍 8장) */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  .mem-card {
+    background: var(--primary);
+    color: white;
+    height: 95px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--primary-dark);
+    transition: transform 0.2s, background 0.2s;
+    padding: 4px;
+    text-align: center;
+    word-break: break-word;
+  }
+
+  .mem-card.flipped {
+    background: white;
+    color: var(--text);
+    border: 3px solid var(--primary);
+    box-shadow: none;
+  }
+
+  .mem-card.matched {
+    background: #E0F7FA;
+    color: var(--success);
+    border: 3px solid var(--success);
+    box-shadow: none;
+  }
+
   /* 완료 화면 */
   .reward-box {
     background: var(--card);
     width: 100%;
     border-radius: 28px;
-    padding: 32px 20px;
+    padding: 28px 18px;
     text-align: center;
     box-shadow: 0 10px 30px rgba(0,0,0,0.08);
   }
@@ -421,44 +491,42 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin: 20px 0;
+    margin: 16px 0;
   }
 
   .summary-chip {
     background: #F1F5F9;
-    padding: 8px 14px;
+    padding: 8px 12px;
     border-radius: 14px;
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
 
-  /* 스티커북 & 놀이터 탭 */
+  /* 스티커북 */
   .sticker-board {
     background: linear-gradient(180deg, #A8E6CF 0%, #DCEDC1 100%);
     width: 100%;
-    min-height: 260px;
+    min-height: 220px;
     border-radius: 24px;
-    padding: 16px;
+    padding: 14px;
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
     align-content: flex-start;
     justify-content: center;
     border: 4px solid white;
-    box-shadow: inset 0 2px 10px rgba(0,0,0,0.08);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .sticker-item {
-    font-size: 3.5rem;
-    background: rgba(255,255,255,0.75);
-    width: 76px;
-    height: 76px;
-    border-radius: 20px;
+    font-size: 3.2rem;
+    background: rgba(255,255,255,0.8);
+    width: 70px;
+    height: 70px;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
   }
 
   /* 하단 네비게이션 */
@@ -466,7 +534,7 @@
     background: var(--card);
     display: flex;
     justify-content: space-around;
-    padding: 10px 0 14px;
+    padding: 8px 0 12px;
     box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
   }
 
@@ -476,12 +544,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    font-size: 0.95rem;
+    gap: 3px;
+    font-size: 0.9rem;
     font-weight: 800;
     color: var(--muted);
     cursor: pointer;
-    padding: 6px 16px;
+    padding: 6px 14px;
     border-radius: 14px;
   }
 
@@ -490,49 +558,57 @@
     background: #E3F2FD;
   }
 
-  .nav-icon {
-    font-size: 1.5rem;
-  }
+  .nav-icon { font-size: 1.4rem; }
 
-  /* 모달 (학부모 확인) */
+  /* 모달 */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.55);
     z-index: 100;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
   }
 
-  .modal-backdrop.show {
-    display: flex;
-  }
+  .modal-backdrop.show { display: flex; }
 
   .modal-card {
     background: white;
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
     border-radius: 24px;
-    padding: 24px;
+    padding: 22px;
     text-align: center;
   }
 
   .modal-input {
     width: 120px;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     text-align: center;
     padding: 8px;
     border: 2px solid var(--primary);
     border-radius: 12px;
-    margin: 12px 0;
+    margin: 10px 0;
+  }
+
+  .sync-textarea {
+    width: 100%;
+    height: 64px;
+    font-size: 0.8rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 8px;
+    margin: 6px 0;
+    resize: none;
   }
 </style>
 </head>
 <body>
 
-  <!-- 상단 바 -->
   <header>
     <div class="profile-badge">
       <div class="avatar">🦖</div>
@@ -544,36 +620,56 @@
     </div>
   </header>
 
-  <!-- 메인 화면 영역 -->
   <main>
     <!-- 1. 홈 화면 -->
     <section id="screen-home" class="screen active">
       <div class="mission-card">
-        <div class="day-tag" id="dayLabel">Day 1 · 15분 파닉스 루틴</div>
-        <h1 class="mission-title" id="missionTitle">알파벳 B와 첫소리 친구들</h1>
+        <div class="day-tag" id="dayLabel">Day 1 / 26 · 15분 파닉스 루틴</div>
+        <h1 class="mission-title" id="missionTitle">알파벳 A와 첫소리 친구들</h1>
         <div class="step-pills">
-          <span class="pill">1. 파닉스 소리</span>
+          <span class="pill">1. 소리 & 따라쓰기</span>
           <span class="pill">2. 영단어 5개</span>
-          <span class="pill">3. 그림 찾기 게임</span>
+          <span class="pill" id="gameTypePill">3. 그림 찾기 게임</span>
         </div>
         <button class="big-start-btn" onclick="startMission()">오늘의 미션 시작하기 ▶</button>
       </div>
     </section>
 
-    <!-- 2. 파닉스 & 단어 학습 화면 -->
+    <!-- 2-1. Step 1: 파닉스 소리 + 손가락 따라 쓰기 -->
+    <section id="screen-trace" class="screen">
+      <div class="study-header">
+        <button class="close-btn" onclick="goHome()">✕</button>
+        <div class="progress-wrap"><div class="progress-bar" style="width:15%;"></div></div>
+        <span style="font-weight:800; color:#64748B;">STEP 1</span>
+      </div>
+
+      <div class="trace-box">
+        <div class="step-badge">STEP 1 · 소리를 듣고 손가락으로 따라 써요!</div>
+        <div style="font-size:1.6rem; font-weight:900; color:var(--primary);" id="traceTitle">A a - Apple (사과)</div>
+        <div class="canvas-wrapper">
+          <canvas id="traceCanvas" width="340" height="200"></canvas>
+        </div>
+        <div class="trace-tools">
+          <button class="tool-btn" onclick="playTraceAudio()">🔊 소리 다시 듣기</button>
+          <button class="tool-btn" onclick="clearTraceCanvas()">🧹 지우고 다시 쓰기</button>
+        </div>
+      </div>
+
+      <button class="next-btn" onclick="startWordCards()">다 썼어요! 단어 배우기 ➔</button>
+    </section>
+
+    <!-- 2-2. Step 2: 영단어 5개 카드 학습 -->
     <section id="screen-study" class="screen">
       <div class="study-header">
         <button class="close-btn" onclick="goHome()">✕</button>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="studyProgress"></div>
-        </div>
-        <span id="studyStepText" style="font-weight:800; color:#64748B;">1/6</span>
+        <div class="progress-wrap"><div class="progress-bar" id="studyProgress"></div></div>
+        <span id="studyStepText" style="font-weight:800; color:#64748B;">1/5</span>
       </div>
 
       <div class="flash-card">
-        <div class="step-badge" id="cardStageLabel">STEP 1 · 파닉스 음가 익히기</div>
-        <div class="card-emoji" id="cardEmoji" onclick="speakCurrent(1.0)">🏀</div>
-        <div class="card-word" id="cardWord">Ball</div>
+        <div class="step-badge" id="cardStageLabel">STEP 2 · 오늘의 영단어 (1/5)</div>
+        <div class="card-emoji" id="cardEmoji" onclick="speakCurrent(1.0)">🍎</div>
+        <div class="card-word" id="cardWord"><span class="first-letter">A</span>pple</div>
         <div class="card-meaning" id="cardMeaning" onclick="toggleMeaning()">터치해서 뜻 보기</div>
       </div>
 
@@ -581,29 +677,27 @@
 
       <div class="control-grid">
         <button class="ctrl-btn btn-normal" onclick="speakCurrent(1.0)">
-          <span style="font-size:1.6rem;">🔊</span>
+          <span style="font-size:1.5rem;">🔊</span>
           <span>다시 듣기</span>
         </button>
         <button class="ctrl-btn btn-slow" onclick="speakCurrent(0.65)">
-          <span style="font-size:1.6rem;">🐢</span>
+          <span style="font-size:1.5rem;">🐢</span>
           <span>느리게 듣기</span>
         </button>
         <button class="ctrl-btn btn-mic" id="micBtn" onclick="startSpeechCheck()">
-          <span style="font-size:1.6rem;">🎤</span>
+          <span style="font-size:1.5rem;">🎤</span>
           <span>따라 말하기</span>
         </button>
       </div>
 
-      <button class="next-btn" id="studyNextBtn" onclick="nextStudyItem()">다음으로 넘어가기 ➔</button>
+      <button class="next-btn" onclick="nextStudyItem()">다음으로 넘어가기 ➔</button>
     </section>
 
-    <!-- 3. 미니게임 화면 -->
+    <!-- 3-1. Step 3-A: 그림 찾기 미니게임 -->
     <section id="screen-quiz" class="screen">
       <div class="study-header">
         <button class="close-btn" onclick="goHome()">✕</button>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="quizProgress"></div>
-        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="quizProgress"></div></div>
         <span id="quizStepText" style="font-weight:800; color:#64748B;">1/5</span>
       </div>
 
@@ -615,42 +709,60 @@
       <div class="quiz-grid" id="quizGrid"></div>
     </section>
 
+    <!-- 3-2. Step 3-B: 카드 뒤집기 짝맞추기 미니게임 -->
+    <section id="screen-memory" class="screen">
+      <div class="study-header">
+        <button class="close-btn" onclick="goHome()">✕</button>
+        <div class="progress-wrap"><div class="progress-bar" id="memProgress"></div></div>
+        <span id="memStepText" style="font-weight:800; color:#64748B;">0/4쌍</span>
+      </div>
+
+      <div class="quiz-prompt">
+        <div style="font-weight:800; color:var(--secondary);">STEP 3 · 카드를 뒤집어 그림과 영어 단어 짝을 맞춰요!</div>
+      </div>
+
+      <div class="memory-grid" id="memoryGrid"></div>
+    </section>
+
     <!-- 4. 미션 완료 보상 화면 -->
     <section id="screen-complete" class="screen">
       <div class="reward-box">
-        <div style="font-size:4.5rem;">🎉🏆🎉</div>
-        <h2 style="font-size:1.8rem; margin:10px 0;">도윤아, 참 잘했어요!</h2>
-        <p style="color:#64748B; font-weight:bold;">오늘의 15분 영어 미션을 모두 완료했어요.</p>
-        <div style="background:#FFF8E1; color:#F57C00; font-weight:900; font-size:1.3rem; padding:10px; border-radius:16px; margin:12px 0;">
+        <div style="font-size:4rem;">🎉🏆🎉</div>
+        <h2 style="font-size:1.7rem; margin:8px 0;">도윤아, 참 잘했어요!</h2>
+        <p style="color:#64748B; font-weight:bold; margin:4px 0;">오늘의 15분 영어 미션을 완료했어요.</p>
+        <div style="background:#FFF8E1; color:#F57C00; font-weight:900; font-size:1.25rem; padding:10px; border-radius:16px; margin:12px 0;">
           보상 별 ★ 3개 획득!
         </div>
         <div class="word-summary" id="completedWordsList"></div>
-        <button class="big-start-btn" style="font-size:1.3rem; padding:18px;" onclick="switchTab('stickers')">스티커 뽑으러 가기 🎁</button>
+        <button class="big-start-btn" style="font-size:1.25rem; padding:16px;" onclick="switchTab('stickers')">스티커 뽑으러 가기 🎁</button>
       </div>
     </section>
 
-    <!-- 5. 단어 놀이터 (자유 복습) -->
+    <!-- 5. 단어 놀이터 -->
     <section id="screen-playground" class="screen">
-      <div class="mission-card" style="padding:22px;">
-        <h2 style="margin-top:0;">🎮 도윤이 단어 놀이터</h2>
-        <p style="color:#64748B; font-weight:bold;">그림 카드를 누르면 원어민 발음이 나와요!</p>
+      <div class="mission-card" style="padding:20px;">
+        <h2 style="margin:0 0 6px;">🎮 도윤이 단어 놀이터</h2>
+        <p style="color:#64748B; font-size:0.95rem; margin:0 0 14px;">카드를 누르면 원어민 발음이 나와요!</p>
+        <div id="weakWordsSection" style="display:none; margin-bottom:18px; background:#FFF5F5; padding:12px; border-radius:18px; border:2px solid #FEB2B2;">
+          <div style="font-weight:900; color:var(--danger); margin-bottom:8px;">🔥 도윤이가 다시 한 번 볼 단어</div>
+          <div class="quiz-grid" id="weakWordsGrid"></div>
+        </div>
         <div class="quiz-grid" id="playgroundGrid"></div>
       </div>
     </section>
 
     <!-- 6. 도윤이 스티커북 -->
     <section id="screen-stickers" class="screen">
-      <div class="mission-card" style="padding:22px;">
-        <h2 style="margin-top:0;">⭐ 도윤이의 공룡·우주 스티커북</h2>
-        <p style="color:#64748B; font-weight:bold;">별 3개로 새로운 스티커를 뽑을 수 있어요!</p>
+      <div class="mission-card" style="padding:20px;">
+        <h2 style="margin:0 0 6px;">⭐ 도윤이의 공룡·우주 스티커북</h2>
+        <p style="color:#64748B; font-size:0.95rem; margin:0 0 12px;">별 3개로 새로운 스티커를 뽑아보세요!</p>
         <div class="sticker-board" id="stickerBoard"></div>
-        <button class="big-start-btn" style="font-size:1.3rem; padding:16px;" onclick="drawSticker()">별 ★ 3개로 스티커 뽑기 🎁</button>
+        <button class="big-start-btn" style="font-size:1.25rem; padding:16px;" onclick="drawSticker()">별 ★ 3개로 스티커 뽑기 🎁</button>
       </div>
     </section>
   </main>
 
-  <!-- 하단 탭 내비게이션 -->
-  <nav id="bottomNav">
+  <nav>
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
       <span class="nav-icon">🏠</span>
       <span>오늘의 학습</span>
@@ -665,7 +777,7 @@
     </button>
   </nav>
 
-  <!-- 부모님 확인 모달 -->
+  <!-- 부모님 확인 & 기기 동기화 모달 -->
   <div class="modal-backdrop" id="parentModal">
     <div class="modal-card">
       <h3 style="margin-top:0;">🔒 학부모 확인 모드</h3>
@@ -677,13 +789,26 @@
           <button class="parent-btn" style="background:var(--primary); color:white; padding:12px 20px;" onclick="checkParentGate()">확인</button>
         </div>
       </div>
+
       <div id="parentDashboardArea" style="display:none; text-align:left;">
-        <p><strong>📊 도윤이 학습 리포트</strong></p>
-        <ul style="padding-left:20px; line-height:1.7; font-size:0.95rem;">
-          <li>현재 진도: <strong>Day 1 (알파벳 B 파닉스)</strong></li>
-          <li>누적 학습 단어: <strong id="reportWordCount">5개</strong></li>
-          <li>권장 오프라인 연계: <em>15분 파닉스 1단원 / 디딤영어1 p.12</em></li>
+        <p style="margin:4px 0;"><strong>📊 도윤이 실시간 학습 리포트</strong></p>
+        <ul style="padding-left:18px; line-height:1.65; font-size:0.92rem; margin:8px 0 14px;">
+          <li>현재 진도: <strong id="reportDayInfo">Day 1 / 26</strong></li>
+          <li>누적 학습 단어: <strong id="reportWordCount">0개</strong></li>
+          <li>다시 볼 단어: <strong id="reportWeakWords">없음</strong></li>
+          <li>오프라인 연계: <em id="reportBookRef">15분 파닉스 1단원</em></li>
         </ul>
+
+        <div style="background:#F8FAFC; padding:12px; border-radius:14px; border:1px solid #E2E8F0; margin-bottom:12px;">
+          <strong style="font-size:0.9rem;">📲 엄마 폰 ↔ 태블릿 학습 기록 옮기기</strong>
+          <p style="font-size:0.8rem; color:#64748B; margin:4px 0;">아래 코드를 복사해 다른 기기에서 붙여넣으면 진도와 스티커가 그대로 이어집니다.</p>
+          <textarea id="syncCodeBox" class="sync-textarea" placeholder="학습 기록 코드"></textarea>
+          <div style="display:flex; gap:8px;">
+            <button class="parent-btn" style="flex:1; background:#E3F2FD; color:var(--primary);" onclick="copySyncCode()">📋 내 기록 복사</button>
+            <button class="parent-btn" style="flex:1; background:#E0F7FA; color:#00796B;" onclick="importSyncCode()">📥 코드 불러오기</button>
+          </div>
+        </div>
+
         <button class="parent-btn" style="width:100%; background:#FFEBEE; color:var(--danger); margin-bottom:8px;" onclick="resetProgress()">학습 기록 초기화</button>
         <button class="parent-btn" style="width:100%; background:var(--text); color:white;" onclick="closeParentGate()">닫기</button>
       </div>
@@ -691,50 +816,139 @@
   </div>
 
 <script>
-  // 초등영단어 800 & 15분 파닉스 기반 샘플 데이터 (추후 JSON 파일로 확장 가능)
+  // 알파벳 A~Z 전체 26일 치 커리큘럼 (초등영단어 800 & 15분 파닉스 기반)
   const CURRICULUM = [
-    {
-      day: 1,
-      title: "알파벳 B와 첫소리 친구들",
-      phonics: { letter: "B b", soundWord: "Ball", emoji: "🏀", meaning: "공 (브~ 소리)", speakText: "B. Ball." },
-      words: [
-        { word: "Ball", emoji: "🏀", meaning: "공" },
-        { word: "Bear", emoji: "🐻", meaning: "곰" },
-        { word: "Bus", emoji: "🚌", meaning: "버스" },
-        { word: "Banana", emoji: "🍌", meaning: "바나나" },
-        { word: "Book", emoji: "📘", meaning: "책" }
-      ]
-    },
-    {
-      day: 2,
-      title: "알파벳 C와 첫소리 친구들",
-      phonics: { letter: "C c", soundWord: "Cat", emoji: "🐱", meaning: "고양이 (크~ 소리)", speakText: "C. Cat." },
-      words: [
-        { word: "Cat", emoji: "🐱", meaning: "고양이" },
-        { word: "Car", emoji: "🚗", meaning: "자동차" },
-        { word: "Cake", emoji: "🎂", meaning: "케이크" },
-        { word: "Cup", emoji: "🥤", meaning: "컵" },
-        { word: "Cow", emoji: "🐮", meaning: "젖소" }
-      ]
-    }
+    { letter: "A", title: "알파벳 A와 첫소리 친구들", words: [
+      { word: "Apple", emoji: "🍎", meaning: "사과" }, { word: "Ant", emoji: "🐜", meaning: "개미" },
+      { word: "Alligator", emoji: "🐊", meaning: "악어" }, { word: "Airplane", emoji: "✈️", meaning: "비행기" }, { word: "Arm", emoji: "💪", meaning: "팔" }
+    ]},
+    { letter: "B", title: "알파벳 B와 첫소리 친구들", words: [
+      { word: "Ball", emoji: "🏀", meaning: "공" }, { word: "Bear", emoji: "🐻", meaning: "곰" },
+      { word: "Bus", emoji: "🚌", meaning: "버스" }, { word: "Banana", emoji: "🍌", meaning: "바나나" }, { word: "Book", emoji: "📘", meaning: "책" }
+    ]},
+    { letter: "C", title: "알파벳 C와 첫소리 친구들", words: [
+      { word: "Cat", emoji: "🐱", meaning: "고양이" }, { word: "Car", emoji: "🚗", meaning: "자동차" },
+      { word: "Cake", emoji: "🎂", meaning: "케이크" }, { word: "Cup", emoji: "🥤", meaning: "컵" }, { word: "Cow", emoji: "🐮", meaning: "젖소" }
+    ]},
+    { letter: "D", title: "알파벳 D와 첫소리 친구들", words: [
+      { word: "Dog", emoji: "🐶", meaning: "강아지" }, { word: "Duck", emoji: "🦆", meaning: "오리" },
+      { word: "Dolphin", emoji: "🐬", meaning: "돌고래" }, { word: "Door", emoji: "🚪", meaning: "문" }, { word: "Desk", emoji: "🪑", meaning: "책상" }
+    ]},
+    { letter: "E", title: "알파벳 E와 첫소리 친구들", words: [
+      { word: "Egg", emoji: "🥚", meaning: "달걀" }, { word: "Elephant", emoji: "🐘", meaning: "코끼리" },
+      { word: "Eye", emoji: "👁️", meaning: "눈" }, { word: "Ear", emoji: "👂", meaning: "귀" }, { word: "Eraser", emoji: "🧽", meaning: "지우개" }
+    ]},
+    { letter: "F", title: "알파벳 F와 첫소리 친구들", words: [
+      { word: "Fish", emoji: "🐟", meaning: "물고기" }, { word: "Fox", emoji: "🦊", meaning: "여우" },
+      { word: "Frog", emoji: "🐸", meaning: "개구리" }, { word: "Flower", emoji: "🌻", meaning: "꽃" }, { word: "Fire", emoji: "🔥", meaning: "불" }
+    ]},
+    { letter: "G", title: "알파벳 G와 첫소리 친구들", words: [
+      { word: "Grape", emoji: "🍇", meaning: "포도" }, { word: "Giraffe", emoji: "🦒", meaning: "기린" },
+      { word: "Gorilla", emoji: "🦍", meaning: "고릴라" }, { word: "Gift", emoji: "🎁", meaning: "선물" }, { word: "Guitar", emoji: "🎸", meaning: "기타" }
+    ]},
+    { letter: "H", title: "알파벳 H와 첫소리 친구들", words: [
+      { word: "Hat", emoji: "🎩", meaning: "모자" }, { word: "Horse", emoji: "🐴", meaning: "말" },
+      { word: "House", emoji: "🏠", meaning: "집" }, { word: "Hippo", emoji: "🦛", meaning: "하마" }, { word: "Hand", emoji: "✋", meaning: "손" }
+    ]},
+    { letter: "I", title: "알파벳 I와 첫소리 친구들", words: [
+      { word: "Igloo", emoji: "🧊", meaning: "이글루" }, { word: "Ice", emoji: "🍨", meaning: "얼음" },
+      { word: "Insect", emoji: "🐞", meaning: "곤충" }, { word: "Island", emoji: "🏝️", meaning: "섬" }, { word: "Ink", emoji: "🖋️", meaning: "잉크" }
+    ]},
+    { letter: "J", title: "알파벳 J와 첫소리 친구들", words: [
+      { word: "Juice", emoji: "🧃", meaning: "주스" }, { word: "Jam", emoji: "🍓", meaning: "잼" },
+      { word: "Jet", emoji: "🛩️", meaning: "제트기" }, { word: "Jacket", emoji: "🧥", meaning: "재킷" }, { word: "Jump", emoji: "🦘", meaning: "점프하다" }
+    ]},
+    { letter: "K", title: "알파벳 K와 첫소리 친구들", words: [
+      { word: "King", emoji: "👑", meaning: "왕" }, { word: "Kite", emoji: "🪁", meaning: "연" },
+      { word: "Key", emoji: "🔑", meaning: "열쇠" }, { word: "Koala", emoji: "🐨", meaning: "코알라" }, { word: "Kiwi", emoji: "🥝", meaning: "키위" }
+    ]},
+    { letter: "L", title: "알파벳 L과 첫소리 친구들", words: [
+      { word: "Lion", emoji: "🦁", meaning: "사자" }, { word: "Lemon", emoji: "🍋", meaning: "레몬" },
+      { word: "Leaf", emoji: "🍃", meaning: "나뭇잎" }, { word: "Lamp", emoji: "💡", meaning: "전등" }, { word: "Leg", emoji: "🦵", meaning: "다리" }
+    ]},
+    { letter: "M", title: "알파벳 M과 첫소리 친구들", words: [
+      { word: "Monkey", emoji: "🐵", meaning: "원숭이" }, { word: "Moon", emoji: "🌙", meaning: "달" },
+      { word: "Milk", emoji: "🥛", meaning: "우유" }, { word: "Mouse", emoji: "🐭", meaning: "생쥐" }, { word: "Melon", emoji: "🍈", meaning: "멜론" }
+    ]},
+    { letter: "N", title: "알파벳 N과 첫소리 친구들", words: [
+      { word: "Nose", emoji: "👃", meaning: "코" }, { word: "Nest", emoji: "🪺", meaning: "새둥지" },
+      { word: "Nut", emoji: "🥜", meaning: "견과류" }, { word: "Net", emoji: "🥅", meaning: "그물" }, { word: "Night", emoji: "🌃", meaning: "밤" }
+    ]},
+    { letter: "O", title: "알파벳 O와 첫소리 친구들", words: [
+      { word: "Orange", emoji: "🍊", meaning: "오렌지" }, { word: "Octopus", emoji: "🐙", meaning: "문어" },
+      { word: "Owl", emoji: "🦉", meaning: "부엉이" }, { word: "Ostrich", emoji: "🦤", meaning: "타조" }, { word: "Onion", emoji: "🧅", meaning: "양파" }
+    ]},
+    { letter: "P", title: "알파벳 P와 첫소리 친구들", words: [
+      { word: "Pig", emoji: "🐷", meaning: "돼지" }, { word: "Panda", emoji: "🐼", meaning: "판다" },
+      { word: "Pizza", emoji: "🍕", meaning: "피자" }, { word: "Pencil", emoji: "✏️", meaning: "연필" }, { word: "Penguin", emoji: "🐧", meaning: "펭귄" }
+    ]},
+    { letter: "Q", title: "알파벳 Q와 첫소리 친구들", words: [
+      { word: "Queen", emoji: "👸", meaning: "여왕" }, { word: "Question", emoji: "❓", meaning: "질문" },
+      { word: "Quiet", emoji: "🤫", meaning: "조용한" }, { word: "Quilt", emoji: "🛏️", meaning: "이불" }, { word: "Quick", emoji: "⚡", meaning: "빠른" }
+    ]},
+    { letter: "R", title: "알파벳 R과 첫소리 친구들", words: [
+      { word: "Rabbit", emoji: "🐰", meaning: "토끼" }, { word: "Robot", emoji: "🤖", meaning: "로봇" },
+      { word: "Rainbow", emoji: "🌈", meaning: "무지개" }, { word: "Ring", emoji: "💍", meaning: "반지" }, { word: "Rocket", emoji: "🚀", meaning: "로켓" }
+    ]},
+    { letter: "S", title: "알파벳 S와 첫소리 친구들", words: [
+      { word: "Sun", emoji: "☀️", meaning: "태양" }, { word: "Snake", emoji: "🐍", meaning: "뱀" },
+      { word: "Star", emoji: "⭐", meaning: "별" }, { word: "Shark", emoji: "🦈", meaning: "상어" }, { word: "Shoes", emoji: "👟", meaning: "신발" }
+    ]},
+    { letter: "T", title: "알파벳 T와 첫소리 친구들", words: [
+      { word: "Tiger", emoji: "🐯", meaning: "호랑이" }, { word: "Train", emoji: "🚂", meaning: "기차" },
+      { word: "Tree", emoji: "🌳", meaning: "나무" }, { word: "Turtle", emoji: "🐢", meaning: "거북이" }, { word: "Tomato", emoji: "🍅", meaning: "토마토" }
+    ]},
+    { letter: "U", title: "알파벳 U와 첫소리 친구들", words: [
+      { word: "Umbrella", emoji: "☂️", meaning: "우산" }, { word: "Up", emoji: "⬆️", meaning: "위로" },
+      { word: "Unicorn", emoji: "🦄", meaning: "유니콘" }, { word: "Uncle", emoji: "👨", meaning: "삼촌" }, { word: "Under", emoji: "⬇️", meaning: "아래에" }
+    ]},
+    { letter: "V", title: "알파벳 V와 첫소리 친구들", words: [
+      { word: "Violin", emoji: "🎻", meaning: "바이올린" }, { word: "Van", emoji: "🚐", meaning: "승합차" },
+      { word: "Volcano", emoji: "🌋", meaning: "화산" }, { word: "Vegetable", emoji: "🥦", meaning: "채소" }, { word: "Vest", emoji: "🦺", meaning: "조끼" }
+    ]},
+    { letter: "W", title: "알파벳 W와 첫소리 친구들", words: [
+      { word: "Water", emoji: "💧", meaning: "물" }, { word: "Whale", emoji: "🐳", meaning: "고래" },
+      { word: "Watch", emoji: "⌚", meaning: "손목시계" }, { word: "Wolf", emoji: "🐺", meaning: "늑대" }, { word: "Watermelon", emoji: "🍉", meaning: "수박" }
+    ]},
+    { letter: "X", title: "알파벳 X와 소리 친구들", words: [
+      { word: "Box", emoji: "📦", meaning: "상자" }, { word: "Fox", emoji: "🦊", meaning: "여우" },
+      { word: "Six", emoji: "6️⃣", meaning: "숫자 6" }, { word: "X-ray", emoji: "🩻", meaning: "엑스레이" }, { word: "Taxi", emoji: "🚕", meaning: "택시" }
+    ]},
+    { letter: "Y", title: "알파벳 Y와 첫소리 친구들", words: [
+      { word: "Yellow", emoji: "💛", meaning: "노란색" }, { word: "Yo-yo", emoji: "🪀", meaning: "요요" },
+      { word: "Yogurt", emoji: "🥣", meaning: "요구르트" }, { word: "Yacht", emoji: "⛵", meaning: "요트" }, { word: "Yarn", emoji: "🧶", meaning: "털실" }
+    ]},
+    { letter: "Z", title: "알파벳 Z와 첫소리 친구들", words: [
+      { word: "Zebra", emoji: "🦓", meaning: "얼룩말" }, { word: "Zoo", emoji: "🦁", meaning: "동물원" },
+      { word: "Zero", emoji: "0️⃣", meaning: "숫자 0" }, { word: "Zipper", emoji: "🤐", meaning: "지퍼" }, { word: "Zigzag", emoji: "⚡", meaning: "지그재그" }
+    ]}
   ];
 
-  const STICKER_POOL = ["🦖", "🦕", "🚀", "🛸", "🦁", "🐯", "🦈", "🐬", "🤖", "🚒", "🚁", "🦄", "🪐", "⚡"];
+  const STICKER_POOL = ["🦖", "🦕", "🚀", "🛸", "🦁", "🐯", "🦈", "🐬", "🤖", "🚒", "🚁", "🦄", "🪐", "⚡", "🐉", "🏎️"];
 
-  // 상태 관리 (localStorage 저장)
-  let state = JSON.parse(localStorage.getItem("doyoon_eng_app_v1")) || {
+  // 상태 관리
+  let state = JSON.parse(localStorage.getItem("doyoon_eng_app_v1_2")) || {
     dayIndex: 0,
     stars: 3,
     stickers: ["🦖", "🚀"],
-    completedDays: 0
+    completedDays: 0,
+    weakWords: []
   };
 
   function saveState() {
-    localStorage.setItem("doyoon_eng_app_v1", JSON.stringify(state));
+    localStorage.setItem("doyoon_eng_app_v1_2", JSON.stringify(state));
     document.getElementById("starCount").textContent = state.stars;
   }
 
-  // 음성 출력 (Web Speech API)
+  // 모바일 브라우저 음성 잠금 해제 및 TTS 출력
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked || !("speechSynthesis" in window)) return;
+    const silent = new SpeechSynthesisUtterance("");
+    window.speechSynthesis.speak(silent);
+    audioUnlocked = true;
+  }
+
   function speak(text, rate = 1.0, lang = "en-US") {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -744,101 +958,167 @@
     window.speechSynthesis.speak(utter);
   }
 
-  // 화면 전환
   function showScreen(screenId) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(screenId).classList.add("active");
   }
 
   function switchTab(tab) {
+    unlockAudio();
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     const navBtn = document.getElementById("nav-" + tab);
     if (navBtn) navBtn.classList.add("active");
 
-    if (tab === "home") {
-      renderHome();
-      showScreen("screen-home");
-    } else if (tab === "playground") {
-      renderPlayground();
-      showScreen("screen-playground");
-    } else if (tab === "stickers") {
-      renderStickers();
-      showScreen("screen-stickers");
-    }
+    if (tab === "home") { renderHome(); showScreen("screen-home"); }
+    else if (tab === "playground") { renderPlayground(); showScreen("screen-playground"); }
+    else if (tab === "stickers") { renderStickers(); showScreen("screen-stickers"); }
   }
 
-  function goHome() {
-    switchTab("home");
-  }
+  function goHome() { switchTab("home"); }
 
   function renderHome() {
+    const currentDay = (state.dayIndex % CURRICULUM.length) + 1;
     const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
-    document.getElementById("dayLabel").textContent = `Day ${state.dayIndex + 1} · 15분 파닉스 루틴`;
+    document.getElementById("dayLabel").textContent = `Day ${currentDay} / 26 · 15분 파닉스 루틴`;
     document.getElementById("missionTitle").textContent = lesson.title;
+    document.getElementById("gameTypePill").textContent = (state.dayIndex % 2 === 0) ? "3. 그림 찾기 게임" : "3. 카드 짝맞추기 게임";
     saveState();
   }
 
-  // 학습 진행 변수
-  let studyQueue = [];
+  // STEP 1: 손가락 따라 쓰기 캔버스
+  let isDrawing = false;
+  function startMission() {
+    unlockAudio();
+    const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
+    const firstWord = lesson.words[0];
+    document.getElementById("traceTitle").textContent = `${lesson.letter} ${lesson.letter.toLowerCase()} - ${firstWord.word} (${firstWord.meaning})`;
+    showScreen("screen-trace");
+    initTraceCanvas(lesson.letter);
+    playTraceAudio();
+  }
+
+  function playTraceAudio() {
+    const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
+    speak(`${lesson.letter}. ${lesson.words[0].word}.`, 0.9);
+  }
+
+  function initTraceCanvas(letter) {
+    const canvas = document.getElementById("traceCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 점선 가이드 글자 그리기
+    ctx.save();
+    ctx.font = "900 135px 'Apple SD Gothic Neo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 8]);
+    ctx.strokeText(`${letter} ${letter.toLowerCase()}`, canvas.width / 2, canvas.height / 2 + 6);
+    ctx.restore();
+
+    // 손가락 그리기 설정
+    ctx.strokeStyle = "#FF9F1C";
+    ctx.lineWidth = 12;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    };
+
+    const startDraw = (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    };
+
+    const draw = (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    };
+
+    const endDraw = () => { isDrawing = false; };
+
+    canvas.onmousedown = startDraw;
+    canvas.onmousemove = draw;
+    canvas.onmouseup = endDraw;
+    canvas.ontouchstart = startDraw;
+    canvas.ontouchmove = draw;
+    canvas.ontouchend = endDraw;
+  }
+
+  function clearTraceCanvas() {
+    const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
+    initTraceCanvas(lesson.letter);
+  }
+
+  // STEP 2: 단어 카드 학습
+  let studyWords = [];
   let studyIdx = 0;
   let meaningVisible = false;
 
-  function startMission() {
+  function startWordCards() {
     const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
-    studyQueue = [
-      {
-        stage: "STEP 1 · 파닉스 음가 익히기",
-        emoji: lesson.phonics.emoji,
-        word: `${lesson.phonics.letter} - ${lesson.phonics.soundWord}`,
-        speakText: lesson.phonics.speakText,
-        meaning: lesson.phonics.meaning
-      },
-      ...lesson.words.map((w, i) => ({
-        stage: `STEP 2 · 오늘의 영단어 (${i + 1}/5)`,
-        emoji: w.emoji,
-        word: w.word,
-        speakText: w.word,
-        meaning: w.meaning
-      }))
-    ];
+    studyWords = lesson.words;
     studyIdx = 0;
     showScreen("screen-study");
     renderStudyCard();
   }
 
   function renderStudyCard() {
-    const item = studyQueue[studyIdx];
+    const item = studyWords[studyIdx];
+    const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
     meaningVisible = false;
-    document.getElementById("cardStageLabel").textContent = item.stage;
+
+    document.getElementById("cardStageLabel").textContent = `STEP 2 · 오늘의 영단어 (${studyIdx + 1}/5)`;
     document.getElementById("cardEmoji").textContent = item.emoji;
-    document.getElementById("cardWord").textContent = item.word;
+
+    // 오늘의 파닉스 알파벳(첫 글자 등) 빨간색 강조
+    const targetChar = lesson.letter.toLowerCase();
+    const highlighted = item.word.split("").map((ch, idx) =>
+      (ch.toLowerCase() === targetChar && (idx === 0 || targetChar === "x"))
+        ? `<span class="first-letter">${ch}</span>` : ch
+    ).join("");
+    document.getElementById("cardWord").innerHTML = highlighted;
+
     document.getElementById("cardMeaning").textContent = "터치해서 뜻 보기";
     document.getElementById("micFeedback").textContent = "";
-    document.getElementById("studyStepText").textContent = `${studyIdx + 1}/${studyQueue.length}`;
-    document.getElementById("studyProgress").style.width = `${((studyIdx + 1) / studyQueue.length) * 100}%`;
+    document.getElementById("studyStepText").textContent = `${studyIdx + 1}/5`;
+    document.getElementById("studyProgress").style.width = `${((studyIdx + 1) / 5) * 100}%`;
 
-    setTimeout(() => speak(item.speakText, 0.95), 250);
+    speak(item.word, 0.95);
   }
 
   function toggleMeaning() {
-    const item = studyQueue[studyIdx];
+    const item = studyWords[studyIdx];
     meaningVisible = !meaningVisible;
     document.getElementById("cardMeaning").textContent = meaningVisible ? item.meaning : "터치해서 뜻 보기";
   }
 
   function speakCurrent(rate) {
-    const item = studyQueue[studyIdx];
-    speak(item.speakText, rate);
+    speak(studyWords[studyIdx].word, rate);
   }
 
-  // 마이크 따라 말하기 (SpeechRecognition)
   function startSpeechCheck() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const feedback = document.getElementById("micFeedback");
     const micBtn = document.getElementById("micBtn");
 
     if (!SpeechRecognition) {
-      feedback.textContent = "👏 아주 잘 따라 말했어요! (브라우저 마이크 미지원 환경)";
+      feedback.textContent = "👏 아주 잘 따라 말했어요!";
       speak("도윤아, 참 잘했어요!", 1.0, "ko-KR");
       return;
     }
@@ -846,12 +1126,9 @@
     const recognition = new SpeechRecognition();
     recognition.lang = "en-US";
     recognition.interimResults = false;
-    recognition.maxAlternatives = 3;
-
     micBtn.classList.add("listening");
     feedback.style.color = "#FF9F1C";
     feedback.textContent = "🎤 듣고 있어요! 큰 소리로 따라 말해 보세요...";
-
     recognition.start();
 
     recognition.onresult = (event) => {
@@ -870,15 +1147,17 @@
   }
 
   function nextStudyItem() {
-    if (studyIdx < studyQueue.length - 1) {
+    if (studyIdx < studyWords.length - 1) {
       studyIdx++;
       renderStudyCard();
     } else {
-      startQuiz();
+      // 짝수/홀수 Day에 따라 게임 모드 자동 전환
+      if (state.dayIndex % 2 === 0) startQuiz();
+      else startMemoryGame();
     }
   }
 
-  // STEP 3: 미니게임 (소리 듣고 그림 찾기)
+  // STEP 3-A: 그림 찾기 게임
   let quizQuestions = [];
   let quizIdx = 0;
 
@@ -893,51 +1172,123 @@
   function renderQuiz() {
     const target = quizQuestions[quizIdx];
     const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
-    document.getElementById("quizStepText").textContent = `${quizIdx + 1}/${quizQuestions.length}`;
-    document.getElementById("quizProgress").style.width = `${((quizIdx + 1) / quizQuestions.length) * 100}%`;
+    document.getElementById("quizStepText").textContent = `${quizIdx + 1}/5`;
+    document.getElementById("quizProgress").style.width = `${((quizIdx + 1) / 5) * 100}%`;
 
-    // 보기 4개 생성
     const others = lesson.words.filter(w => w.word !== target.word).sort(() => Math.random() - 0.5).slice(0, 3);
     const options = [target, ...others].sort(() => Math.random() - 0.5);
 
     const grid = document.getElementById("quizGrid");
     grid.innerHTML = "";
-
     options.forEach(opt => {
       const btn = document.createElement("div");
       btn.className = "quiz-option";
       btn.innerHTML = `<span class="opt-emoji">${opt.emoji}</span>`;
-      btn.onclick = () => handleQuizAnswer(btn, opt.word === target.word);
+      btn.onclick = () => handleQuizAnswer(btn, opt.word === target.word, target.word);
       grid.appendChild(btn);
     });
 
-    setTimeout(() => playQuizAudio(), 300);
+    playQuizAudio();
   }
 
   function playQuizAudio() {
-    const target = quizQuestions[quizIdx];
-    speak(target.word, 0.9);
+    speak(quizQuestions[quizIdx].word, 0.9);
   }
 
-  function handleQuizAnswer(el, isCorrect) {
+  function handleQuizAnswer(el, isCorrect, targetWord) {
     if (isCorrect) {
       el.classList.add("correct");
       speak("도윤아, 정답이야!", 1.1, "ko-KR");
       setTimeout(() => {
-        if (quizIdx < quizQuestions.length - 1) {
-          quizIdx++;
-          renderQuiz();
-        } else {
-          completeMission();
-        }
-      }, 1100);
+        if (quizIdx < quizQuestions.length - 1) { quizIdx++; renderQuiz(); }
+        else completeMission();
+      }, 1050);
     } else {
       el.classList.add("wrong");
+      // 오답 단어 자동 저장
+      if (!state.weakWords.includes(targetWord)) {
+        state.weakWords.push(targetWord);
+        saveState();
+      }
       speak("도윤아, 다시 들어볼까?", 1.0, "ko-KR");
-      setTimeout(() => {
-        el.classList.remove("wrong");
-        playQuizAudio();
-      }, 1200);
+      setTimeout(() => { el.classList.remove("wrong"); playQuizAudio(); }, 1150);
+    }
+  }
+
+  // STEP 3-B: 카드 뒤집기 짝맞추기 게임 (4쌍 = 8장)
+  let memFlipped = [];
+  let memMatchedCount = 0;
+  let memLock = false;
+
+  function startMemoryGame() {
+    const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
+    const selected4 = [...lesson.words].sort(() => Math.random() - 0.5).slice(0, 4);
+    memFlipped = [];
+    memMatchedCount = 0;
+    memLock = false;
+
+    document.getElementById("memStepText").textContent = "0/4쌍";
+    document.getElementById("memProgress").style.width = "0%";
+
+    const cards = [];
+    selected4.forEach(item => {
+      cards.push({ id: item.word, type: "emoji", display: item.emoji });
+      cards.push({ id: item.word, type: "word", display: item.word });
+    });
+    cards.sort(() => Math.random() - 0.5);
+
+    const grid = document.getElementById("memoryGrid");
+    grid.innerHTML = "";
+    cards.forEach(c => {
+      const div = document.createElement("div");
+      div.className = "mem-card";
+      div.textContent = "❓";
+      div.dataset.id = c.id;
+      div.dataset.display = c.display;
+      div.dataset.type = c.type;
+      div.onclick = () => flipMemoryCard(div);
+      grid.appendChild(div);
+    });
+
+    showScreen("screen-memory");
+    speak("카드를 뒤집어 짝을 맞춰보세요!", 1.0, "ko-KR");
+  }
+
+  function flipMemoryCard(cardEl) {
+    if (memLock || cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+
+    cardEl.classList.add("flipped");
+    cardEl.textContent = cardEl.dataset.display;
+    cardEl.style.fontSize = cardEl.dataset.type === "emoji" ? "2.4rem" : "1.05rem";
+    speak(cardEl.dataset.id, 0.95);
+    memFlipped.push(cardEl);
+
+    if (memFlipped.length === 2) {
+      memLock = true;
+      const [c1, c2] = memFlipped;
+      if (c1.dataset.id === c2.dataset.id) {
+        c1.classList.add("matched");
+        c2.classList.add("matched");
+        memMatchedCount++;
+        document.getElementById("memStepText").textContent = `${memMatchedCount}/4쌍`;
+        document.getElementById("memProgress").style.width = `${(memMatchedCount / 4) * 100}%`;
+        memFlipped = [];
+        memLock = false;
+        if (memMatchedCount === 4) {
+          setTimeout(() => completeMission(), 800);
+        }
+      } else {
+        setTimeout(() => {
+          c1.classList.remove("flipped");
+          c2.classList.remove("flipped");
+          c1.textContent = "❓";
+          c2.textContent = "❓";
+          c1.style.fontSize = "1.8rem";
+          c2.style.fontSize = "1.8rem";
+          memFlipped = [];
+          memLock = false;
+        }, 850);
+      }
     }
   }
 
@@ -948,30 +1299,48 @@
     state.completedDays += 1;
     saveState();
 
-    const listEl = document.getElementById("completedWordsList");
-    listEl.innerHTML = lesson.words.map(w => `<span class="summary-chip">${w.emoji} ${w.word}</span>`).join("");
+    document.getElementById("completedWordsList").innerHTML =
+      lesson.words.map(w => `<span class="summary-chip">${w.emoji} ${w.word}</span>`).join("");
 
     showScreen("screen-complete");
     speak("도윤아, 참 잘했어요! 별 세 개를 받았어요!", 1.0, "ko-KR");
   }
 
-  // 단어 놀이터
+  // 단어 놀이터 (오답 단어 + 학습한 단어)
   function renderPlayground() {
     const allWords = CURRICULUM.flatMap(c => c.words);
-    const grid = document.getElementById("playgroundGrid");
-    grid.innerHTML = allWords.map(w => `
+    const unlockedCount = Math.min(allWords.length, Math.max(10, (state.completedDays + 1) * 5));
+    const visibleWords = allWords.slice(0, unlockedCount);
+
+    const weakSec = document.getElementById("weakWordsSection");
+    const weakGrid = document.getElementById("weakWordsGrid");
+    if (state.weakWords.length > 0) {
+      weakSec.style.display = "block";
+      const weakObjs = allWords.filter(w => state.weakWords.includes(w.word));
+      weakGrid.innerHTML = weakObjs.map(w => `
+        <div class="quiz-option" style="padding:12px 6px;" onclick="speak('${w.word}', 0.9)">
+          <span style="font-size:3rem;">${w.emoji}</span>
+          <strong style="display:block; color:var(--danger);">${w.word}</strong>
+          <small style="color:#64748B;">${w.meaning}</small>
+        </div>
+      `).join("");
+    } else {
+      weakSec.style.display = "none";
+    }
+
+    document.getElementById("playgroundGrid").innerHTML = visibleWords.map(w => `
       <div class="quiz-option" onclick="speak('${w.word}', 0.95)">
         <span class="opt-emoji">${w.emoji}</span>
-        <strong style="font-size:1.3rem; color:var(--primary);">${w.word}</strong>
-        <div style="color:#64748B; font-size:0.95rem; margin-top:4px;">${w.meaning}</div>
+        <strong style="font-size:1.2rem; color:var(--primary);">${w.word}</strong>
+        <div style="color:#64748B; font-size:0.9rem; margin-top:4px;">${w.meaning}</div>
       </div>
     `).join("");
   }
 
   // 스티커북
   function renderStickers() {
-    const board = document.getElementById("stickerBoard");
-    board.innerHTML = state.stickers.map(s => `<div class="sticker-item">${s}</div>`).join("");
+    document.getElementById("stickerBoard").innerHTML =
+      state.stickers.map(s => `<div class="sticker-item">${s}</div>`).join("");
   }
 
   function drawSticker() {
@@ -987,7 +1356,7 @@
     speak("우와! 새 스티커를 뽑았어요!", 1.05, "ko-KR");
   }
 
-  // 부모님 확인 모달
+  // 학부모 확인 & 기기 동기화
   function openParentGate() {
     document.getElementById("gateQuestionArea").style.display = "block";
     document.getElementById("parentDashboardArea").style.display = "none";
@@ -1000,24 +1369,54 @@
   }
 
   function checkParentGate() {
-    const ans = document.getElementById("gateAnswer").value.trim();
-    if (ans === "56") {
+    if (document.getElementById("gateAnswer").value.trim() === "56") {
+      const currentDay = (state.dayIndex % CURRICULUM.length) + 1;
+      const lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
       document.getElementById("gateQuestionArea").style.display = "none";
       document.getElementById("parentDashboardArea").style.display = "block";
-      document.getElementById("reportWordCount").textContent = `${state.completedDays * 5}개 완료`;
+      document.getElementById("reportDayInfo").textContent = `Day ${currentDay} / 26 (알파벳 ${lesson.letter} 파닉스)`;
+      document.getElementById("reportWordCount").textContent = `${state.completedDays * 5}개 학습 완료`;
+      document.getElementById("reportWeakWords").textContent = state.weakWords.length > 0 ? state.weakWords.join(", ") : "없음 (모두 잘함!)";
+      document.getElementById("reportBookRef").textContent = `15분 파닉스 ${currentDay}단원 / 디딤영어1 알파벳 ${lesson.letter}`;
+      document.getElementById("syncCodeBox").value = btoa(encodeURIComponent(JSON.stringify(state)));
     } else {
       alert("정답이 아닙니다. 다시 확인해 주세요.");
     }
   }
 
+  function copySyncCode() {
+    const box = document.getElementById("syncCodeBox");
+    box.select();
+    document.execCommand("copy");
+    alert("도윤이 학습 기록 코드가 복사되었습니다! 카카오톡 등으로 다른 기기에 보내 붙여넣으세요.");
+  }
+
+  function importSyncCode() {
+    const code = document.getElementById("syncCodeBox").value.trim();
+    if (!code) { alert("불러올 학습 기록 코드를 먼저 붙여넣어 주세요."); return; }
+    try {
+      const parsed = JSON.parse(decodeURIComponent(atob(code)));
+      if (typeof parsed.dayIndex === "number" && Array.isArray(parsed.stickers)) {
+        state = parsed;
+        saveState();
+        renderHome();
+        alert("학습 기록을 성공적으로 불러왔습니다!");
+        closeParentGate();
+      } else {
+        throw new Error("Invalid format");
+      }
+    } catch (e) {
+      alert("올바른 학습 기록 코드가 아닙니다. 다시 확인해 주세요.");
+    }
+  }
+
   function resetProgress() {
     if (confirm("도윤이의 학습 기록과 별 개수를 초기화할까요?")) {
-      localStorage.removeItem("doyoon_eng_app_v1");
+      localStorage.removeItem("doyoon_eng_app_v1_2");
       location.reload();
     }
   }
 
-  // 초기 렌더링
   renderHome();
 </script>
 </body>
