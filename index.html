@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 공룡섬 영어 탐험대 v2.1</title>
+<title>도윤이의 공룡섬 영어 탐험대 v2.2</title>
 <style>
   :root {
     --jungle-dark: #133827;
@@ -13,7 +13,6 @@
     --amber: #F59E0B;
     --amber-dark: #B45309;
     --coral: #F43F5E;
-    --cream: #FEFCE8;
     --light-card: #FFFFFF;
     --text-dark: #1E293B;
     --text-light: #F8FAFC;
@@ -37,7 +36,6 @@
     overflow: hidden;
   }
 
-  /* 상단 탐험 대장 상태바 */
   header {
     background: rgba(19, 56, 39, 0.94);
     backdrop-filter: blur(8px);
@@ -137,7 +135,6 @@
     to { opacity: 1; transform: scale(1); }
   }
 
-  /* 1. 공룡섬 탐험 지도 (홈 화면) */
   .quest-banner {
     background: linear-gradient(135deg, #246A48 0%, #174730 100%);
     width: 100%;
@@ -186,7 +183,6 @@
     box-shadow: 0 2px 0 var(--amber-dark);
   }
 
-  /* 공룡섬 구역 맵 그리드 */
   .map-container {
     background: rgba(255, 255, 255, 0.08);
     width: 100%;
@@ -242,7 +238,6 @@
     transform: scale(1.06);
   }
 
-  /* 학습 공통 상단바 */
   .study-header {
     width: 100%;
     display: flex;
@@ -279,7 +274,6 @@
     transition: width 0.3s ease;
   }
 
-  /* 밝은 학습 카드 */
   .light-panel {
     background: var(--light-card);
     color: var(--text-dark);
@@ -302,7 +296,6 @@
     margin-bottom: 8px;
   }
 
-  /* 캔버스 따라 쓰기 */
   .canvas-wrapper {
     position: relative;
     width: 100%;
@@ -340,7 +333,6 @@
     cursor: pointer;
   }
 
-  /* 단어 카드 */
   .card-emoji {
     font-size: 5.8rem;
     line-height: 1.1;
@@ -429,7 +421,6 @@
     text-align: center;
   }
 
-  /* 공룡 발자국 / 수호 공룡 퀴즈 배틀 */
   .dino-stage {
     background: linear-gradient(180deg, #275E43 0%, #153827 100%);
     width: 100%;
@@ -500,7 +491,6 @@
     75% { transform: translateX(8px); }
   }
 
-  /* 화석 카드 뒤집기 짝맞추기 */
   .memory-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -539,7 +529,6 @@
     box-shadow: none;
   }
 
-  /* 공룡알 부화장 (스티커북) */
   .hatchery-board {
     background: radial-gradient(circle, #286346 0%, #143827 100%);
     width: 100%;
@@ -566,7 +555,6 @@
     justify-content: center;
   }
 
-  /* 하단 내비게이션 */
   nav {
     background: rgba(19, 56, 39, 0.96);
     display: flex;
@@ -599,7 +587,6 @@
 
   .nav-icon { font-size: 1.4rem; }
 
-  /* 부모님 모달 */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -649,7 +636,6 @@
 </head>
 <body>
 
-  <!-- 상단 공룡섬 탐험대장 바 -->
   <header>
     <div class="explorer-badge">
       <div class="avatar-ring">🦖</div>
@@ -669,14 +655,14 @@
     <section id="screen-home" class="screen active">
       <div class="quest-banner">
         <div class="zone-tag" id="dayLabel">구역 1 / 26 · 알파벳 A 정글</div>
-        <h1 class="quest-title" id="missionTitle">알파벳 A 공룡알의 비밀 열쇠</h1>
+        <h1 class="quest-title" id="missionTitle">알파벳 A 초록 정글 입구</h1>
         <button class="big-launch-btn" onclick="startMission()">🧭 공룡섬 탐험 출발하기!</button>
       </div>
 
       <div class="map-container">
         <div class="map-header">
           <span>🏝️ 공룡섬 탐험 지도 (A ~ Z 구역)</span>
-          <span id="mapProgressText">1 / 26 탐험 완료</span>
+          <span id="mapProgressText">0 / 26 탐험 완료</span>
         </div>
         <div class="island-grid" id="islandGrid"></div>
       </div>
@@ -698,7 +684,7 @@
         </div>
         <div class="trace-tools">
           <button class="tool-btn" onclick="playTraceAudio()">🔊 소리 듣기</button>
-          <button class="tool-btn" onclick="clearTraceCanvas()">🧹 지우고 다시 쓰기</button>
+          <button class="tool-btn" onclick="clearTraceCanvas()">🧹 다시 쓰기</button>
         </div>
       </div>
 
@@ -726,3 +712,180 @@
         <button class="ctrl-btn btn-normal" onclick="speakEnglish(currentWordText, 1.0)">
           <span style="font-size:1.5rem;">🔊</span>
           <span>원어민 듣기</span>
+        </button>
+        <button class="ctrl-btn btn-slow" onclick="speakEnglish(currentWordText, 0.65)">
+          <span style="font-size:1.5rem;">🐢</span>
+          <span>천천히 듣기</span>
+        </button>
+        <button class="ctrl-btn btn-mic" id="micBtn" onclick="startSpeechCheck()">
+          <span style="font-size:1.5rem;">🎤</span>
+          <span>따라 말하기</span>
+        </button>
+      </div>
+
+      <button class="next-btn" onclick="nextStudyItem()">다음 공룡 먹이 ➔</button>
+    </section>
+
+    <!-- 3-1. Step 3-A: 수호 공룡 먹이 주기 퀴즈 -->
+    <section id="screen-quiz" class="screen">
+      <div class="study-header">
+        <button class="close-btn" onclick="goHome()">✕</button>
+        <div class="progress-wrap"><div class="progress-bar" id="quizProgress"></div></div>
+        <span id="quizStepText" style="font-weight:900; color:#FDE68A;">1/5</span>
+      </div>
+
+      <div class="dino-stage">
+        <div class="dino-avatar" id="dinoAvatar">🦕</div>
+        <div style="font-weight:800; color:#D1FAE5; font-size:0.95rem; margin-top:4px;">
+          공룡이 말하는 그림을 터치해서 먹이를 주세요!
+        </div>
+        <button class="quiz-listen-btn" onclick="playQuizAudio()">🔊 공룡 목소리 다시 듣기</button>
+      </div>
+
+      <div class="quiz-grid" id="quizGrid"></div>
+    </section>
+
+    <!-- 3-2. Step 3-B: 공룡 화석 카드 짝맞추기 -->
+    <section id="screen-memory" class="screen">
+      <div class="study-header">
+        <button class="close-btn" onclick="goHome()">✕</button>
+        <div class="progress-wrap"><div class="progress-bar" id="memProgress"></div></div>
+        <span id="memStepText" style="font-weight:900; color:#FDE68A;">0/4쌍</span>
+      </div>
+
+      <div class="dino-stage" style="padding:12px;">
+        <div style="font-weight:900; color:#FDE68A; font-size:1.05rem;">
+          🦴 공룡 화석 발굴 · 그림과 영어 단어 짝을 맞춰요!
+        </div>
+      </div>
+
+      <div class="memory-grid" id="memoryGrid"></div>
+    </section>
+
+    <!-- 4. 구역 탐험 완료 보상 화면 -->
+    <section id="screen-complete" class="screen">
+      <div class="light-panel">
+        <div style="font-size:4rem;">🏆🦖🥚</div>
+        <h2 style="font-size:1.7rem; margin:8px 0; color:#0F172A;">도윤 탐험대장, 구역 탐험 성공!</h2>
+        <p style="color:#475569; font-weight:bold; margin:4px 0;">오늘의 15분 공룡섬 임무를 완수했어요.</p>
+        <div style="background:#FEF3C7; color:#B45309; font-weight:900; font-size:1.25rem; padding:10px; border-radius:16px; margin:12px 0;">
+          공룡섬 보석 💎 3개 획득!
+        </div>
+        <div id="completedWordsList" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0;"></div>
+        <button class="big-launch-btn" style="font-size:1.2rem; padding:16px;" onclick="switchTab('stickers')">공룡알 부화시키러 가기 🥚</button>
+      </div>
+    </section>
+
+    <!-- 5. 공룡섬 단어 도감 -->
+    <section id="screen-playground" class="screen">
+      <div class="light-panel">
+        <h2 style="margin:0 0 6px;">📖 도윤이의 공룡섬 단어 도감</h2>
+        <p style="color:#64748B; font-size:0.9rem; margin:0 0 12px;">그림을 누르면 원어민 발음이 나와요!</p>
+        <div id="weakWordsSection" style="display:none; margin-bottom:16px; background:#FFF1F2; padding:12px; border-radius:18px; border:2px solid #FDA4AF;">
+          <div style="font-weight:900; color:#E11D48; margin-bottom:8px;">🔥 다시 훈련할 정글 단어</div>
+          <div class="quiz-grid" id="weakWordsGrid"></div>
+        </div>
+        <div class="quiz-grid" id="playgroundGrid"></div>
+      </div>
+    </section>
+
+    <!-- 6. 공룡알 부화장 (스티커북) -->
+    <section id="screen-stickers" class="screen">
+      <div class="light-panel">
+        <h2 style="margin:0 0 6px;">🥚 도윤이의 공룡알 부화장</h2>
+        <p style="color:#64748B; font-size:0.9rem; margin:0 0 12px;">보석 3개로 새로운 공룡 친구를 부화시켜 보세요!</p>
+        <div class="hatchery-board" id="stickerBoard"></div>
+        <button class="big-launch-btn" style="font-size:1.2rem; padding:16px;" onclick="drawSticker()">보석 💎 3개로 공룡알 부화하기 🥚</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+      <span class="nav-icon">🏝️</span>
+      <span>탐험 지도</span>
+    </button>
+    <button class="nav-btn" id="nav-playground" onclick="switchTab('playground')">
+      <span class="nav-icon">📖</span>
+      <span>단어 도감</span>
+    </button>
+    <button class="nav-btn" id="nav-stickers" onclick="switchTab('stickers')">
+      <span class="nav-icon">🥚</span>
+      <span>공룡 부화장</span>
+    </button>
+  </nav>
+
+  <!-- 부모님 확인 모달 -->
+  <div class="modal-backdrop" id="parentModal">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🔒 학부모 확인 모드</h3>
+      <div id="gateQuestionArea">
+        <p>부모님 확인을 위해 문제를 풀어주세요.<br><strong style="font-size:1.4rem;">7 × 8 = ?</strong></p>
+        <input type="number" id="gateAnswer" class="modal-input" placeholder="정답">
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+          <button class="tool-btn" onclick="closeParentGate()">취소</button>
+          <button class="tool-btn" style="background:#2E8B57; color:white;" onclick="checkParentGate()">확인</button>
+        </div>
+      </div>
+
+      <div id="parentDashboardArea" style="display:none; text-align:left;">
+        <p style="margin:4px 0;"><strong>📊 도윤이 공룡섬 탐험 리포트</strong></p>
+        <ul style="padding-left:18px; line-height:1.65; font-size:0.92rem; margin:8px 0 14px;">
+          <li>현재 탐험 구역: <strong id="reportDayInfo">구역 1 / 26</strong></li>
+          <li>수집한 단어 수: <strong id="reportWordCount">0개</strong></li>
+          <li>오답 복습 단어: <strong id="reportWeakWords">없음</strong></li>
+          <li>연계 교재 진도: <em id="reportBookRef">15분 파닉스 1단원</em></li>
+        </ul>
+
+        <div style="background:#F8FAFC; padding:12px; border-radius:14px; border:1px solid #E2E8F0; margin-bottom:12px;">
+          <strong style="font-size:0.9rem;">📲 엄마 폰 ↔ 태블릿 기록 옮기기</strong>
+          <textarea id="syncCodeBox" class="sync-textarea" placeholder="학습 기록 코드"></textarea>
+          <div style="display:flex; gap:8px;">
+            <button class="tool-btn" style="flex:1; background:#DCFCE7; color:#166534;" onclick="copySyncCode()">📋 내 기록 복사</button>
+            <button class="tool-btn" style="flex:1; background:#FEF3C7; color:#B45309;" onclick="importSyncCode()">📥 코드 불러오기</button>
+          </div>
+        </div>
+
+        <button class="tool-btn" style="width:100%; background:#FFE4E6; color:#E11D48; margin-bottom:8px;" onclick="resetProgress()">탐험 기록 초기화</button>
+        <button class="tool-btn" style="width:100%; background:#1E293B; color:white;" onclick="closeParentGate()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const CURRICULUM = [
+    { letter: "A", title: "알파벳 A 초록 정글 입구", words: [
+      { word: "Apple", emoji: "🍎", meaning: "사과" }, { word: "Ant", emoji: "🐜", meaning: "개미" },
+      { word: "Alligator", emoji: "🐊", meaning: "악어" }, { word: "Airplane", emoji: "✈️", meaning: "비행기" }, { word: "Arm", emoji: "💪", meaning: "팔" }
+    ]},
+    { letter: "B", title: "알파벳 B 브라키오 폭포", words: [
+      { word: "Ball", emoji: "🏀", meaning: "공" }, { word: "Bear", emoji: "🐻", meaning: "곰" },
+      { word: "Bus", emoji: "🚌", meaning: "버스" }, { word: "Banana", emoji: "🍌", meaning: "바나나" }, { word: "Book", emoji: "📘", meaning: "책" }
+    ]},
+    { letter: "C", title: "알파벳 C 공룡 발자국 동굴", words: [
+      { word: "Cat", emoji: "🐱", meaning: "고양이" }, { word: "Car", emoji: "🚗", meaning: "자동차" },
+      { word: "Cake", emoji: "🎂", meaning: "케이크" }, { word: "Cup", emoji: "🥤", meaning: "컵" }, { word: "Cow", emoji: "🐮", meaning: "젖소" }
+    ]},
+    { letter: "D", title: "알파벳 D 디플로도쿠스 계곡", words: [
+      { word: "Dog", emoji: "🐶", meaning: "강아지" }, { word: "Duck", emoji: "🦆", meaning: "오리" },
+      { word: "Dolphin", emoji: "🐬", meaning: "돌고래" }, { word: "Door", emoji: "🚪", meaning: "문" }, { word: "Desk", emoji: "🪑", meaning: "책상" }
+    ]},
+    { letter: "E", title: "알파벳 E 거대 공룡알 둥지", words: [
+      { word: "Egg", emoji: "🥚", meaning: "달걀" }, { word: "Elephant", emoji: "🐘", meaning: "코끼리" },
+      { word: "Eye", emoji: "👁️", meaning: "눈" }, { word: "Ear", emoji: "👂", meaning: "귀" }, { word: "Eraser", emoji: "🧽", meaning: "지우개" }
+    ]},
+    { letter: "F", title: "알파벳 F 고대 물고기 호수", words: [
+      { word: "Fish", emoji: "🐟", meaning: "물고기" }, { word: "Fox", emoji: "🦊", meaning: "여우" },
+      { word: "Frog", emoji: "🐸", meaning: "개구리" }, { word: "Flower", emoji: "🌻", meaning: "꽃" }, { word: "Fire", emoji: "🔥", meaning: "불" }
+    ]},
+    { letter: "G", title: "알파벳 G 거인 나무 숲길", words: [
+      { word: "Grape", emoji: "🍇", meaning: "포도" }, { word: "Giraffe", emoji: "🦒", meaning: "기린" },
+      { word: "Gorilla", emoji: "🦍", meaning: "고릴라" }, { word: "Gift", emoji: "🎁", meaning: "선물" }, { word: "Guitar", emoji: "🎸", meaning: "기타" }
+    ]},
+    { letter: "H", title: "알파벳 H 비밀 은신처 언덕", words: [
+      { word: "Hat", emoji: "🎩", meaning: "모자" }, { word: "Horse", emoji: "🐴", meaning: "말" },
+      { word: "House", emoji: "🏠", meaning: "집" }, { word: "Hippo", emoji: "🦛", meaning: "하마" }, { word: "Hand", emoji: "✋", meaning: "손" }
+    ]},
+    { letter: "I", title: "알파벳 I 빙하기 얼음 동굴", words: [
+      { word: "Igloo", emoji: "🧊", meaning: "이글루" }, { word: "Ice", emoji: "🍨", meaning: "얼음" },
+      { word: "Insect", emoji: "🐞", meaning: "곤충" }, { word: "Island
