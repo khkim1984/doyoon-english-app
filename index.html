@@ -3,18 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 공룡섬 영어 탐험대 v2.5</title>
+<title>도윤이의 쥬라기 어드벤처 v3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap" rel="stylesheet">
 <style>
   :root {
-    --jungle-dark: #133827;
-    --primary: #2E8B57;
-    --primary-dark: #1B5E3A;
-    --amber: #F59E0B;
-    --amber-dark: #B45309;
-    --boss-purple: #581C87;
-    --light-card: #FFFFFF;
-    --text-dark: #1E293B;
-    --text-light: #F8FAFC;
+    --sky-top: #38BDF8;
+    --sky-bottom: #BAE6FD;
+    --grass-light: #84CC16;
+    --grass-dark: #4D7C0F;
+    --wood-light: #D97706;
+    --wood-mid: #B45309;
+    --wood-dark: #78350F;
+    --gold-top: #FDE047;
+    --gold-mid: #F59E0B;
+    --gold-shadow: #B45309;
+    --green-top: #4ADE80;
+    --green-mid: #16A34A;
+    --green-shadow: #15803D;
+    --purple-top: #C084FC;
+    --purple-mid: #9333EA;
+    --purple-shadow: #6B21A8;
+    --red-top: #FB7185;
+    --red-mid: #E11D48;
+    --red-shadow: #9F1239;
+    --cream-bg: #FEF9C3;
+    --cream-border: #F59E0B;
+    --text-dark: #292524;
   }
 
   * {
@@ -26,69 +42,125 @@
   body {
     margin: 0;
     padding: 0;
-    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    background: radial-gradient(circle at top, #1F5C3F 0%, #0E2B1D 100%);
-    color: var(--text-light);
+    font-family: 'Jua', 'Fredoka', 'Apple SD Gothic Neo', sans-serif;
+    background: linear-gradient(180deg, #0EA5E9 0%, #7DD3FC 38%, #A3E635 38%, #4D7C0F 100%);
+    color: var(--text-dark);
     display: flex;
     flex-direction: column;
     height: 100vh;
     overflow: hidden;
   }
 
+  /* 구름 애니메이션 배경 장식 */
+  .cloud-layer {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    width: 100%;
+    height: 120px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50px;
+    box-shadow: 0 6px 0 rgba(14, 165, 233, 0.15);
+  }
+  .cloud.c1 { width: 110px; height: 36px; top: 12px; left: 8%; animation: drift 28s linear infinite; }
+  .cloud.c2 { width: 85px; height: 28px; top: 48px; left: 65%; animation: drift 36s linear infinite reverse; }
+  @keyframes drift {
+    0% { transform: translateX(-30px); }
+    50% { transform: translateX(40px); }
+    100% { transform: translateX(-30px); }
+  }
+
+  /* 상단 나무 판자 HUD 헤더 */
   header {
-    background: rgba(19, 56, 39, 0.94);
-    padding: 12px 18px;
+    position: relative;
+    z-index: 20;
+    background: linear-gradient(180deg, #92400E 0%, #78350F 100%);
+    border-bottom: 5px solid #451A03;
+    padding: 10px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid rgba(245, 158, 11, 0.35);
-    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   }
 
-  .explorer-badge { display: flex; align-items: center; gap: 10px; }
+  .hud-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-  .avatar-ring {
-    width: 46px;
-    height: 46px;
-    background: linear-gradient(135deg, #FBBF24, #D97706);
-    border-radius: 50%;
+  .hud-avatar {
+    width: 48px;
+    height: 48px;
+    background: radial-gradient(circle at 30% 30%, #FEF08A, #F59E0B);
+    border: 3px solid #FFFBEB;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.7rem;
+    font-size: 1.85rem;
+    box-shadow: 0 4px 0 #92400E;
+    transform: rotate(-4deg);
   }
 
-  .explorer-info { display: flex; flex-direction: column; }
-  .explorer-name { font-weight: 900; font-size: 1.15rem; color: #FFFFFF; }
-  .explorer-rank { font-size: 0.78rem; color: #FCD34D; font-weight: 800; }
-
-  .header-right { display: flex; align-items: center; gap: 10px; }
-
-  .amber-counter {
-    background: rgba(245, 158, 11, 0.22);
-    border: 2px solid #FBBF24;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-weight: 900;
-    font-size: 1.05rem;
-    color: #FDE68A;
+  .hud-title-box { display: flex; flex-direction: column; }
+  .hud-name {
+    font-size: 1.2rem;
+    color: #FFFBEB;
+    text-shadow: 0 2px 0 #451A03;
+    letter-spacing: 0.5px;
+  }
+  .hud-rank {
+    display: inline-block;
+    background: #451A03;
+    color: #FDE047;
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 2px;
   }
 
-  .parent-btn {
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    padding: 8px 12px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    color: #E2E8F0;
+  .hud-right { display: flex; align-items: center; gap: 8px; }
+
+  .gem-pill {
+    background: #451A03;
+    border: 3px solid #FBBF24;
+    border-radius: 22px;
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #FDE047;
+    font-size: 1.15rem;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .gear-btn {
+    background: linear-gradient(180deg, #E7E5E4, #A8A29E);
+    border: 3px solid #57534E;
+    border-radius: 14px;
+    padding: 7px 11px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: #1C1917;
     cursor: pointer;
+    box-shadow: 0 4px 0 #44403C;
   }
+  .gear-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #44403C; }
 
+  /* 메인 스테이지 영역 */
   main {
+    position: relative;
+    z-index: 10;
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -97,560 +169,825 @@
   .screen {
     display: none;
     width: 100%;
-    max-width: 600px;
+    max-width: 560px;
     flex-direction: column;
     align-items: center;
     margin: auto 0;
   }
+  .screen.active { display: flex; animation: bounceIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-  .screen.active { display: flex; }
-
-  .quest-banner {
-    background: linear-gradient(135deg, #246A48 0%, #174730 100%);
-    width: 100%;
-    border-radius: 26px;
-    padding: 18px;
-    text-align: center;
-    border: 2px solid rgba(251, 191, 36, 0.45);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-    margin-bottom: 14px;
+  @keyframes bounceIn {
+    0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
   }
 
-  .zone-tag {
+  /* 3D 입체 게임 버튼 공통 스타일 */
+  .game-btn {
+    font-family: inherit;
+    border: 3px solid #FFFFFF;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.28);
+  }
+  .game-btn:active { transform: translateY(5px); }
+
+  .btn-gold {
+    background: linear-gradient(180deg, var(--gold-top) 0%, var(--gold-mid) 100%);
+    color: #451A03;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    box-shadow: 0 7px 0 var(--gold-shadow), 0 10px 18px rgba(0,0,0,0.25);
+  }
+  .btn-gold:active { box-shadow: 0 2px 0 var(--gold-shadow); }
+
+  .btn-green {
+    background: linear-gradient(180deg, var(--green-top) 0%, var(--green-mid) 100%);
+    color: #FFFFFF;
+    box-shadow: 0 7px 0 var(--green-shadow), 0 10px 18px rgba(0,0,0,0.25);
+  }
+  .btn-green:active { box-shadow: 0 2px 0 var(--green-shadow); }
+
+  .btn-purple {
+    background: linear-gradient(180deg, var(--purple-top) 0%, var(--purple-mid) 100%);
+    color: #FFFFFF;
+    box-shadow: 0 6px 0 var(--purple-shadow), 0 8px 16px rgba(0,0,0,0.25);
+  }
+  .btn-purple:active { box-shadow: 0 2px 0 var(--purple-shadow); }
+
+  /* 나무 액자 게임 보드 카드 */
+  .wood-board {
+    background: #FFFBEB;
+    border: 6px solid #B45309;
+    border-radius: 30px;
+    width: 100%;
+    padding: 18px 16px;
+    box-shadow: inset 0 0 0 4px #FDE68A, 0 10px 0 #78350F, 0 16px 28px rgba(0,0,0,0.3);
+    text-align: center;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  /* 1. 월드맵 스테이지 화면 */
+  .stage-pill {
     display: inline-block;
-    background: rgba(251, 191, 36, 0.22);
-    color: #FDE68A;
-    font-weight: 900;
-    padding: 5px 14px;
+    background: #15803D;
+    color: #FEF08A;
+    padding: 5px 16px;
     border-radius: 20px;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
+    border: 2px solid #86EFAC;
     margin-bottom: 6px;
   }
 
-  .quest-title { font-size: 1.5rem; font-weight: 900; margin: 4px 0 14px; color: #FFFFFF; }
-
-  .big-launch-btn {
-    background: linear-gradient(135deg, #FBBF24, #F59E0B);
-    color: #1E293B;
-    border: none;
-    width: 100%;
-    padding: 16px;
-    border-radius: 20px;
-    font-size: 1.35rem;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 6px 0 var(--amber-dark);
+  .stage-heading {
+    font-size: 1.65rem;
+    color: #78350F;
+    margin: 4px 0 14px;
   }
 
-  .big-launch-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--amber-dark); }
-
-  .boss-alert-btn {
-    background: linear-gradient(135deg, #9333EA, #6B21A8);
-    color: #FFFFFF;
-    border: 2px solid #FDE047;
+  .world-map-box {
+    background: linear-gradient(180deg, #DCFCE7 0%, #86EFAC 100%);
+    border: 5px solid #15803D;
+    border-radius: 26px;
     width: 100%;
     padding: 14px;
-    border-radius: 18px;
-    font-size: 1.15rem;
-    font-weight: 900;
-    cursor: pointer;
-    margin-top: 10px;
-    box-shadow: 0 5px 0 #4C1D95;
+    box-shadow: 0 8px 0 #14532D;
   }
 
-  .map-container {
-    background: rgba(255, 255, 255, 0.08);
-    width: 100%;
-    border-radius: 24px;
-    padding: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  .map-header {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: #A7F3D0;
-    margin-bottom: 10px;
+  .world-map-title {
     display: flex;
     justify-content: space-between;
+    font-size: 1rem;
+    color: #14532D;
+    margin-bottom: 10px;
+    padding: 0 4px;
   }
 
-  .island-grid {
+  .node-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    max-height: 200px;
+    gap: 10px;
+    max-height: 215px;
     overflow-y: auto;
-    padding: 4px;
+    padding: 6px 4px;
   }
 
-  .zone-node {
+  /* 사탕/방패 모양 스테이지 노드 */
+  .stage-node {
     aspect-ratio: 1;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 2px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
+    border: 3px solid #94A3B8;
+    box-shadow: 0 5px 0 #64748B;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-weight: 900;
-    font-size: 1.05rem;
-    color: #94A3B8;
     cursor: pointer;
+    transition: transform 0.1s;
+    font-family: 'Fredoka', 'Jua', sans-serif;
+  }
+  .stage-node:active { transform: translateY(3px); box-shadow: 0 2px 0 #64748B; }
+
+  .stage-node.cleared {
+    background: linear-gradient(180deg, #86EFAC, #22C55E);
+    border-color: #FFFFFF;
+    box-shadow: 0 5px 0 #15803D;
+    color: #FFFFFF;
   }
 
-  .zone-node.cleared { background: rgba(52, 211, 153, 0.22); border-color: #34D399; color: #A7F3D0; }
-  .zone-node.current { background: linear-gradient(135deg, #F59E0B, #D97706); border-color: #FEF3C7; color: #FFFFFF; transform: scale(1.06); }
-  .zone-node.boss-milestone { border-color: #C084FC; }
+  .stage-node.current {
+    background: linear-gradient(180deg, #FDE047, #F59E0B);
+    border-color: #FFFFFF;
+    box-shadow: 0 5px 0 #B45309, 0 0 14px rgba(245, 158, 11, 0.8);
+    color: #451A03;
+    animation: bobble 1.4s ease-in-out infinite;
+  }
 
-  .study-header { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+  .stage-node.boss-node {
+    border-color: #C084FC;
+  }
 
-  .close-btn {
-    background: rgba(244, 63, 94, 0.22);
-    color: #FDA4AF;
-    border: 2px solid #FB7185;
+  @keyframes bobble {
+    0%, 100% { transform: scale(1.04) translateY(0); }
+    50% { transform: scale(1.09) translateY(-4px); }
+  }
+
+  /* 학습 상단 진행바 */
+  .top-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .quit-btn {
     width: 44px;
     height: 44px;
-    border-radius: 50%;
-    font-size: 1.2rem;
-    font-weight: 900;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FB7185, #E11D48);
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 4px 0 #9F1239;
+    color: white;
+    font-size: 1.25rem;
+    font-family: inherit;
     cursor: pointer;
   }
+  .quit-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #9F1239; }
 
-  .progress-wrap { flex: 1; height: 14px; background: rgba(255, 255, 255, 0.16); border-radius: 10px; overflow: hidden; }
-  .progress-bar { height: 100%; background: linear-gradient(90deg, #FBBF24, #34D399); width: 0%; transition: width 0.3s ease; }
-
-  .light-panel {
-    background: var(--light-card);
-    color: var(--text-dark);
-    width: 100%;
-    border-radius: 28px;
-    padding: 20px 18px;
-    text-align: center;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-    margin-bottom: 14px;
+  .gauge-outer {
+    flex: 1;
+    height: 20px;
+    background: #451A03;
+    border: 3px solid #FFFBEB;
+    border-radius: 14px;
+    padding: 2px;
+    overflow: hidden;
   }
 
-  .mission-badge {
+  .gauge-inner {
+    height: 100%;
+    background: linear-gradient(90deg, #FACC15, #4ADE80);
+    border-radius: 10px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .step-badge {
+    background: #78350F;
+    color: #FDE047;
+    border: 2px solid #FBBF24;
+    padding: 5px 12px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+  }
+
+  /* 5회 따라 쓰기 별 슬롯 */
+  .star-slots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 6px 0 10px;
+  }
+
+  .star-slot {
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    background: #E7E5E4;
+    border: 3px solid #A8A29E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #78716C;
+  }
+  .star-slot.done {
+    background: linear-gradient(180deg, #FDE047, #F59E0B);
+    border-color: #B45309;
+    color: #451A03;
+    box-shadow: 0 3px 0 #B45309;
+  }
+  .star-slot.active {
+    background: #DCFCE7;
+    border-color: #16A34A;
+    color: #15803D;
+    transform: scale(1.12);
+  }
+
+  .slate-box {
+    width: 100%;
+    max-width: 340px;
+    height: 190px;
+    margin: 0 auto 8px;
+    background: #1E293B;
+    border: 5px solid #92400E;
+    border-radius: 22px;
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.6);
+    touch-action: none;
+  }
+  #traceCanvas { width: 100%; height: 100%; border-radius: 16px; cursor: crosshair; }
+
+  .feedback-banner {
+    min-height: 26px;
+    font-size: 1.05rem;
+    color: #15803D;
+    margin: 4px 0 8px;
+  }
+
+  .mini-tools { display: flex; justify-content: center; gap: 10px; }
+  .mini-btn {
+    font-family: inherit;
+    background: #E0F2FE;
+    border: 3px solid #38BDF8;
+    box-shadow: 0 4px 0 #0284C7;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    color: #0369A1;
+    cursor: pointer;
+  }
+  .mini-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0284C7; }
+
+  /* 단어 카드 */
+  .big-emoji {
+    font-size: 6.2rem;
+    line-height: 1.1;
+    margin: 6px 0;
+    cursor: pointer;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.18));
+  }
+  .big-emoji:active { transform: scale(1.15); }
+
+  .english-word {
+    font-family: 'Fredoka', 'Jua', sans-serif;
+    font-size: 3.1rem;
+    font-weight: 700;
+    color: #15803D;
+    letter-spacing: 1px;
+    margin: 4px 0;
+  }
+  .highlight-char { color: #E11D48; }
+
+  .meaning-tag {
     display: inline-block;
     background: #FEF3C7;
-    color: #B45309;
-    font-size: 0.9rem;
-    font-weight: 900;
-    padding: 5px 14px;
-    border-radius: 14px;
-    margin-bottom: 8px;
-  }
-
-  .trace-stars { display: flex; justify-content: center; gap: 8px; margin: 6px 0 8px; }
-  .trace-star-dot {
-    width: 34px; height: 34px; border-radius: 50%; background: #F1F5F9; border: 2px solid #CBD5E1;
-    display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; color: #94A3B8;
-  }
-  .trace-star-dot.done { background: #FEF3C7; border-color: #F59E0B; color: #D97706; }
-  .trace-star-dot.active { background: #DCFCE7; border-color: #2E8B57; color: #1B5E3A; transform: scale(1.1); }
-
-  .canvas-wrapper {
-    position: relative; width: 100%; max-width: 340px; height: 190px; margin: 8px auto;
-    background: #FEFCE8; border: 3px dashed #A3A3A3; border-radius: 20px; touch-action: none;
-  }
-  #traceCanvas { width: 100%; height: 100%; border-radius: 18px; cursor: crosshair; }
-
-  .trace-feedback { min-height: 24px; font-size: 0.98rem; font-weight: 900; margin: 6px 0; color: #1B5E3A; }
-  .trace-tools { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
-  .tool-btn { background: #E2E8F0; border: none; padding: 10px 16px; border-radius: 14px; font-weight: 800; font-size: 0.95rem; color: #334155; cursor: pointer; }
-
-  .card-emoji { font-size: 5.8rem; line-height: 1.1; margin: 8px 0; cursor: pointer; }
-  .card-word { font-size: 2.9rem; font-weight: 900; color: var(--primary-dark); letter-spacing: 1px; margin: 4px 0; }
-  .first-letter { color: #E11D48; }
-  .card-meaning { display: inline-block; margin-top: 8px; padding: 6px 18px; background: #F1F5F9; border-radius: 14px; font-size: 1.2rem; font-weight: 800; color: #475569; cursor: pointer; }
-
-  .control-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-bottom: 12px; }
-  .ctrl-btn { border: none; border-radius: 18px; padding: 14px 6px; font-size: 0.98rem; font-weight: 900; color: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .btn-normal { background: #2E8B57; }
-  .btn-slow { background: #0D9488; }
-  .btn-mic { background: #F59E0B; }
-  .btn-mic.listening { background: #E11D48; }
-
-  .next-btn { width: 100%; background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #1E293B; border: none; padding: 16px; border-radius: 18px; font-size: 1.25rem; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 var(--amber-dark); }
-  .next-btn.check-mode { background: linear-gradient(135deg, #34D399, #10B981); color: #FFFFFF; box-shadow: 0 5px 0 #047857; }
-
-  .mic-feedback { min-height: 24px; font-weight: 800; font-size: 1.02rem; color: #FDE68A; margin-bottom: 8px; text-align: center; }
-
-  .dino-stage { background: linear-gradient(180deg, #275E43 0%, #153827 100%); width: 100%; padding: 16px; border-radius: 24px; text-align: center; margin-bottom: 14px; border: 2px solid #FBBF24; }
-  .dino-avatar { font-size: 4.3rem; display: inline-block; }
-
-  .quiz-listen-btn { background: #FBBF24; color: #1E293B; border: none; padding: 12px 24px; border-radius: 30px; font-size: 1.15rem; font-weight: 900; cursor: pointer; margin-top: 8px; }
-  .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
-  .quiz-option { background: var(--light-card); color: var(--text-dark); border: 4px solid #CBD5E1; border-radius: 22px; padding: 16px 8px; text-align: center; cursor: pointer; }
-  .quiz-option .opt-emoji { font-size: 4rem; display: block; }
-  .quiz-option.correct { border-color: #10B981; background: #D1FAE5; }
-  .quiz-option.wrong { border-color: #F43F5E; background: #FFE4E6; }
-
-  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
-  .mem-card { background: linear-gradient(135deg, #2E8B57, #1B5E3A); color: white; height: 92px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 900; cursor: pointer; padding: 4px; text-align: center; word-break: break-word; }
-  .mem-card.flipped { background: white; color: var(--text-dark); border: 3px solid #F59E0B; }
-  .mem-card.matched { background: #D1FAE5; color: #059669; border: 3px solid #10B981; }
-
-  /* 2번 기능: 공룡 영어 이름표 & 배경 꾸미기 공룡 공원 */
-  .park-theme-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
-  .theme-chip { border: 2px solid #CBD5E1; background: #F8FAFC; padding: 6px 12px; border-radius: 14px; font-weight: 800; font-size: 0.88rem; cursor: pointer; color: #334155; }
-  .theme-chip.active { border-color: #2E8B57; background: #DCFCE7; color: #1B5E3A; }
-
-  .dino-park-stage {
-    position: relative;
-    width: 100%;
-    height: 240px;
-    border-radius: 22px;
-    border: 3px solid #FBBF24;
-    margin-bottom: 12px;
-    overflow: hidden;
-    touch-action: none;
-    transition: background 0.3s;
-  }
-  .park-bg-jungle { background: linear-gradient(180deg, #38BDF8 0%, #86EFAC 45%, #15803D 100%); }
-  .park-bg-volcano { background: linear-gradient(180deg, #451A03 0%, #9A3412 50%, #292524 100%); }
-  .park-bg-ocean { background: linear-gradient(180deg, #0284C7 0%, #0369A1 50%, #1E3A8A 100%); }
-
-  .park-dino-sprite {
-    position: absolute;
-    font-size: 3.1rem;
-    cursor: grab;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
-    transition: transform 0.15s;
-  }
-  .park-dino-sprite:active { cursor: grabbing; transform: scale(1.2); }
-
-  .dino-speech-card {
-    background: #FEFCE8;
-    border: 2px solid #FDE047;
+    border: 2px solid #F59E0B;
+    color: #92400E;
+    padding: 6px 20px;
     border-radius: 16px;
-    padding: 10px 14px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .audio-btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
     margin-bottom: 12px;
-    min-height: 62px;
+  }
+  .sound-pill {
+    font-family: inherit;
+    border: 3px solid #FFFFFF;
+    border-radius: 20px;
+    padding: 12px 6px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 4px;
+  }
+  .sound-pill:active { transform: translateY(4px); }
+  .pill-blue { background: linear-gradient(180deg, #38BDF8, #0284C7); box-shadow: 0 5px 0 #0369A1; }
+  .pill-teal { background: linear-gradient(180deg, #2DD4BF, #0D9488); box-shadow: 0 5px 0 #115E59; }
+  .pill-orange { background: linear-gradient(180deg, #FB923C, #EA580C); box-shadow: 0 5px 0 #9A3412; }
+  .pill-orange.listening { background: linear-gradient(180deg, #FB7185, #E11D48); }
+
+  /* 퀴즈 & 보스 배틀 */
+  .battle-box {
+    background: linear-gradient(180deg, #4C1D95 0%, #2E1065 100%);
+    border: 5px solid #C084FC;
+    border-radius: 26px;
+    width: 100%;
+    padding: 14px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 8px 0 #1E1B4B;
+    margin-bottom: 12px;
+  }
+  .hp-track {
+    width: 100%;
+    height: 16px;
+    background: #1E1B4B;
+    border: 2px solid #E9D5FF;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 6px 0 10px;
+  }
+  .hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #F43F5E, #FB7185);
+    transition: width 0.3s ease;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .choice-card {
+    background: #FFFFFF;
+    border: 4px solid #CBD5E1;
+    box-shadow: 0 6px 0 #94A3B8;
+    border-radius: 24px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .choice-card:active { transform: translateY(4px); box-shadow: 0 2px 0 #94A3B8; }
+  .choice-card .c-emoji { font-size: 4.2rem; display: block; }
+  .choice-card.correct { border-color: #22C55E; background: #DCFCE7; box-shadow: 0 6px 0 #15803D; }
+  .choice-card.wrong { border-color: #F43F5E; background: #FFE4E6; box-shadow: 0 6px 0 #9F1239; }
+
+  /* 카드 짝맞추기 */
+  .flip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+  .flip-tile {
+    height: 92px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #F59E0B, #D97706);
+    border: 3px solid #FEF08A;
+    box-shadow: 0 5px 0 #92400E;
+    color: white;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 4px;
+    text-align: center;
+    word-break: break-word;
+    font-family: 'Fredoka', 'Jua', sans-serif;
+  }
+  .flip-tile.flipped { background: #FFFFFF; color: #1E293B; border-color: #38BDF8; box-shadow: 0 4px 0 #0284C7; }
+  .flip-tile.matched { background: #DCFCE7; color: #15803D; border-color: #22C55E; box-shadow: 0 4px 0 #15803D; }
+
+  /* 공룡 공원 */
+  .bg-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  .bg-chip {
+    font-family: inherit;
+    background: #F1F5F9;
+    border: 3px solid #CBD5E1;
+    border-radius: 14px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    color: #475569;
+    cursor: pointer;
+  }
+  .bg-chip.active { background: #DCFCE7; border-color: #22C55E; color: #15803D; }
+
+  .park-canvas {
+    position: relative;
+    width: 100%;
+    height: 230px;
+    border-radius: 22px;
+    border: 4px solid #78350F;
+    overflow: hidden;
+    margin-bottom: 10px;
+    touch-action: none;
+  }
+  .park-jungle { background: linear-gradient(180deg, #38BDF8 0%, #86EFAC 45%, #15803D 100%); }
+  .park-volcano { background: linear-gradient(180deg, #7C2D12 0%, #EA580C 50%, #292524 100%); }
+  .park-ocean { background: linear-gradient(180deg, #0284C7 0%, #0369A1 55%, #1E3A8A 100%); }
+
+  .dino-actor {
+    position: absolute;
+    font-size: 3.3rem;
+    cursor: grab;
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,0.35));
+    transition: transform 0.15s;
+  }
+  .dino-actor:active { cursor: grabbing; transform: scale(1.2); }
+
+  .dino-talk-box {
+    background: #FEF9C3;
+    border: 3px solid #FACC15;
+    border-radius: 18px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
   }
 
-  /* 3번 기능: 보스 몬스터 대결 연출 */
-  .boss-arena {
-    background: linear-gradient(180deg, #3B0764 0%, #1E1B4B 100%);
-    width: 100%;
-    border-radius: 24px;
-    padding: 16px;
-    text-align: center;
-    border: 3px solid #C084FC;
-    margin-bottom: 14px;
-    position: relative;
-  }
-  .hp-bar-wrap { width: 100%; height: 14px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; margin: 6px 0 10px; }
-  .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #F43F5E, #FB7185); transition: width 0.3s ease; }
-
-  .battle-actors { display: flex; justify-content: space-around; align-items: center; margin: 8px 0; }
-  .ally-team { display: flex; gap: 4px; font-size: 2.3rem; }
-  .boss-sprite { font-size: 4.5rem; transition: transform 0.2s; }
-  .boss-hit { transform: scale(0.75) rotate(18deg); filter: brightness(2.2); }
-  .attack-fx { font-size: 2rem; font-weight: 900; color: #FDE047; min-height: 30px; }
-
+  /* 하단 나무 탭바 */
   nav {
-    background: rgba(19, 56, 39, 0.96);
+    position: relative;
+    z-index: 20;
+    background: linear-gradient(180deg, #78350F 0%, #451A03 100%);
+    border-top: 4px solid #B45309;
     display: flex;
     justify-content: space-around;
     padding: 8px 0 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
 
-  .nav-btn {
-    background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: 0.88rem; font-weight: 800; color: #A7F3D0; cursor: pointer; padding: 6px 14px; border-radius: 14px; opacity: 0.7;
+  .tab-btn {
+    font-family: inherit;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 6px 16px;
+    color: #FDE68A;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    opacity: 0.75;
   }
-  .nav-btn.active { color: #FDE68A; background: rgba(251, 191, 36, 0.18); opacity: 1; }
-  .nav-icon { font-size: 1.4rem; }
+  .tab-btn.active {
+    background: linear-gradient(180deg, #FDE047, #F59E0B);
+    border-color: #FFFFFF;
+    color: #451A03;
+    opacity: 1;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 0 #92400E;
+  }
+  .tab-icon { font-size: 1.45rem; }
 
-  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
-  .modal-backdrop.show { display: flex; }
-  .modal-card { background: white; color: var(--text-dark); width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; border-radius: 24px; padding: 22px; text-align: center; }
-  .modal-input { width: 120px; font-size: 1.4rem; text-align: center; padding: 8px; border: 2px solid #2E8B57; border-radius: 12px; margin: 10px 0; }
-  .sync-textarea { width: 100%; height: 60px; font-size: 0.8rem; border: 1px solid #CBD5E1; border-radius: 10px; padding: 8px; margin: 6px 0; resize: none; }
+  /* 학부모 모달 */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    background: #FFFBEB;
+    border: 5px solid #B45309;
+    border-radius: 26px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    text-align: center;
+  }
+  .num-input {
+    font-family: 'Fredoka', 'Jua', sans-serif;
+    width: 130px;
+    font-size: 1.6rem;
+    text-align: center;
+    padding: 8px;
+    border: 3px solid #16A34A;
+    border-radius: 14px;
+    margin: 10px 0;
+  }
+  .code-area {
+    width: 100%;
+    height: 60px;
+    font-size: 0.8rem;
+    border: 2px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 8px;
+    margin: 6px 0;
+    resize: none;
+  }
 </style>
 </head>
 <body>
 
+  <div class="cloud-layer">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
+
   <header>
-    <div class="explorer-badge">
-      <div class="avatar-ring">🦖</div>
-      <div class="explorer-info">
-        <span class="explorer-name">도윤 공룡탐험대장</span>
-        <span class="explorer-rank" id="rankLabel">새싹 공룡 탐험가</span>
+    <div class="hud-profile">
+      <div class="hud-avatar">🦖</div>
+      <div class="hud-title-box">
+        <span class="hud-name">도윤 공룡탐험대장</span>
+        <span class="hud-rank" id="rankLabel">새싹 공룡 탐험가</span>
       </div>
     </div>
-    <div class="header-right">
-      <div class="amber-counter">보석 💎 <span id="starCount">3</span>개</div>
-      <button class="parent-btn" onclick="openParentGate()">🔒 부모님</button>
+    <div class="hud-right">
+      <div class="gem-pill">💎 <span id="starCount">3</span></div>
+      <button class="gear-btn" id="btnOpenParent">🔒 부모님</button>
     </div>
   </header>
 
   <main>
-    <!-- 1. 탐험 지도 -->
+    <!-- 1. 월드맵 스테이지 화면 -->
     <section id="screen-home" class="screen active">
-      <div class="quest-banner">
-        <div class="zone-tag" id="dayLabel">구역 1 / 26 · 알파벳 A 정글</div>
-        <h1 class="quest-title" id="missionTitle">알파벳 A 초록 정글 입구</h1>
-        <button class="big-launch-btn" onclick="startMission()">🧭 공룡섬 탐험 출발하기!</button>
-        <button class="boss-alert-btn" id="bossChallengeBtn" onclick="startBossBattle()">⚔️ 거대 보스 몬스터 대결하기!</button>
+      <div class="wood-board">
+        <div class="stage-pill" id="dayLabel">STAGE 1 / 26 · 알파벳 A 정글</div>
+        <h1 class="stage-heading" id="missionTitle">알파벳 A 초록 정글 입구</h1>
+        <button class="game-btn btn-gold" id="btnStartMission" style="width:100%; padding:16px; font-size:1.45rem;">
+          🧭 탐험 출발하기!
+        </button>
+        <button class="game-btn btn-purple" id="btnStartBoss" style="width:100%; padding:13px; font-size:1.15rem; margin-top:10px;">
+          ⚔️ 보스 몬스터 대결하기!
+        </button>
       </div>
 
-      <div class="map-container">
-        <div class="map-header">
-          <span>🏝️ 공룡섬 탐험 지도 (5구역마다 보스 등장!)</span>
-          <span id="mapProgressText">0 / 26 탐험 완료</span>
+      <div class="world-map-box">
+        <div class="world-map-title">
+          <span>🏝️ 쥬라기 탐험 지도 (5칸마다 보스!)</span>
+          <span id="mapProgressText">0 / 26 정복</span>
         </div>
-        <div class="island-grid" id="islandGrid"></div>
+        <div class="node-grid" id="islandGrid"></div>
       </div>
     </section>
 
     <!-- 2-1. Step 1: 5회 따라 쓰기 -->
     <section id="screen-trace" class="screen">
-      <div class="study-header">
-        <button class="close-btn" onclick="goHome()">✕</button>
-        <div class="progress-wrap"><div class="progress-bar" id="traceProgress" style="width:10%;"></div></div>
-        <span id="traceCountLabel" style="font-weight:900; color:#FDE68A;">1 / 5회</span>
+      <div class="top-bar">
+        <button class="quit-btn" data-go-home="1">✕</button>
+        <div class="gauge-outer"><div class="gauge-inner" id="traceProgress" style="width:15%;"></div></div>
+        <span class="step-badge" id="traceCountLabel">1 / 5회</span>
       </div>
 
-      <div class="light-panel">
-        <div class="mission-badge">1단계 공룡 비석 해독 · 5번 예쁘게 따라 써요!</div>
-        <div style="font-size:1.5rem; font-weight:900; color:#1B5E3A;" id="traceTitle">A a - Apple (사과)</div>
+      <div class="wood-board">
+        <div class="stage-pill" style="background:#D97706; border-color:#FDE047;">1단계 공룡 비석 쓰기 · 5번 도전!</div>
+        <div style="font-size:1.55rem; color:#15803D; margin-top:4px;" id="traceTitle">A a - Apple (사과)</div>
 
-        <div class="trace-stars" id="traceStars">
-          <div class="trace-star-dot active">1</div>
-          <div class="trace-star-dot">2</div>
-          <div class="trace-star-dot">3</div>
-          <div class="trace-star-dot">4</div>
-          <div class="trace-star-dot">5</div>
+        <div class="star-slots" id="traceStars">
+          <div class="star-slot active">1</div>
+          <div class="star-slot">2</div>
+          <div class="star-slot">3</div>
+          <div class="star-slot">4</div>
+          <div class="star-slot">5</div>
         </div>
 
-        <div class="canvas-wrapper">
+        <div class="slate-box">
           <canvas id="traceCanvas" width="340" height="190"></canvas>
         </div>
 
-        <div class="trace-feedback" id="traceFeedback">점선을 따라 알파벳을 그려보세요!</div>
+        <div class="feedback-banner" id="traceFeedback">점선을 따라 알파벳을 그려보세요!</div>
 
-        <div class="trace-tools">
-          <button class="tool-btn" onclick="playTraceAudio()">🔊 소리 듣기</button>
-          <button class="tool-btn" onclick="clearTraceCanvas()">🧹 지우고 다시 쓰기</button>
+        <div class="mini-tools">
+          <button class="mini-btn" id="btnTraceSound">🔊 소리 듣기</button>
+          <button class="mini-btn" id="btnTraceClear">🧹 지우고 다시 쓰기</button>
         </div>
       </div>
 
-      <button class="next-btn check-mode" id="traceCheckBtn" onclick="verifyTraceWriting()">✅ 다 썼어요! 검사받기 (1/5)</button>
+      <button class="game-btn btn-green" id="traceCheckBtn" style="width:100%; padding:16px; font-size:1.35rem;">
+        ✅ 다 썼어요! 검사받기 (1/5)
+      </button>
     </section>
 
-    <!-- 2-2. Step 2: 영단어 5개 카드 학습 -->
+    <!-- 2-2. Step 2: 영단어 5개 카드 -->
     <section id="screen-study" class="screen">
-      <div class="study-header">
-        <button class="close-btn" onclick="goHome()">✕</button>
-        <div class="progress-wrap"><div class="progress-bar" id="studyProgress"></div></div>
-        <span id="studyStepText" style="font-weight:900; color:#FDE68A;">1/5</span>
+      <div class="top-bar">
+        <button class="quit-btn" data-go-home="1">✕</button>
+        <div class="gauge-outer"><div class="gauge-inner" id="studyProgress"></div></div>
+        <span class="step-badge" id="studyStepText">1/5</span>
       </div>
 
-      <div class="light-panel">
-        <div class="mission-badge" id="cardStageLabel">2단계 공룡 먹이 찾기 · 영단어 (1/5)</div>
-        <div class="card-emoji" id="cardEmoji" onclick="speakEnglish(currentWordText, 1.0)">🍎</div>
-        <div class="card-word" id="cardWord"><span class="first-letter">A</span>pple</div>
-        <div class="card-meaning" id="cardMeaning" onclick="toggleMeaning()">터치해서 뜻 보기</div>
+      <div class="wood-board">
+        <div class="stage-pill" id="cardStageLabel">2단계 공룡 먹이 찾기 (1/5)</div>
+        <div class="big-emoji" id="cardEmoji">🍎</div>
+        <div class="english-word" id="cardWord"><span class="highlight-char">A</span>pple</div>
+        <div class="meaning-tag" id="cardMeaning">터치해서 뜻 보기</div>
       </div>
 
-      <div class="mic-feedback" id="micFeedback"></div>
+      <div class="feedback-banner" id="micFeedback" style="color:#FFFBEB; text-shadow:0 2px 0 #14532D;"></div>
 
-      <div class="control-grid">
-        <button class="ctrl-btn btn-normal" onclick="speakEnglish(currentWordText, 1.0)">
+      <div class="audio-btn-row">
+        <button class="sound-pill pill-blue" id="btnSpeakNormal">
           <span style="font-size:1.5rem;">🔊</span>
           <span>원어민 듣기</span>
         </button>
-        <button class="ctrl-btn btn-slow" onclick="speakEnglish(currentWordText, 0.65)">
+        <button class="sound-pill pill-teal" id="btnSpeakSlow">
           <span style="font-size:1.5rem;">🐢</span>
           <span>천천히 듣기</span>
         </button>
-        <button class="ctrl-btn btn-mic" id="micBtn" onclick="startSpeechCheck()">
+        <button class="sound-pill pill-orange" id="micBtn">
           <span style="font-size:1.5rem;">🎤</span>
           <span>따라 말하기</span>
         </button>
       </div>
 
-      <button class="next-btn" onclick="nextStudyItem()">다음 공룡 먹이 ➔</button>
+      <button class="game-btn btn-gold" id="btnNextWord" style="width:100%; padding:16px; font-size:1.35rem;">
+        다음 공룡 먹이 ➔
+      </button>
     </section>
 
-    <!-- 3-1. Step 3-A: 수호 공룡 먹이 주기 퀴즈 -->
+    <!-- 3-1. Step 3-A: 수호 공룡 퀴즈 -->
     <section id="screen-quiz" class="screen">
-      <div class="study-header">
-        <button class="close-btn" onclick="goHome()">✕</button>
-        <div class="progress-wrap"><div class="progress-bar" id="quizProgress"></div></div>
-        <span id="quizStepText" style="font-weight:900; color:#FDE68A;">1/5</span>
+      <div class="top-bar">
+        <button class="quit-btn" data-go-home="1">✕</button>
+        <div class="gauge-outer"><div class="gauge-inner" id="quizProgress"></div></div>
+        <span class="step-badge" id="quizStepText">1/5</span>
       </div>
 
-      <div class="dino-stage">
-        <div class="dino-avatar" id="dinoAvatar">🦕</div>
-        <div style="font-weight:800; color:#D1FAE5; font-size:0.95rem; margin-top:4px;">
-          공룡이 말하는 그림을 터치해서 먹이를 주세요!
-        </div>
-        <button class="quiz-listen-btn" onclick="playQuizAudio()">🔊 공룡 목소리 다시 듣기</button>
+      <div class="wood-board" style="background:linear-gradient(180deg, #DCFCE7, #BBF7D0); border-color:#15803D;">
+        <div style="font-size:4.2rem;" id="dinoAvatar">🦕</div>
+        <div style="font-size:1.05rem; color:#14532D; margin:4px 0 8px;">공룡이 말하는 그림을 터치해 주세요!</div>
+        <button class="game-btn btn-gold" id="btnQuizAudio" style="margin:0 auto; padding:10px 22px; font-size:1.15rem;">
+          🔊 소리 다시 듣기
+        </button>
       </div>
 
-      <div class="quiz-grid" id="quizGrid"></div>
+      <div class="choice-grid" id="quizGrid"></div>
     </section>
 
-    <!-- 3-2. Step 3-B: 공룡 화석 카드 짝맞추기 -->
+    <!-- 3-2. Step 3-B: 화석 카드 짝맞추기 -->
     <section id="screen-memory" class="screen">
-      <div class="study-header">
-        <button class="close-btn" onclick="goHome()">✕</button>
-        <div class="progress-wrap"><div class="progress-bar" id="memProgress"></div></div>
-        <span id="memStepText" style="font-weight:900; color:#FDE68A;">0/4쌍</span>
+      <div class="top-bar">
+        <button class="quit-btn" data-go-home="1">✕</button>
+        <div class="gauge-outer"><div class="gauge-inner" id="memProgress"></div></div>
+        <span class="step-badge" id="memStepText">0/4쌍</span>
       </div>
 
-      <div class="dino-stage" style="padding:12px;">
-        <div style="font-weight:900; color:#FDE68A; font-size:1.05rem;">
-          🦴 공룡 화석 발굴 · 그림과 영어 단어 짝을 맞춰요!
-        </div>
+      <div class="wood-board" style="padding:12px;">
+        <div style="font-size:1.15rem; color:#78350F;">🦴 화석 카드를 뒤집어 그림과 영어 짝을 맞춰요!</div>
       </div>
 
-      <div class="memory-grid" id="memoryGrid"></div>
+      <div class="flip-grid" id="memoryGrid"></div>
     </section>
 
-    <!-- 3-3. 보스 몬스터 대결 화면 (3번 기능) -->
+    <!-- 3-3. 보스 몬스터 대결 -->
     <section id="screen-boss" class="screen">
-      <div class="study-header">
-        <button class="close-btn" onclick="goHome()">✕</button>
-        <span style="font-weight:900; color:#FDE047; font-size:1.1rem;">⚔️ 공룡 팀 보스 몬스터 대결!</span>
-        <span id="bossStepText" style="font-weight:900; color:#FDE68A;">1/5</span>
+      <div class="top-bar">
+        <button class="quit-btn" data-go-home="1">✕</button>
+        <span class="step-badge" style="background:#581C87; border-color:#E9D5FF;">⚔️ 보스 몬스터 대결</span>
+        <span class="step-badge" id="bossStepText">1/5</span>
       </div>
 
-      <div class="boss-arena">
-        <div style="font-size:0.9rem; font-weight:900; color:#E9D5FF;">보스 체력 (HP)</div>
-        <div class="hp-bar-wrap"><div class="hp-bar-fill" id="bossHpBar" style="width:100%;"></div></div>
+      <div class="battle-box">
+        <div style="font-size:0.95rem; color:#FDE047;">보스 체력 (HP)</div>
+        <div class="hp-track"><div class="hp-fill" id="bossHpBar" style="width:100%;"></div></div>
 
-        <div class="battle-actors">
+        <div style="display:flex; justify-content:space-around; align-items:center; margin:6px 0;">
           <div>
-            <div style="font-size:0.8rem; color:#A7F3D0; font-weight:800; margin-bottom:4px;">도윤이 공룡 팀</div>
-            <div class="ally-team" id="allyTeamBox">🦖🦕</div>
+            <div style="font-size:0.85rem; color:#86EFAC; margin-bottom:4px;">도윤 공룡 팀</div>
+            <div style="font-size:2.3rem;" id="allyTeamBox">🦖🦕</div>
           </div>
-          <div style="font-size:1.5rem; font-weight:900; color:#FDE047;">VS</div>
-          <div>
-            <div class="boss-sprite" id="bossSprite">👹</div>
-          </div>
+          <div style="font-size:1.6rem; color:#FDE047;">VS</div>
+          <div style="font-size:4.5rem;" id="bossSprite">👹</div>
         </div>
 
-        <div class="attack-fx" id="battleFxText">소리를 듣고 정답을 맞혀 공격하세요!</div>
-        <button class="quiz-listen-btn" onclick="playBossAudio()">🔊 보스 문제 소리 듣기</button>
+        <div style="font-size:1.15rem; color:#FDE047; min-height:28px; margin-bottom:6px;" id="battleFxText">소리를 듣고 정답을 맞혀 공격하세요!</div>
+        <button class="game-btn btn-gold" id="btnBossAudio" style="margin:0 auto; padding:10px 22px; font-size:1.1rem;">
+          🔊 보스 문제 소리 듣기
+        </button>
       </div>
 
-      <div class="quiz-grid" id="bossQuizGrid"></div>
+      <div class="choice-grid" id="bossQuizGrid"></div>
     </section>
 
-    <!-- 4. 구역 탐험 완료 보상 화면 -->
+    <!-- 4. 스테이지 완료 보상 화면 -->
     <section id="screen-complete" class="screen">
-      <div class="light-panel">
-        <div style="font-size:4rem;">🏆🦖🥚</div>
-        <h2 style="font-size:1.7rem; margin:8px 0; color:#0F172A;" id="completeHeadline">도윤 탐험대장, 구역 탐험 성공!</h2>
-        <p style="color:#475569; font-weight:bold; margin:4px 0;">오늘의 영어 임무를 멋지게 완수했어요.</p>
-        <div style="background:#FEF3C7; color:#B45309; font-weight:900; font-size:1.25rem; padding:10px; border-radius:16px; margin:12px 0;" id="rewardGemText">
-          공룡섬 보석 💎 3개 획득!
+      <div class="wood-board">
+        <div style="font-size:4.2rem;">🏆🦖🥚</div>
+        <h2 style="font-size:1.75rem; margin:6px 0; color:#78350F;" id="completeHeadline">스테이지 클리어!</h2>
+        <p style="color:#57534E; margin:4px 0;">도윤 탐험대장, 오늘의 영어 미션을 완료했어요!</p>
+        <div style="background:#FEF08A; border:3px solid #F59E0B; color:#92400E; font-size:1.3rem; padding:10px; border-radius:18px; margin:12px 0;" id="rewardGemText">
+          보석 💎 3개 획득!
         </div>
-        <div id="completedWordsList" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0;"></div>
-        <button class="big-launch-btn" style="font-size:1.2rem; padding:16px;" onclick="switchTab('stickers')">나만의 공룡 공원 가기 🏞️</button>
+        <div id="completedWordsList" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0;"></div>
+        <button class="game-btn btn-green" id="btnGoParkAfterClear" style="width:100%; padding:16px; font-size:1.25rem;">
+          🏞️ 공룡 공원으로 가기
+        </button>
       </div>
     </section>
 
-    <!-- 5. 공룡섬 단어 도감 -->
+    <!-- 5. 단어 도감 -->
     <section id="screen-playground" class="screen">
-      <div class="light-panel">
-        <h2 style="margin:0 0 6px;">📖 도윤이의 공룡섬 단어 도감</h2>
-        <p style="color:#64748B; font-size:0.9rem; margin:0 0 12px;">그림을 누르면 원어민 발음이 나와요!</p>
-        <div id="weakWordsSection" style="display:none; margin-bottom:16px; background:#FFF1F2; padding:12px; border-radius:18px; border:2px solid #FDA4AF;">
-          <div style="font-weight:900; color:#E11D48; margin-bottom:8px;">🔥 다시 훈련할 정글 단어</div>
-          <div class="quiz-grid" id="weakWordsGrid"></div>
+      <div class="wood-board">
+        <h2 style="margin:0 0 4px; color:#78350F;">📖 쥬라기 단어 도감</h2>
+        <p style="color:#57534E; font-size:0.95rem; margin:0 0 12px;">그림을 누르면 원어민 발음이 나와요!</p>
+        <div id="weakWordsSection" style="display:none; margin-bottom:14px; background:#FFE4E6; padding:12px; border-radius:20px; border:3px solid #FB7185;">
+          <div style="color:#E11D48; margin-bottom:8px; font-size:1.05rem;">🔥 다시 연습할 단어</div>
+          <div class="choice-grid" id="weakWordsGrid"></div>
         </div>
-        <div class="quiz-grid" id="playgroundGrid"></div>
+        <div class="choice-grid" id="playgroundGrid"></div>
       </div>
     </section>
 
-    <!-- 6. 공룡알 부화장 & 나만의 공룡 공원 (2번 기능) -->
+    <!-- 6. 공룡 공원 & 알 부화장 -->
     <section id="screen-stickers" class="screen">
-      <div class="light-panel" style="padding:16px;">
-        <h2 style="margin:0 0 4px;">🏞️ 도윤이의 공룡 공원 & 부화장</h2>
-        <p style="color:#64748B; font-size:0.85rem; margin:0 0 8px;">공룡을 누르면 영어 이름과 소리가 나오고, 끌어서 배치할 수 있어요!</p>
+      <div class="wood-board" style="padding:16px;">
+        <h2 style="margin:0 0 4px; color:#78350F;">🏞️ 나만의 공룡 공원</h2>
+        <p style="color:#57534E; font-size:0.9rem; margin:0 0 8px;">공룡을 누르면 영어 이름이 나오고, 끌어서 배치해요!</p>
 
-        <div class="park-theme-bar">
-          <button class="theme-chip active" id="bg-btn-jungle" onclick="setParkBg('jungle')">🌴 초록 정글</button>
-          <button class="theme-chip" id="bg-btn-volcano" onclick="setParkBg('volcano')">🌋 불꽃 화산</button>
-          <button class="theme-chip" id="bg-btn-ocean" onclick="setParkBg('ocean')">🌊 깊은 바다</button>
+        <div class="bg-tabs">
+          <button class="bg-chip active" id="bg-btn-jungle" data-bg="jungle">🌴 초록 정글</button>
+          <button class="bg-chip" id="bg-btn-volcano" data-bg="volcano">🌋 불꽃 화산</button>
+          <button class="bg-chip" id="bg-btn-ocean" data-bg="ocean">🌊 깊은 바다</button>
         </div>
 
-        <div class="dino-park-stage park-bg-jungle" id="dinoParkStage"></div>
+        <div class="park-canvas park-jungle" id="dinoParkStage"></div>
 
-        <div class="dino-speech-card" id="dinoInfoCard">
-          <strong style="color:#1B5E3A; font-size:1.15rem;">공룡 친구를 터치해 보세요!</strong>
-          <span style="color:#64748B; font-size:0.88rem;">영어 이름과 멋진 울음소리를 들려줍니다.</span>
+        <div class="dino-talk-box" id="dinoInfoCard">
+          <strong style="color:#15803D; font-size:1.15rem;">공룡 친구를 터치해 보세요!</strong>
+          <span style="color:#57534E; font-size:0.9rem;">영어 이름과 멋진 포효 소리를 들려줍니다.</span>
         </div>
 
-        <button class="big-launch-btn" style="font-size:1.15rem; padding:14px;" onclick="drawSticker()">보석 💎 3개로 새 공룡알 부화하기 🥚</button>
+        <button class="game-btn btn-gold" id="btnHatchEgg" style="width:100%; padding:14px; font-size:1.2rem;">
+          🥚 보석 💎 3개로 새 공룡알 부화하기
+        </button>
       </div>
     </section>
   </main>
 
   <nav>
-    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
-      <span class="nav-icon">🏝️</span>
+    <button class="tab-btn active" id="nav-home" data-tab="home">
+      <span class="tab-icon">🏝️</span>
       <span>탐험 지도</span>
     </button>
-    <button class="nav-btn" id="nav-playground" onclick="switchTab('playground')">
-      <span class="nav-icon">📖</span>
+    <button class="tab-btn" id="nav-playground" data-tab="playground">
+      <span class="tab-icon">📖</span>
       <span>단어 도감</span>
     </button>
-    <button class="nav-btn" id="nav-stickers" onclick="switchTab('stickers')">
-      <span class="nav-icon">🏞️</span>
+    <button class="tab-btn" id="nav-stickers" data-tab="stickers">
+      <span class="tab-icon">🏞️</span>
       <span>공룡 공원</span>
     </button>
   </nav>
 
   <!-- 부모님 확인 모달 -->
-  <div class="modal-backdrop" id="parentModal">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">🔒 학부모 확인 모드</h3>
+  <div class="modal-bg" id="parentModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0; color:#78350F;">🔒 학부모 확인 모드</h3>
       <div id="gateQuestionArea">
-        <p>부모님 확인을 위해 문제를 풀어주세요.<br><strong id="gateQuestionText" style="font-size:1.5rem; color:#1B5E3A;">7 × 8 = ?</strong></p>
-        <input type="number" id="gateAnswer" class="modal-input" placeholder="정답" onkeyup="if(event.key==='Enter') checkParentGate()">
+        <p>부모님 확인을 위해 문제를 풀어주세요.<br><strong id="gateQuestionText" style="font-size:1.6rem; color:#15803D;">7 × 8 = ?</strong></p>
+        <input type="number" id="gateAnswer" class="num-input" placeholder="정답">
         <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
-          <button class="tool-btn" onclick="closeParentGate()">취소</button>
-          <button class="tool-btn" style="background:#2E8B57; color:white;" onclick="checkParentGate()">확인</button>
+          <button class="mini-btn" id="btnCloseParent1" style="background:#E7E5E4; border-color:#A8A29E; color:#44403C;">취소</button>
+          <button class="mini-btn" id="btnCheckParent" style="background:#DCFCE7; border-color:#22C55E; color:#15803D;">확인</button>
         </div>
       </div>
 
       <div id="parentDashboardArea" style="display:none; text-align:left;">
-        <p style="margin:4px 0;"><strong>📊 도윤이 공룡섬 탐험 리포트</strong></p>
-        <ul style="padding-left:18px; line-height:1.65; font-size:0.92rem; margin:8px 0 14px;">
-          <li>현재 탐험 구역: <strong id="reportDayInfo">구역 1 / 26</strong></li>
-          <li>수집한 단어 수: <strong id="reportWordCount">0개</strong></li>
-          <li>부화한 공룡 친구: <strong id="reportDinoCount">2마리</strong></li>
+        <p style="margin:4px 0;"><strong>📊 도윤이 학습 리포트</strong></p>
+        <ul style="padding-left:18px; line-height:1.65; font-size:0.95rem; margin:8px 0 14px;">
+          <li>현재 스테이지: <strong id="reportDayInfo">1 / 26</strong></li>
+          <li>수집한 영단어: <strong id="reportWordCount">0개</strong></li>
+          <li>부화한 공룡 수: <strong id="reportDinoCount">2마리</strong></li>
           <li>오답 복습 단어: <strong id="reportWeakWords">없음</strong></li>
         </ul>
 
-        <div style="background:#F8FAFC; padding:12px; border-radius:14px; border:1px solid #E2E8F0; margin-bottom:12px;">
-          <strong style="font-size:0.9rem;">📲 엄마 폰 ↔ 태블릿 기록 옮기기</strong>
-          <textarea id="syncCodeBox" class="sync-textarea" placeholder="학습 기록 코드"></textarea>
+        <div style="background:#FFFFFF; padding:12px; border-radius:14px; border:2px solid #FDE68A; margin-bottom:12px;">
+          <strong style="font-size:0.95rem;">📲 엄마 폰 ↔ 태블릿 기록 옮기기</strong>
+          <textarea id="syncCodeBox" class="code-area" placeholder="학습 기록 코드"></textarea>
           <div style="display:flex; gap:8px;">
-            <button class="tool-btn" style="flex:1; background:#DCFCE7; color:#166534;" onclick="copySyncCode()">📋 내 기록 복사</button>
-            <button class="tool-btn" style="flex:1; background:#FEF3C7; color:#B45309;" onclick="importSyncCode()">📥 코드 불러오기</button>
+            <button class="mini-btn" id="btnCopySync" style="flex:1; background:#DCFCE7; border-color:#22C55E; color:#15803D;">📋 기록 복사</button>
+            <button class="mini-btn" id="btnImportSync" style="flex:1; background:#FEF3C7; border-color:#F59E0B; color:#92400E;">📥 불러오기</button>
           </div>
         </div>
 
-        <button class="tool-btn" style="width:100%; background:#FFE4E6; color:#E11D48; margin-bottom:8px;" onclick="resetProgress()">탐험 기록 초기화</button>
-        <button class="tool-btn" style="width:100%; background:#1E293B; color:white;" onclick="closeParentGate()">닫기</button>
+        <button class="mini-btn" id="btnResetAll" style="width:100%; background:#FFE4E6; border-color:#FB7185; color:#E11D48; margin-bottom:8px;">기록 초기화</button>
+        <button class="mini-btn" id="btnCloseParent2" style="width:100%; background:#44403C; border-color:#1C1917; color:white;">닫기</button>
       </div>
     </div>
   </div>
 
 <script>
+(function() {
   var CURRICULUM = [
     { letter: "A", title: "알파벳 A 초록 정글 입구", words: [
       { word: "Apple", emoji: "🍎", meaning: "사과" }, { word: "Ant", emoji: "🐜", meaning: "개미" },
@@ -758,7 +1095,6 @@
     ]}
   ];
 
-  // 2번 기능용 공룡·동물 영어 이름 & 특징 사전
   var DINO_ENCYCLOPEDIA = [
     { emoji: "🦖", en: "Tyrannosaurus", ko: "티라노사우루스", desc: "가장 힘이 센 공룡 왕!", skill: "🔥 불꽃 포효" },
     { emoji: "🦕", en: "Brachiosaurus", ko: "브라키오사우루스", desc: "목이 아주 긴 초식 공룡!", skill: "🌿 나뭇잎 회오리" },
@@ -781,8 +1117,8 @@
     dayIndex: 0,
     stars: 3,
     parkDinos: [
-      { emoji: "🦖", x: 25, y: 45 },
-      { emoji: "🦕", x: 65, y: 40 }
+      { emoji: "🦖", x: 24, y: 42 },
+      { emoji: "🦕", x: 64, y: 38 }
     ],
     parkBg: "jungle",
     completedDays: 0,
@@ -790,7 +1126,7 @@
   };
 
   try {
-    var saved = JSON.parse(localStorage.getItem("doyoon_dino_app_v2_5"));
+    var saved = JSON.parse(localStorage.getItem("doyoon_dino_app_v3"));
     if (saved && typeof saved === "object") {
       state.dayIndex = Number(saved.dayIndex) || 0;
       state.stars = typeof saved.stars === "number" ? saved.stars : 3;
@@ -802,7 +1138,7 @@
   } catch (e) {}
 
   function saveState() {
-    try { localStorage.setItem("doyoon_dino_app_v2_5", JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem("doyoon_dino_app_v3", JSON.stringify(state)); } catch (e) {}
     document.getElementById("starCount").textContent = state.stars;
     var ranks = ["새싹 공룡 탐험가", "정글 화석 발굴대원", "티라노 수호 대장", "전설의 공룡섬 마스터"];
     document.getElementById("rankLabel").textContent = ranks[Math.min(3, Math.floor(state.completedDays / 5))];
@@ -880,7 +1216,6 @@
   }
 
   var fallbackAudio = null;
-
   function speakEnglish(text, rate) {
     if (rate === undefined) rate = 1.0;
     var cleanWord = String(text).replace(/[^a-zA-Z-]/g, "").trim();
@@ -905,7 +1240,6 @@
         return;
       } catch (e) {}
     }
-
     if (cleanWord) playOnlineTTS(cleanWord, rate);
   }
 
@@ -941,7 +1275,7 @@
 
   function switchTab(tab) {
     playSfx("click");
-    var btns = document.querySelectorAll(".nav-btn");
+    var btns = document.querySelectorAll(".tab-btn");
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
     var navBtn = document.getElementById("nav-" + tab);
     if (navBtn) navBtn.classList.add("active");
@@ -956,32 +1290,32 @@
   function renderHome() {
     var activeIdx = state.dayIndex % CURRICULUM.length;
     var lesson = CURRICULUM[activeIdx];
-    document.getElementById("dayLabel").textContent = "구역 " + (activeIdx + 1) + " / 26 · 알파벳 " + lesson.letter + " 정글";
+    document.getElementById("dayLabel").textContent = "STAGE " + (activeIdx + 1) + " / 26 · 알파벳 " + lesson.letter + " 정글";
     document.getElementById("missionTitle").textContent = lesson.title;
-    document.getElementById("mapProgressText").textContent = Math.min(26, state.completedDays) + " / 26 탐험 완료";
+    document.getElementById("mapProgressText").textContent = Math.min(26, state.completedDays) + " / 26 정복";
 
     var grid = document.getElementById("islandGrid");
     grid.innerHTML = "";
     CURRICULUM.forEach(function(item, idx) {
       var node = document.createElement("div");
-      node.className = "zone-node";
+      node.className = "stage-node";
       var isBossZone = ((idx + 1) % 5 === 0);
-      if (isBossZone) node.classList.add("boss-milestone");
+      if (isBossZone) node.classList.add("boss-node");
 
       if (idx < activeIdx || state.completedDays > idx) {
         node.classList.add("cleared");
-        node.innerHTML = "<span>🦴</span><small style='font-size:0.75rem;'>" + item.letter + "</small>";
+        node.innerHTML = "<span style='font-size:1.25rem;'>⭐</span><span style='font-size:0.9rem;'>" + item.letter + "</span>";
       } else if (idx === activeIdx) {
         node.classList.add("current");
-        node.innerHTML = "<span>🦖</span><small style='font-size:0.8rem;'>" + item.letter + "</small>";
+        node.innerHTML = "<span style='font-size:1.35rem;'>🦖</span><span style='font-size:0.95rem;'>" + item.letter + "</span>";
       } else {
-        node.innerHTML = "<span>" + (isBossZone ? "👹" : "🌴") + "</span><small style='font-size:0.75rem;'>" + item.letter + "</small>";
+        node.innerHTML = "<span style='font-size:1.2rem;'>" + (isBossZone ? "👹" : "🌴") + "</span><span style='font-size:0.85rem;'>" + item.letter + "</span>";
       }
-      node.onclick = function() {
+      node.addEventListener("click", function() {
         playSfx("click");
         state.dayIndex = idx;
         renderHome();
-      };
+      });
       grid.appendChild(node);
     });
 
@@ -989,10 +1323,7 @@
   }
 
   // STEP 1: 5회 따라 쓰기
-  var isDrawing = false;
-  var traceRound = 1;
-  var targetMask = null;
-  var targetPixelCount = 0;
+  var isDrawing = false, traceRound = 1, targetMask = null, targetPixelCount = 0;
 
   function startMission() {
     playSfx("click");
@@ -1010,10 +1341,10 @@
     document.getElementById("traceCountLabel").textContent = traceRound + " / 5회";
     document.getElementById("traceProgress").style.width = ((traceRound - 1) * 4 + 5) + "%";
     document.getElementById("traceCheckBtn").textContent = "✅ 다 썼어요! 검사받기 (" + traceRound + "/5)";
-    document.getElementById("traceFeedback").style.color = "#1B5E3A";
+    document.getElementById("traceFeedback").style.color = "#15803D";
     document.getElementById("traceFeedback").textContent = traceRound + "번째 쓰기! 점선을 따라 예쁘게 그려보세요.";
 
-    var dots = document.querySelectorAll("#traceStars .trace-star-dot");
+    var dots = document.querySelectorAll("#traceStars .star-slot");
     for (var i = 0; i < dots.length; i++) {
       dots[i].classList.remove("done", "active");
       if (i + 1 < traceRound) { dots[i].classList.add("done"); dots[i].textContent = "★"; }
@@ -1029,18 +1360,17 @@
   function initTraceCanvas(letter) {
     var canvas = document.getElementById("traceCanvas");
     var ctx = canvas.getContext("2d");
-    var w = canvas.width;
-    var h = canvas.height;
+    var w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
     var maskCanvas = document.createElement("canvas");
     maskCanvas.width = w;
     maskCanvas.height = h;
     var mCtx = maskCanvas.getContext("2d");
-    mCtx.font = "900 130px 'Apple SD Gothic Neo', sans-serif";
+    mCtx.font = "900 130px 'Fredoka', 'Apple SD Gothic Neo', sans-serif";
     mCtx.textAlign = "center";
     mCtx.textBaseline = "middle";
-    mCtx.lineWidth = 22;
+    mCtx.lineWidth = 24;
     mCtx.strokeStyle = "#000000";
     mCtx.strokeText(letter + " " + letter.toLowerCase(), w / 2, h / 2 + 6);
 
@@ -1052,16 +1382,16 @@
     }
 
     ctx.save();
-    ctx.font = "900 130px 'Apple SD Gothic Neo', sans-serif";
+    ctx.font = "900 130px 'Fredoka', 'Apple SD Gothic Neo', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeStyle = "#94A3B8";
     ctx.lineWidth = 4;
     ctx.setLineDash([8, 8]);
     ctx.strokeText(letter + " " + letter.toLowerCase(), w / 2, h / 2 + 6);
     ctx.restore();
 
-    ctx.strokeStyle = "#2E8B57";
+    ctx.strokeStyle = "#4ADE80";
     ctx.lineWidth = 14;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -1084,23 +1414,21 @@
   function clearTraceCanvas() {
     playSfx("click");
     initTraceCanvas(CURRICULUM[state.dayIndex % CURRICULUM.length].letter);
-    document.getElementById("traceFeedback").style.color = "#1B5E3A";
+    document.getElementById("traceFeedback").style.color = "#15803D";
     document.getElementById("traceFeedback").textContent = "깨끗이 지웠어요! 다시 점선을 따라 써보세요.";
   }
 
   function verifyTraceWriting() {
     var canvas = document.getElementById("traceCanvas");
     var ctx = canvas.getContext("2d");
-    var w = canvas.width;
-    var h = canvas.height;
+    var w = canvas.width, h = canvas.height;
     var imgData = ctx.getImageData(0, 0, w, h).data;
 
-    var matchedPixels = 0;
-    var outsidePixels = 0;
-
+    var matchedPixels = 0, outsidePixels = 0;
     for (var i = 0; i < w * h; i++) {
       var r = imgData[i * 4], g = imgData[i * 4 + 1], b = imgData[i * 4 + 2], a = imgData[i * 4 + 3];
-      if (a > 120 && g > r + 35 && g > b + 15) {
+      // 밝은 초록색 분필(#4ADE80: R=74, G=222, B=128) 감지
+      if (a > 120 && g > 170 && g > r + 40) {
         if (targetMask && targetMask[i] === 1) matchedPixels++;
         else outsidePixels++;
       }
@@ -1109,7 +1437,7 @@
     var coverage = targetPixelCount > 0 ? (matchedPixels / targetPixelCount) : 0;
     var fb = document.getElementById("traceFeedback");
 
-    if (coverage < 0.32) {
+    if (coverage < 0.30) {
       playSfx("wrong");
       fb.style.color = "#E11D48";
       fb.textContent = "❗ 대문자와 소문자 점선을 끝까지 다 따라 써주세요!";
@@ -1117,7 +1445,7 @@
       return;
     }
 
-    if (outsidePixels > matchedPixels * 1.4) {
+    if (outsidePixels > matchedPixels * 1.45) {
       playSfx("wrong");
       fb.style.color = "#E11D48";
       fb.textContent = "❗ 점선 안쪽으로 예쁘게 다시 한 번 써볼까요?";
@@ -1130,15 +1458,15 @@
     var lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
 
     if (traceRound < 5) {
-      fb.style.color = "#059669";
+      fb.style.color = "#15803D";
       fb.textContent = "🌟 참 잘 썼어요! (" + traceRound + "/5 완료) 다음 칸 준비!";
       speakKorean("잘 썼어요! 다음 한 번 더 써볼까요?");
       traceRound++;
       setTimeout(function() { updateTraceUI(); initTraceCanvas(lesson.letter); }, 950);
     } else {
-      var dots = document.querySelectorAll("#traceStars .trace-star-dot");
+      var dots = document.querySelectorAll("#traceStars .star-slot");
       if (dots[4]) { dots[4].classList.remove("active"); dots[4].classList.add("done"); dots[4].textContent = "★"; }
-      fb.style.color = "#059669";
+      fb.style.color = "#15803D";
       fb.textContent = "🎉 와! 5번 모두 완벽하게 썼어요! 단어 배우러 출발!";
       speakKorean("와, 다섯 번 모두 완벽하게 썼어요!");
       setTimeout(function() { startWordCards(); }, 1200);
@@ -1162,13 +1490,13 @@
     currentWordText = item.word;
     meaningVisible = false;
 
-    document.getElementById("cardStageLabel").textContent = "2단계 공룡 먹이 찾기 · 영단어 (" + (studyIdx + 1) + "/5)";
+    document.getElementById("cardStageLabel").textContent = "2단계 공룡 먹이 찾기 (" + (studyIdx + 1) + "/5)";
     document.getElementById("cardEmoji").textContent = item.emoji;
 
     var targetChar = lesson.letter.toLowerCase();
     document.getElementById("cardWord").innerHTML = item.word.split("").map(function(ch, idx) {
       return (ch.toLowerCase() === targetChar && (idx === 0 || targetChar === "x"))
-        ? "<span class='first-letter'>" + ch + "</span>" : ch;
+        ? "<span class='highlight-char'>" + ch + "</span>" : ch;
     }).join("");
 
     document.getElementById("cardMeaning").textContent = "터치해서 뜻 보기";
@@ -1202,7 +1530,6 @@
     recognition.lang = "en-US";
     recognition.interimResults = false;
     micBtn.classList.add("listening");
-    feedback.style.color = "#FDE68A";
     feedback.textContent = "🎤 듣고 있어요! 큰 소리로 따라 말해 보세요...";
     recognition.start();
 
@@ -1210,7 +1537,6 @@
       micBtn.classList.remove("listening");
       playSfx("correct");
       var said = event.results[0][0].transcript;
-      feedback.style.color = "#A7F3D0";
       feedback.textContent = "🌟 최고예요! ("" + said + "") 공룡 먹이 획득!";
       speakEnglish("Awesome!", 1.0);
     };
@@ -1218,7 +1544,6 @@
     recognition.onerror = function() {
       micBtn.classList.remove("listening");
       playSfx("correct");
-      feedback.style.color = "#A7F3D0";
       feedback.textContent = "👍 목소리가 잘 들렸어요! 다음으로 넘어가 볼까요?";
     };
   }
@@ -1256,9 +1581,9 @@
     grid.innerHTML = "";
     options.forEach(function(opt) {
       var btn = document.createElement("div");
-      btn.className = "quiz-option";
-      btn.innerHTML = "<span class='opt-emoji'>" + opt.emoji + "</span>";
-      btn.onclick = function() { handleQuizAnswer(btn, opt.word === target.word, target.word); };
+      btn.className = "choice-card";
+      btn.innerHTML = "<span class='c-emoji'>" + opt.emoji + "</span>";
+      btn.addEventListener("click", function() { handleQuizAnswer(btn, opt.word === target.word, target.word); });
       grid.appendChild(btn);
     });
 
@@ -1285,7 +1610,7 @@
     }
   }
 
-  // STEP 3-B: 공룡 화석 카드 짝맞추기
+  // STEP 3-B: 화석 카드 짝맞추기
   var memFlipped = [], memMatchedCount = 0, memLock = false;
 
   function startMemoryGame() {
@@ -1305,12 +1630,12 @@
     grid.innerHTML = "";
     cards.forEach(function(c) {
       var div = document.createElement("div");
-      div.className = "mem-card";
+      div.className = "flip-tile";
       div.textContent = "🦴";
       div.dataset.id = c.id;
       div.dataset.display = c.display;
       div.dataset.type = c.type;
-      div.onclick = function() { flipMemoryCard(div); };
+      div.addEventListener("click", function() { flipMemoryCard(div); });
       grid.appendChild(div);
     });
 
@@ -1323,7 +1648,7 @@
 
     cardEl.classList.add("flipped");
     cardEl.textContent = cardEl.dataset.display;
-    cardEl.style.fontSize = cardEl.dataset.type === "emoji" ? "2.3rem" : "1rem";
+    cardEl.style.fontSize = cardEl.dataset.type === "emoji" ? "2.4rem" : "1.05rem";
     speakEnglish(cardEl.dataset.id, 0.95);
     memFlipped.push(cardEl);
 
@@ -1343,7 +1668,7 @@
         setTimeout(function() {
           c1.classList.remove("flipped"); c2.classList.remove("flipped");
           c1.textContent = "🦴"; c2.textContent = "🦴";
-          c1.style.fontSize = "1.7rem"; c2.style.fontSize = "1.7rem";
+          c1.style.fontSize = "1.8rem"; c2.style.fontSize = "1.8rem";
           memFlipped = []; memLock = false;
         }, 850);
       }
@@ -1359,42 +1684,35 @@
     state.completedDays += 1;
     saveState();
 
-    document.getElementById("completeHeadline").textContent = "도윤 탐험대장, 구역 탐험 성공!";
-    document.getElementById("rewardGemText").textContent = "공룡섬 보석 💎 3개 획득!";
+    document.getElementById("completeHeadline").textContent = "스테이지 클리어!";
+    document.getElementById("rewardGemText").textContent = "보석 💎 3개 획득!";
     document.getElementById("completedWordsList").innerHTML =
       lesson.words.map(function(w) {
-        return "<span style='background:#F1F5F9; padding:8px 12px; border-radius:14px; font-weight:800;'>" + w.emoji + " " + w.word + "</span>";
+        return "<span style='background:#FEF3C7; border:2px solid #F59E0B; padding:6px 12px; border-radius:14px; font-size:0.95rem;'>" + w.emoji + " " + w.word + "</span>";
       }).join("");
 
-    // 5구역 단위 완료 시 보스 출현 안내
     if (completedNum % 5 === 0) {
-      document.getElementById("completeHeadline").textContent = "⚠️ 거대 보스 몬스터가 나타났어요!";
-      speakKorean("도윤아, 다섯 구역을 정복해서 거대 보스 몬스터가 나타났어요! 탐험 지도에서 보스와 대결해 보세요!");
+      document.getElementById("completeHeadline").textContent = "⚠️ 거대 보스 몬스터 출현!";
+      speakKorean("도윤아, 다섯 스테이지를 깨서 거대 보스 몬스터가 나타났어요!");
     } else {
-      speakKorean("도윤아, 공룡섬 구역 탐험 성공! 보석 세 개를 받았어요!");
+      speakKorean("도윤아, 스테이지 클리어! 보석 세 개를 받았어요!");
     }
 
     showScreen("screen-complete");
   }
 
-  // ==========================================
-  // 3번 기능: 내 공룡 팀과 함께하는 보스 몬스터 대결
-  // ==========================================
+  // 보스 몬스터 대결
   var bossQuestions = [], bossIdx = 0, bossHp = 100;
 
   function startBossBattle() {
     playSfx("roar");
     var allWords = [];
     var maxZone = Math.min(CURRICULUM.length, Math.max(5, (state.dayIndex % CURRICULUM.length) + 1));
-    for (var i = 0; i < maxZone; i++) {
-      allWords = allWords.concat(CURRICULUM[i].words);
-    }
+    for (var i = 0; i < maxZone; i++) allWords = allWords.concat(CURRICULUM[i].words);
 
     bossQuestions = allWords.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 5);
-    bossIdx = 0;
-    bossHp = 100;
+    bossIdx = 0; bossHp = 100;
 
-    // 도윤이가 부화시킨 공룡들 중 최대 5마리 팀 출전
     var teamIcons = state.parkDinos.slice(0, 5).map(function(d) { return d.emoji; }).join("");
     document.getElementById("allyTeamBox").textContent = teamIcons || "🦖🦕";
     document.getElementById("bossSprite").textContent = BOSS_MONSTERS[Math.floor(Math.random() * BOSS_MONSTERS.length)];
@@ -1418,18 +1736,16 @@
     grid.innerHTML = "";
     options.forEach(function(opt) {
       var btn = document.createElement("div");
-      btn.className = "quiz-option";
-      btn.innerHTML = "<span class='opt-emoji'>" + opt.emoji + "</span>";
-      btn.onclick = function() { handleBossAttack(btn, opt.word === target.word, target.word); };
+      btn.className = "choice-card";
+      btn.innerHTML = "<span class='c-emoji'>" + opt.emoji + "</span>";
+      btn.addEventListener("click", function() { handleBossAttack(btn, opt.word === target.word, target.word); });
       grid.appendChild(btn);
     });
 
     playBossAudio();
   }
 
-  function playBossAudio() {
-    speakEnglish(bossQuestions[bossIdx].word, 0.9);
-  }
+  function playBossAudio() { speakEnglish(bossQuestions[bossIdx].word, 0.9); }
 
   function handleBossAttack(el, isCorrect, targetWord) {
     if (isCorrect) {
@@ -1438,33 +1754,25 @@
       bossHp -= 20;
       document.getElementById("bossHpBar").style.width = Math.max(0, bossHp) + "%";
 
-      // 출전한 공룡 중 한 마리가 기술 사용 연출
       var attackerObj = state.parkDinos[bossIdx % state.parkDinos.length] || { emoji: "🦖" };
       var info = DINO_ENCYCLOPEDIA.find(function(d) { return d.emoji === attackerObj.emoji; }) || { skill: "🔥 불꽃 공격" };
       document.getElementById("battleFxText").textContent = attackerObj.emoji + " " + info.skill + " 명중! (-20 HP)";
-
-      var bossEl = document.getElementById("bossSprite");
-      bossEl.classList.add("boss-hit");
       speakKorean("명중! " + info.skill + " 공격!");
 
       setTimeout(function() {
-        bossEl.classList.remove("boss-hit");
-        if (bossIdx < bossQuestions.length - 1) {
-          bossIdx++;
-          renderBossRound();
-        } else {
-          // 보스 승리 보상 (보석 5개!)
+        if (bossIdx < bossQuestions.length - 1) { bossIdx++; renderBossRound(); }
+        else {
           playSfx("fanfare");
           state.stars += 5;
           saveState();
-          document.getElementById("completeHeadline").textContent = "🏆 거대 보스 몬스터 격파 성공!";
+          document.getElementById("completeHeadline").textContent = "🏆 보스 몬스터 격파 성공!";
           document.getElementById("rewardGemText").textContent = "보스 승리 특별 보석 💎 5개 획득!";
           document.getElementById("completedWordsList").innerHTML =
             bossQuestions.map(function(w) {
-              return "<span style='background:#F3E8FF; color:#6B21A8; padding:8px 12px; border-radius:14px; font-weight:800;'>" + w.emoji + " " + w.word + "</span>";
+              return "<span style='background:#F3E8FF; border:2px solid #C084FC; color:#6B21A8; padding:6px 12px; border-radius:14px;'>" + w.emoji + " " + w.word + "</span>";
             }).join("");
           showScreen("screen-complete");
-          speakKorean("대단해요 도윤아! 공룡 친구들과 함께 보스 몬스터를 물리치고 보석 다섯 개를 받았어요!");
+          speakKorean("대단해요 도윤아! 공룡 친구들과 함께 보스 몬스터를 물리쳤어요!");
         }
       }, 1150);
     } else {
@@ -1477,9 +1785,7 @@
     }
   }
 
-  // ==========================================
-  // 2번 기능: 공룡 영어 이름표 & 드래그 꾸미기 공룡 공원
-  // ==========================================
+  // 공룡 공원
   function setParkBg(bgName) {
     playSfx("click");
     state.parkBg = bgName;
@@ -1489,7 +1795,7 @@
 
   function renderDinoPark() {
     var stage = document.getElementById("dinoParkStage");
-    stage.className = "dino-park-stage park-bg-" + (state.parkBg || "jungle");
+    stage.className = "park-canvas park-" + (state.parkBg || "jungle");
 
     ["jungle", "volcano", "ocean"].forEach(function(t) {
       var b = document.getElementById("bg-btn-" + t);
@@ -1502,43 +1808,41 @@
     stage.innerHTML = "";
     state.parkDinos.forEach(function(dinoObj, index) {
       var sprite = document.createElement("div");
-      sprite.className = "park-dino-sprite";
+      sprite.className = "dino-actor";
       sprite.textContent = dinoObj.emoji;
       sprite.style.left = dinoObj.x + "%";
       sprite.style.top = dinoObj.y + "%";
 
-      // 터치/클릭 시 영어 이름 발음 + 울음소리 + 정보 카드 표시
-      sprite.onclick = function() {
+      sprite.addEventListener("click", function() {
         playSfx("roar");
         var info = DINO_ENCYCLOPEDIA.find(function(d) { return d.emoji === dinoObj.emoji; }) ||
                    { en: "Dinosaur", ko: "공룡 친구", desc: "도윤이의 멋진 공룡 친구!", skill: "🔥 공룡 파워" };
         document.getElementById("dinoInfoCard").innerHTML =
-          "<strong style='color:#1B5E3A; font-size:1.25rem;'>" + dinoObj.emoji + " " + info.en + " (" + info.ko + ")</strong>" +
-          "<span style='color:#475569; font-size:0.9rem; margin-top:2px;'>" + info.desc + " · 필살기: " + info.skill + "</span>";
+          "<strong style='color:#15803D; font-size:1.25rem;'>" + dinoObj.emoji + " " + info.en + " (" + info.ko + ")</strong>" +
+          "<span style='color:#44403C; font-size:0.9rem; margin-top:2px;'>" + info.desc + " · 필살기: " + info.skill + "</span>";
         speakEnglish(info.en, 0.9);
-      };
+      });
 
-      // 손가락 드래그로 공원 내 자유 배치
       var dragging = false;
       var moveSprite = function(clientX, clientY) {
         var rect = stage.getBoundingClientRect();
-        var nx = Math.max(2, Math.min(84, ((clientX - rect.left - 24) / rect.width) * 100));
-        var ny = Math.max(2, Math.min(76, ((clientY - rect.top - 24) / rect.height) * 100));
+        var nx = Math.max(2, Math.min(82, ((clientX - rect.left - 24) / rect.width) * 100));
+        var ny = Math.max(2, Math.min(74, ((clientY - rect.top - 24) / rect.height) * 100));
         sprite.style.left = nx + "%";
         sprite.style.top = ny + "%";
         state.parkDinos[index].x = Math.round(nx);
         state.parkDinos[index].y = Math.round(ny);
       };
 
-      sprite.ontouchstart = function() { dragging = true; };
-      sprite.ontouchmove = function(e) {
+      sprite.addEventListener("touchstart", function() { dragging = true; }, { passive: true });
+      sprite.addEventListener("touchmove", function(e) {
         if (!dragging) return;
         e.preventDefault();
         moveSprite(e.touches[0].clientX, e.touches[0].clientY);
-      };
-      sprite.ontouchend = function() { if (dragging) { dragging = false; saveState(); } };
+      }, { passive: false });
+      sprite.addEventListener("touchend", function() { if (dragging) { dragging = false; saveState(); } });
 
-      sprite.onmousedown = function() { dragging = true; };
+      sprite.addEventListener("mousedown", function() { dragging = true; });
       window.addEventListener("mousemove", function(e) { if (dragging) moveSprite(e.clientX, e.clientY); });
       window.addEventListener("mouseup", function() { if (dragging) { dragging = false; saveState(); } });
 
@@ -1548,24 +1852,25 @@
 
   function drawSticker() {
     if (state.stars < 3) {
-      alert("보석이 3개 필요해요! 공룡섬 탐험이나 보스 대결을 완료하고 보석을 모아보세요.");
+      alert("보석이 3개 필요해요! 탐험이나 보스 대결을 완료하고 보석을 모아보세요.");
       return;
     }
     playSfx("fanfare");
     state.stars -= 3;
     var picked = DINO_ENCYCLOPEDIA[Math.floor(Math.random() * DINO_ENCYCLOPEDIA.length)];
-    var randX = Math.floor(Math.random() * 72) + 8;
-    var randY = Math.floor(Math.random() * 62) + 10;
+    var randX = Math.floor(Math.random() * 70) + 8;
+    var randY = Math.floor(Math.random() * 58) + 10;
     state.parkDinos.push({ emoji: picked.emoji, x: randX, y: randY });
     saveState();
     renderDinoPark();
 
     document.getElementById("dinoInfoCard").innerHTML =
       "<strong style='color:#D97706; font-size:1.25rem;'>🎉 새 친구 부화! " + picked.emoji + " " + picked.en + " (" + picked.ko + ")</strong>" +
-      "<span style='color:#475569; font-size:0.9rem;'>" + picked.desc + "</span>";
+      "<span style='color:#44403C; font-size:0.9rem;'>" + picked.desc + "</span>";
     speakEnglish(picked.en, 0.9);
   }
 
+  // 단어 도감 (안전한 이벤트 위임 방식 사용 - 인라인 따옴표 오류 원천 차단)
   function renderPlayground() {
     var allWords = [];
     CURRICULUM.forEach(function(c) { allWords = allWords.concat(c.words); });
@@ -1574,28 +1879,34 @@
 
     var weakSec = document.getElementById("weakWordsSection");
     var weakGrid = document.getElementById("weakWordsGrid");
+    weakGrid.innerHTML = "";
     if (state.weakWords.length > 0) {
       weakSec.style.display = "block";
       var weakObjs = allWords.filter(function(w) { return state.weakWords.indexOf(w.word) !== -1; });
-      weakGrid.innerHTML = weakObjs.map(function(w) {
-        return "<div class='quiz-option' style='padding:12px 6px;' onclick="speakEnglish('" + w.word + "', 0.9)">" +
-        "<span style='font-size:2.8rem;'>" + w.emoji + "</span>" +
-        "<strong style='display:block; color:#E11D48;'>" + w.word + "</strong>" +
-        "<small style='color:#64748B;'>" + w.meaning + "</small></div>";
-      }).join("");
+      weakObjs.forEach(function(w) {
+        var card = document.createElement("div");
+        card.className = "choice-card";
+        card.style.padding = "12px 6px";
+        card.innerHTML = "<span style='font-size:2.8rem;'>" + w.emoji + "</span><strong style='display:block; color:#E11D48;'>" + w.word + "</strong><small style='color:#57534E;'>" + w.meaning + "</small>";
+        card.addEventListener("click", function() { playSfx("click"); speakEnglish(w.word, 0.9); });
+        weakGrid.appendChild(card);
+      });
     } else {
       weakSec.style.display = "none";
     }
 
-    document.getElementById("playgroundGrid").innerHTML = visibleWords.map(function(w) {
-      return "<div class='quiz-option' onclick="speakEnglish('" + w.word + "', 0.95)">" +
-      "<span class='opt-emoji'>" + w.emoji + "</span>" +
-      "<strong style='font-size:1.15rem; color:#1B5E3A;'>" + w.word + "</strong>" +
-      "<div style='color:#64748B; font-size:0.88rem; margin-top:4px;'>" + w.meaning + "</div></div>";
-    }).join("");
+    var pgGrid = document.getElementById("playgroundGrid");
+    pgGrid.innerHTML = "";
+    visibleWords.forEach(function(w) {
+      var card = document.createElement("div");
+      card.className = "choice-card";
+      card.innerHTML = "<span class='c-emoji'>" + w.emoji + "</span><strong style='font-size:1.2rem; color:#15803D;'>" + w.word + "</strong><div style='color:#57534E; font-size:0.9rem; margin-top:4px;'>" + w.meaning + "</div>";
+      card.addEventListener("click", function() { playSfx("click"); speakEnglish(w.word, 0.95); });
+      pgGrid.appendChild(card);
+    });
   }
 
-  // 학부모 확인 모드 (5~9 난수 두 개 곱셈 비밀번호)
+  // 학부모 확인 모드 (5~9 난수 두 개 곱셈)
   var gateExpectedAnswer = 56;
 
   function openParentGate() {
@@ -1620,7 +1931,7 @@
       var lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
       document.getElementById("gateQuestionArea").style.display = "none";
       document.getElementById("parentDashboardArea").style.display = "block";
-      document.getElementById("reportDayInfo").textContent = "구역 " + currentDay + " / 26 (알파벳 " + lesson.letter + ")";
+      document.getElementById("reportDayInfo").textContent = "STAGE " + currentDay + " / 26 (알파벳 " + lesson.letter + ")";
       document.getElementById("reportWordCount").textContent = (state.completedDays * 5) + "개 수집 완료";
       document.getElementById("reportDinoCount").textContent = state.parkDinos.length + "마리";
       document.getElementById("reportWeakWords").textContent = state.weakWords.length > 0 ? state.weakWords.join(", ") : "없음";
@@ -1634,7 +1945,7 @@
     var box = document.getElementById("syncCodeBox");
     box.select();
     document.execCommand("copy");
-    alert("도윤이 공룡섬 탐험 기록 코드가 복사되었습니다!");
+    alert("도윤이 탐험 기록 코드가 복사되었습니다!");
   }
 
   function importSyncCode() {
@@ -1655,13 +1966,53 @@
   }
 
   function resetProgress() {
-    if (confirm("도윤이의 공룡섬 탐험 기록과 공룡 친구들을 초기화할까요?")) {
-      localStorage.removeItem("doyoon_dino_app_v2_5");
+    if (confirm("도윤이의 탐험 기록과 공룡 친구들을 초기화할까요?")) {
+      localStorage.removeItem("doyoon_dino_app_v3");
       location.reload();
     }
   }
 
+  // 모든 버튼 이벤트 안전한 바인딩
+  document.getElementById("btnOpenParent").addEventListener("click", openParentGate);
+  document.getElementById("btnStartMission").addEventListener("click", startMission);
+  document.getElementById("btnStartBoss").addEventListener("click", startBossBattle);
+  document.getElementById("btnTraceSound").addEventListener("click", playTraceAudio);
+  document.getElementById("btnTraceClear").addEventListener("click", clearTraceCanvas);
+  document.getElementById("traceCheckBtn").addEventListener("click", verifyTraceWriting);
+  document.getElementById("cardEmoji").addEventListener("click", function() { playSfx("click"); speakEnglish(currentWordText, 1.0); });
+  document.getElementById("cardMeaning").addEventListener("click", toggleMeaning);
+  document.getElementById("btnSpeakNormal").addEventListener("click", function() { playSfx("click"); speakEnglish(currentWordText, 1.0); });
+  document.getElementById("btnSpeakSlow").addEventListener("click", function() { playSfx("click"); speakEnglish(currentWordText, 0.65); });
+  document.getElementById("micBtn").addEventListener("click", startSpeechCheck);
+  document.getElementById("btnNextWord").addEventListener("click", nextStudyItem);
+  document.getElementById("btnQuizAudio").addEventListener("click", function() { playSfx("click"); playQuizAudio(); });
+  document.getElementById("btnBossAudio").addEventListener("click", function() { playSfx("click"); playBossAudio(); });
+  document.getElementById("btnGoParkAfterClear").addEventListener("click", function() { switchTab("stickers"); });
+  document.getElementById("btnHatchEgg").addEventListener("click", drawSticker);
+
+  document.getElementById("btnCloseParent1").addEventListener("click", closeParentGate);
+  document.getElementById("btnCloseParent2").addEventListener("click", closeParentGate);
+  document.getElementById("btnCheckParent").addEventListener("click", checkParentGate);
+  document.getElementById("gateAnswer").addEventListener("keyup", function(e) { if (e.key === "Enter") checkParentGate(); });
+  document.getElementById("btnCopySync").addEventListener("click", copySyncCode);
+  document.getElementById("btnImportSync").addEventListener("click", importSyncCode);
+  document.getElementById("btnResetAll").addEventListener("click", resetProgress);
+
+  document.querySelectorAll("[data-go-home]").forEach(function(btn) {
+    btn.addEventListener("click", goHome);
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.dataset.tab); });
+  });
+
+  document.querySelectorAll(".bg-chip").forEach(function(btn) {
+    btn.addEventListener("click", function() { setParkBg(btn.dataset.bg); });
+  });
+
+  // 초기 화면 렌더링
   renderHome();
+})();
 </script>
 </body>
 </html>
