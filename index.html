@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 울트라 소드 쥬라기 어드벤처 v4.0</title>
+<title>도윤이의 울트라 소드 쥬라기 어드벤처 v5.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap" rel="stylesheet">
@@ -12,7 +12,6 @@
     --hud-blue-top: #7DD3FC;
     --hud-blue-mid: #38BDF8;
     --hud-blue-bot: #0284C7;
-    --hud-border: #E0F2FE;
     --hp-green-top: #86EFAC;
     --hp-green-bot: #16A34A;
     --charge-purple-top: #E879F9;
@@ -33,7 +32,7 @@
     margin: 0;
     padding: 0;
     font-family: 'Jua', 'Fredoka', 'Apple SD Gothic Neo', sans-serif;
-    background: linear-gradient(180deg, #0EA5E9 0%, #BAE6FD 52%, #86EFAC 52%, #15803D 72%, #A16207 72%, #713F12 100%);
+    background: linear-gradient(180deg, #0284C7 0%, #7DD3FC 44%, #BAE6FD 54%, #4ADE80 54%, #15803D 74%, #A16207 74%, #713F12 100%);
     color: var(--text-dark);
     display: flex;
     flex-direction: column;
@@ -41,7 +40,28 @@
     overflow: hidden;
   }
 
-  /* 좌상단 글로시 젤리 HUD (참고 이미지 스타일) */
+  /* 원근감 있는 하늘·산맥·지층 플래시 배경 레이어 */
+  .scenery-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    box-shadow: 0 5px 0 rgba(2, 132, 199, 0.15);
+  }
+  .cloud.c1 { width: 120px; height: 36px; top: 58px; left: 6%; animation: cloudFloat 24s ease-in-out infinite; }
+  .cloud.c2 { width: 90px; height: 28px; top: 96px; right: 10%; animation: cloudFloat 30s ease-in-out infinite reverse; }
+  @keyframes cloudFloat {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(32px); }
+  }
+
+  /* 좌상단 글로시 젤리 HUD */
   .jelly-hud {
     position: fixed;
     top: 10px;
@@ -53,7 +73,7 @@
   }
 
   .hud-pill-bar {
-    background: linear-gradient(180deg, rgba(224,242,254,0.95) 0%, rgba(125,211,252,0.92) 55%, rgba(2,132,199,0.95) 100%);
+    background: linear-gradient(180deg, rgba(224,242,254,0.96) 0%, rgba(125,211,252,0.94) 55%, rgba(2,132,199,0.96) 100%);
     border: 2.5px solid #FFFFFF;
     border-radius: 999px;
     padding: 4px 10px 4px 6px;
@@ -81,23 +101,18 @@
   .jelly-icon-btn:active { transform: scale(0.92); }
 
   .hud-sub-badge {
-    background: rgba(15, 23, 42, 0.45);
+    background: rgba(15, 23, 42, 0.5);
     color: #FFFFFF;
     font-size: 0.76rem;
     padding: 2px 8px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.5);
   }
 
-  .hud-stat-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-left: 4px;
-  }
+  .hud-stat-row { display: flex; align-items: center; gap: 8px; padding-left: 4px; }
 
   .stat-bubble {
-    background: rgba(15, 23, 42, 0.52);
+    background: rgba(15, 23, 42, 0.58);
     border: 2px solid #FEF08A;
     border-radius: 999px;
     padding: 2px 10px;
@@ -111,13 +126,12 @@
     gap: 4px;
   }
 
-  /* 우상단 스테이지/보스 퀵 뱃지 */
   .top-right-hud {
     position: fixed;
     top: 10px;
     right: 12px;
     z-index: 30;
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(15, 23, 42, 0.58);
     border: 2px solid #FFFFFF;
     border-radius: 16px;
     padding: 5px 11px;
@@ -126,7 +140,7 @@
     text-shadow: 0 2px 0 rgba(0,0,0,0.4);
   }
 
-  /* 좌하단 캐릭터 체력(HP) & 울트라 스킬 게이지 HUD */
+  /* 좌하단 캐릭터 체력(HP) & 울트라 스킬 HUD */
   .bottom-left-hud {
     position: fixed;
     bottom: 68px;
@@ -165,11 +179,7 @@
     font-weight: 700;
   }
 
-  .hp-gauge-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+  .hp-gauge-stack { display: flex; flex-direction: column; gap: 4px; }
 
   .skill-name-tag {
     background: linear-gradient(90deg, #16A34A, #15803D);
@@ -200,37 +210,6 @@
     background: linear-gradient(180deg, var(--hp-green-top) 0%, var(--hp-green-bot) 100%);
     border-radius: 3px;
     transition: width 0.3s ease;
-  }
-
-  /* 화면 중앙 플래시 스타일 울트라 게이지 */
-  .ultra-gauge-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 8px 0 10px;
-  }
-  .ultra-star-cap {
-    font-size: 2.2rem;
-    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
-    margin-right: -8px;
-    z-index: 2;
-  }
-  .ultra-bar-shell {
-    background: #1E293B;
-    border: 3px solid #FFFFFF;
-    border-radius: 6px;
-    padding: 3px;
-    width: 210px;
-    height: 24px;
-    transform: skewX(-18deg);
-    box-shadow: 0 5px 10px rgba(0,0,0,0.35);
-    overflow: hidden;
-  }
-  .ultra-bar-fill {
-    height: 100%;
-    width: 20%;
-    background: linear-gradient(90deg, #E879F9 0%, #A855F7 55%, #FEF08A 100%);
-    transition: width 0.35s ease;
   }
 
   /* 메인 스테이지 뷰포트 */
@@ -300,7 +279,7 @@
 
   /* 글로시 카드 보드 */
   .stage-card {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     border: 4px solid #FFFFFF;
     border-radius: 28px;
     width: 100%;
@@ -322,7 +301,7 @@
   }
 
   .map-panel {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.9);
     border: 4px solid #FFFFFF;
     border-radius: 24px;
     width: 100%;
@@ -423,54 +402,180 @@
   .pill-orange { background: linear-gradient(180deg, #FB923C, #EA580C); box-shadow: 0 4px 0 #9A3412; }
   .pill-orange.listening { background: linear-gradient(180deg, #FB7185, #E11D48); }
 
-  /* 보스 배틀 스테이지 + 플래시 슬래시 이펙트 */
+  /* ==============================================================
+     플래시 아케이드 스타일 보스 배틀 아레나 (v5.0 강화)
+     ============================================================== */
   .boss-stage-card {
-    background: linear-gradient(180deg, #1E1B4B 0%, #312E81 100%);
-    border: 4px solid #FFFFFF; border-radius: 26px; width: 100%;
-    padding: 12px 14px; color: white; box-shadow: 0 7px 0 #1E1B4B; margin-bottom: 10px; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #1E1B4B 0%, #312E81 62%, #14532D 62%, #052E16 100%);
+    border: 4px solid #FFFFFF;
+    border-radius: 26px;
+    width: 100%;
+    padding: 12px 14px;
+    color: white;
+    box-shadow: 0 8px 0 #1E1B4B, 0 14px 24px rgba(0,0,0,0.35);
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
   }
-  .boss-top-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; color: #FEF08A; }
+  .boss-stage-card.screen-shake {
+    animation: flashShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes flashShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-8px, 4px); }
+    40% { transform: translate(8px, -4px); }
+    60% { transform: translate(-6px, -3px); }
+    80% { transform: translate(6px, 3px); }
+  }
+
+  .boss-top-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; color: #FEF08A; }
   .lv-badge { background: #DC2626; border: 2px solid #FFFFFF; color: #FFFFFF; padding: 2px 10px; border-radius: 12px; font-family: 'Fredoka', sans-serif; }
   .boss-hp-track { width: 100%; height: 15px; background: #0F172A; border: 2px solid #E9D5FF; border-radius: 10px; overflow: hidden; margin: 5px 0 8px; }
   .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #F43F5E, #FB7185); transition: width 0.3s ease; }
 
-  .arena-field { display: flex; justify-content: space-between; align-items: center; min-height: 104px; position: relative; }
-  .team-slots { display: flex; flex-wrap: wrap; gap: 5px; max-width: 155px; }
-  .team-slot-box {
-    width: 48px; height: 48px; border-radius: 14px;
-    background: rgba(255,255,255,0.14); border: 2px solid #86EFAC;
-    display: flex; align-items: center; justify-content: center; transition: all 0.25s;
+  /* 울트라 소드 차지 게이지 */
+  .ultra-gauge-wrap { display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; }
+  .ultra-star-cap { font-size: 2rem; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)); margin-right: -8px; z-index: 2; }
+  .ultra-bar-shell {
+    background: #0F172A; border: 3px solid #FFFFFF; border-radius: 6px; padding: 3px;
+    width: 210px; height: 22px; transform: skewX(-18deg); box-shadow: 0 4px 8px rgba(0,0,0,0.4); overflow: hidden;
   }
-  .team-slot-box.vanished { opacity: 0.18; filter: grayscale(1); transform: scale(0.75) rotate(-15deg); border-color: #FB7185; }
-  .team-slot-box.attacking { transform: translateX(24px) scale(1.18); }
+  .ultra-bar-fill {
+    height: 100%; width: 20%;
+    background: linear-gradient(90deg, #E879F9 0%, #A855F7 55%, #FEF08A 100%);
+    transition: width 0.35s ease;
+  }
 
-  .boss-visual { width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s, filter 0.2s; }
-  .boss-visual.hit { transform: translateX(-12px) scale(0.84) rotate(12deg); filter: brightness(2.3); }
-  .boss-visual.counter { transform: translateX(-26px) scale(1.22); filter: drop-shadow(0 0 12px #F43F5E); }
+  /* 플래시 아이들(Idle) 호흡 모션 */
+  @keyframes flashIdleBob {
+    0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); }
+    50% { transform: translateY(-5px) scaleY(1.05) scaleX(0.96); }
+  }
+  @keyframes bossFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(-2deg); }
+  }
 
-  /* 울트라 소드 검기 이펙트 */
-  .sword-slash-fx {
+  .arena-field { display: flex; justify-content: space-between; align-items: center; min-height: 112px; position: relative; padding: 0 4px; }
+  .team-slots { display: flex; flex-wrap: wrap; gap: 6px; max-width: 162px; }
+  .team-slot-box {
+    width: 50px; height: 50px; border-radius: 14px;
+    background: rgba(255,255,255,0.16); border: 2.5px solid #86EFAC;
+    display: flex; align-items: center; justify-content: center;
+    animation: flashIdleBob 1.6s ease-in-out infinite;
+    transition: opacity 0.25s, filter 0.25s;
+  }
+  .team-slot-box:nth-child(2) { animation-delay: 0.25s; }
+  .team-slot-box:nth-child(3) { animation-delay: 0.5s; }
+  .team-slot-box:nth-child(4) { animation-delay: 0.75s; }
+
+  .team-slot-box.vanished {
+    animation: none;
+    opacity: 0.18;
+    filter: grayscale(1);
+    transform: scale(0.72) rotate(-18deg);
+    border-color: #FB7185;
+  }
+  .team-slot-box.attacking {
+    animation: none;
+    transform: translateX(34px) scale(1.24);
+    border-color: #FDE047;
+    box-shadow: 0 0 14px #FACC15;
+  }
+
+  .boss-visual {
+    width: 106px; height: 106px;
+    display: flex; align-items: center; justify-content: center;
+    animation: bossFloat 2.1s ease-in-out infinite;
+    transition: filter 0.15s;
+  }
+  .boss-visual.hit {
+    animation: none;
+    transform: translateX(-14px) scale(0.82) rotate(14deg);
+    filter: brightness(2.5) drop-shadow(0 0 14px #FEF08A);
+  }
+  .boss-visual.counter {
+    animation: none;
+    transform: translateX(-38px) scale(1.26);
+    filter: drop-shadow(0 0 16px #F43F5E);
+  }
+
+  /* 투사체 에너지탄 & 데미지 팝업 연출 */
+  .projectile-orb {
     position: absolute;
-    right: 36px;
-    top: 12px;
-    font-size: 3.4rem;
+    left: 120px;
+    top: 44px;
+    font-size: 2.2rem;
     opacity: 0;
     pointer-events: none;
-    transform: rotate(-35deg) scale(0.5);
-    transition: all 0.28s ease-out;
+    transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s, transform 0.32s;
+    z-index: 15;
+  }
+  .projectile-orb.fire {
+    left: calc(100% - 92px);
+    opacity: 1;
+    transform: scale(1.35) rotate(180deg);
+  }
+
+  .sword-slash-fx {
+    position: absolute;
+    right: 26px;
+    top: 10px;
+    font-size: 3.6rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(-40deg) scale(0.4);
+    transition: all 0.25s ease-out;
+    z-index: 16;
   }
   .sword-slash-fx.active {
     opacity: 1;
-    transform: rotate(15deg) scale(1.25);
+    transform: rotate(18deg) scale(1.3);
   }
 
-  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .dmg-popup {
+    position: absolute;
+    right: 34px;
+    top: 6px;
+    font-family: 'Fredoka', 'Jua', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #FEF08A;
+    text-shadow: 0 3px 0 #B91C1C, 0 0 8px #000;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.7);
+    transition: all 0.45s ease-out;
+    z-index: 18;
+  }
+  .dmg-popup.show {
+    opacity: 1;
+    transform: translateY(-18px) scale(1.15);
+  }
+
+  /* 4지선다 선택지 카드 (보스전 및 퀴즈 공통) */
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    min-height: 180px;
+  }
   .choice-card {
-    background: #FFFFFF; border: 4px solid #CBD5E1; box-shadow: 0 5px 0 #94A3B8;
-    border-radius: 22px; padding: 12px 8px; text-align: center; cursor: pointer;
+    background: #FFFFFF;
+    border: 4px solid #CBD5E1;
+    box-shadow: 0 5px 0 #94A3B8;
+    border-radius: 22px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
   .choice-card:active { transform: translateY(3px); }
-  .choice-card .c-emoji { font-size: 4rem; display: block; }
+  .choice-card .c-emoji { font-size: 3.9rem; display: block; line-height: 1.1; }
   .choice-card.correct { border-color: #22C55E; background: #DCFCE7; box-shadow: 0 5px 0 #15803D; }
   .choice-card.wrong { border-color: #F43F5E; background: #FFE4E6; box-shadow: 0 5px 0 #9F1239; }
 
@@ -500,8 +605,12 @@
   .park-volcano { background: linear-gradient(180deg, #7C2D12 0%, #EA580C 50%, #292524 100%); }
   .park-ocean { background: linear-gradient(180deg, #0284C7 0%, #0369A1 55%, #1E3A8A 100%); }
 
-  .dino-actor { position: absolute; width: 56px; height: 56px; cursor: grab; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.35)); }
-  .dino-actor:active { cursor: grabbing; transform: scale(1.16); }
+  .dino-actor {
+    position: absolute; width: 58px; height: 58px; cursor: grab;
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,0.35));
+    animation: flashIdleBob 1.9s ease-in-out infinite;
+  }
+  .dino-actor:active { cursor: grabbing; animation: none; transform: scale(1.18); }
 
   .dino-talk-box {
     background: #FEF9C3; border: 3px solid #FACC15; border-radius: 16px;
@@ -509,7 +618,7 @@
     display: flex; flex-direction: column; justify-content: center;
   }
 
-  /* 하단 글로시 독(Dock) 내비게이션 */
+  /* 하단 글로시 독 내비게이션 */
   nav {
     position: fixed;
     bottom: 8px;
@@ -518,7 +627,7 @@
     width: calc(100% - 24px);
     max-width: 540px;
     z-index: 30;
-    background: linear-gradient(180deg, rgba(224,242,254,0.95) 0%, rgba(125,211,252,0.92) 55%, rgba(2,132,199,0.95) 100%);
+    background: linear-gradient(180deg, rgba(224,242,254,0.96) 0%, rgba(125,211,252,0.94) 55%, rgba(2,132,199,0.96) 100%);
     border: 3px solid #FFFFFF;
     border-radius: 26px;
     display: flex;
@@ -558,6 +667,12 @@
 </style>
 </head>
 <body>
+
+  <!-- 플래시 풍경 배경 레이어 -->
+  <div class="scenery-layer">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
 
   <!-- 상세 SVG 공룡 & 보스 정의 -->
   <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
@@ -666,7 +781,7 @@
     </defs>
   </svg>
 
-  <!-- 좌상단 글로시 젤리 HUD (참고 이미지 스타일) -->
+  <!-- 좌상단 글로시 젤리 HUD -->
   <div class="jelly-hud">
     <div class="hud-pill-bar">
       <button class="jelly-icon-btn" id="btnOpenParent" title="부모님 모드">⚙️</button>
@@ -822,9 +937,9 @@
       <div class="flip-grid" id="memoryGrid"></div>
     </section>
 
-    <!-- 3-3. 보스 몬스터 대결 (울트라 소드 게이지 + 레벨 차등 + 팀원 이탈 패널티) -->
+    <!-- 3-3. 보스 몬스터 대결 (v5.0 플래시 연출 + 선택지 보장) -->
     <section id="screen-boss" class="screen">
-      <div class="boss-stage-card">
+      <div class="boss-stage-card" id="bossArenaCard">
         <div class="boss-top-meta">
           <button class="mini-btn" data-go-home="1">✕</button>
           <span id="bossNameLabel">정글 오우거</span>
@@ -848,20 +963,22 @@
             <div class="team-slots" id="allyTeamBox"></div>
           </div>
 
+          <div class="projectile-orb" id="projectileOrb">🔥</div>
           <div class="sword-slash-fx" id="swordSlashFx">⚔️✨</div>
+          <div class="dmg-popup" id="dmgPopup">-20!</div>
 
           <div class="boss-visual" id="bossSpriteWrap">
-            <svg viewBox="0 0 100 100" width="94" height="94" id="bossSvgUseTarget">
+            <svg viewBox="0 0 100 100" width="96" height="96" id="bossSvgUseTarget">
               <use href="#svg-boss-ogre"></use>
             </svg>
           </div>
         </div>
 
         <div style="font-size:1rem; color:#FEF08A; min-height:24px; text-align:center; margin:4px 0 6px;" id="battleFxText">
-          청음 소리를 듣고 정답을 맞혀 공격하세요!
+          청음 소리를 듣고 아래 4개 그림 중 정답을 선택하세요!
         </div>
         <button class="g-btn btn-sun" id="btnBossAudio" style="margin:0 auto; padding:9px 20px; font-size:1.05rem;">
-          🔊 보스 청음 소리 듣기
+          🔊 보스 청음 소리 듣기 (<span id="bossStepText">1/5</span>)
         </button>
       </div>
 
@@ -1102,10 +1219,10 @@
   ];
 
   var DINO_TYPES = [
-    { id: "trex", svgId: "svg-dino-trex", en: "Tyrannosaurus", ko: "티라노사우루스", desc: "가장 힘이 센 공룡 왕!", skill: "⚔️ 울트라 불꽃검" },
-    { id: "tricer", svgId: "svg-dino-tricer", en: "Triceratops", ko: "트리케라톱스", desc: "세 개의 뿔을 가진 용감한 공룡!", skill: "🌿 스타 뿔베기" },
-    { id: "dragon", svgId: "svg-dino-dragon", en: "Magma Dragon", ko: "마그마 드래곤", desc: "화산의 불꽃 에너지를 품은 전설!", skill: "⚡ 마그마 슬래시" },
-    { id: "armor", svgId: "svg-dino-armor", en: "Aqua Dino", ko: "아쿠아 갑옷공룡", desc: "단단한 등껍질과 물의 힘!", skill: "🌊 아쿠아 소드" }
+    { id: "trex", svgId: "svg-dino-trex", en: "Tyrannosaurus", ko: "티라노사우루스", desc: "가장 힘이 센 공룡 왕!", skill: "⚔️ 울트라 불꽃검", orb: "🔥" },
+    { id: "tricer", svgId: "svg-dino-tricer", en: "Triceratops", ko: "트리케라톱스", desc: "세 개의 뿔을 가진 용감한 공룡!", skill: "🌿 스타 뿔베기", orb: "🍃" },
+    { id: "dragon", svgId: "svg-dino-dragon", en: "Magma Dragon", ko: "마그마 드래곤", desc: "화산의 불꽃 에너지를 품은 전설!", skill: "⚡ 마그마 슬래시", orb: "⚡" },
+    { id: "armor", svgId: "svg-dino-armor", en: "Aqua Dino", ko: "아쿠아 갑옷공룡", desc: "단단한 등껍질과 물의 힘!", skill: "🌊 아쿠아 소드", orb: "💧" }
   ];
 
   var BOSS_TEMPLATES = [
@@ -1129,7 +1246,7 @@
   };
 
   try {
-    var saved = JSON.parse(localStorage.getItem("doyoon_dino_app_v4"));
+    var saved = JSON.parse(localStorage.getItem("doyoon_dino_app_v5"));
     if (saved && typeof saved === "object") {
       state.dayIndex = Number(saved.dayIndex) || 0;
       state.stars = typeof saved.stars === "number" ? saved.stars : 3;
@@ -1154,7 +1271,7 @@
   }
 
   function saveState() {
-    try { localStorage.setItem("doyoon_dino_app_v4", JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem("doyoon_dino_app_v5", JSON.stringify(state)); } catch (e) {}
     updateHudBars();
   }
 
@@ -1712,11 +1829,24 @@
     speakKorean("도윤아, 오늘 공부 완료! 보석 세 개를 받고 보스 몬스터 대결이 열렸어요!");
   }
 
-  // 보스 몬스터 대결
+  // ==============================================================
+  // 보스 몬스터 대결 (v5.0 선택지 누락 원천 해결 + 투사체/흔들림 연출)
+  // ==============================================================
   var bossQuestions = [], bossIdx = 0, bossMaxHp = 100, bossHp = 100, bossDamagePerHit = 20;
   var currentBossObj = BOSS_TEMPLATES[0], currentBossLv = 1;
   var activeTeamIds = [];
   var bossInputLocked = false;
+
+  function buildFullWordPool() {
+    var pool = [];
+    for (var i = 0; i < CURRICULUM.length; i++) {
+      var list = CURRICULUM[i].words;
+      for (var j = 0; j < list.length; j++) {
+        pool.push(list[j]);
+      }
+    }
+    return pool;
+  }
 
   function startBossBattle() {
     if (!state.dailyBossUnlocked) {
@@ -1737,11 +1867,15 @@
       activeTeamIds.push(DINO_TYPES[activeTeamIds.length % DINO_TYPES.length].id);
     }
 
-    var allWords = [];
-    var maxZone = Math.min(CURRICULUM.length, Math.max(5, (state.dayIndex % CURRICULUM.length) + 1));
-    for (var i = 0; i < maxZone; i++) allWords = allWords.concat(CURRICULUM[i].words);
+    // 전체 130단어 풀과 현재 진도 단어를 결합해 항상 5문항 이상 100% 보장
+    var fullPool = buildFullWordPool();
+    var unlockedCount = Math.min(fullPool.length, Math.max(15, ((state.dayIndex % CURRICULUM.length) + 1) * 5));
+    var candidatePool = fullPool.slice(0, unlockedCount);
+    if (candidatePool.length < 5) {
+      candidatePool = fullPool.slice();
+    }
 
-    bossQuestions = allWords.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 5);
+    bossQuestions = candidatePool.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 5);
     bossIdx = 0;
     bossInputLocked = false;
 
@@ -1751,7 +1885,7 @@
     document.getElementById("bossHpBar").style.width = "100%";
     document.getElementById("ultraChargeFill").style.width = "20%";
     document.getElementById("hudHpBar").style.width = "100%";
-    document.getElementById("battleFxText").textContent = "Lv." + currentBossLv + " " + currentBossObj.name + " 등장! 청음 후 공격!";
+    document.getElementById("battleFxText").textContent = "Lv." + currentBossLv + " " + currentBossObj.name + " 등장! 아래 4개 선택지 중 정답을 고르세요!";
 
     renderTeamRoster();
     showScreen("screen-boss");
@@ -1787,22 +1921,32 @@
   }
 
   function renderBossRound() {
-    var target = bossQuestions[bossIdx];
+    var grid = document.getElementById("bossQuizGrid");
+    grid.innerHTML = "";
+
+    var fullPool = buildFullWordPool();
+    if (!bossQuestions || bossQuestions.length === 0) {
+      bossQuestions = fullPool.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 5);
+      bossIdx = 0;
+    }
+
+    var target = bossQuestions[bossIdx] || fullPool[0];
     document.getElementById("bossStepText").textContent = (bossIdx + 1) + "/5";
     document.getElementById("ultraChargeFill").style.width = Math.min(100, ((bossIdx + 1) / 5) * 100) + "%";
 
-    var pool = [];
-    CURRICULUM.forEach(function(c) { pool = pool.concat(c.words); });
-    var others = pool.filter(function(w) { return w.word !== target.word; }).sort(function() { return Math.random() - 0.5; }).slice(0, 3);
-    var options = [target].concat(others).sort(function() { return Math.random() - 0.5; });
+    // 오답 3개를 전체 풀에서 안전하게 추출하여 항상 4개의 선택지 보장
+    var distractorPool = fullPool.filter(function(w) { return w.word !== target.word; });
+    distractorPool.sort(function() { return Math.random() - 0.5; });
+    var options = [target, distractorPool[0], distractorPool[1], distractorPool[2]];
+    options.sort(function() { return Math.random() - 0.5; });
 
-    var grid = document.getElementById("bossQuizGrid");
-    grid.innerHTML = "";
     options.forEach(function(opt) {
       var btn = document.createElement("div");
       btn.className = "choice-card";
       btn.innerHTML = "<span class='c-emoji'>" + opt.emoji + "</span>";
-      btn.addEventListener("click", function() { handleBossAttack(btn, opt.word === target.word, target.word); });
+      btn.addEventListener("click", function() {
+        handleBossAttack(btn, opt.word === target.word, target.word);
+      });
       grid.appendChild(btn);
     });
 
@@ -1810,8 +1954,17 @@
   }
 
   function playBossAudio() {
+    if (!bossQuestions || !bossQuestions[bossIdx]) return;
     var rate = currentBossLv >= 4 ? 1.05 : 0.9;
     speakEnglish(bossQuestions[bossIdx].word, rate);
+  }
+
+  function triggerArenaShake() {
+    var arena = document.getElementById("bossArenaCard");
+    if (!arena) return;
+    arena.classList.remove("screen-shake");
+    void arena.offsetWidth;
+    arena.classList.add("screen-shake");
   }
 
   function handleBossAttack(el, isCorrect, targetWord) {
@@ -1825,9 +1978,6 @@
       var hpPct = Math.round((bossHp / bossMaxHp) * 100);
       document.getElementById("bossHpBar").style.width = hpPct + "%";
 
-      var slashEl = document.getElementById("swordSlashFx");
-      slashEl.classList.add("active");
-
       var attackerIdx = findAliveTeamIndex();
       var attackerId = attackerIdx >= 0 ? activeTeamIds[attackerIdx] : "trex";
       var attackerInfo = DINO_TYPES.find(function(d) { return d.id === attackerId; }) || DINO_TYPES[0];
@@ -1835,14 +1985,30 @@
       var slotEl = document.getElementById("team-slot-" + attackerIdx);
       if (slotEl) slotEl.classList.add("attacking");
 
+      // 투사체 발사 -> 보스 피격 -> 검기 & 데미지 팝업 연출
+      var orb = document.getElementById("projectileOrb");
+      orb.textContent = attackerInfo.orb || "🔥";
+      orb.classList.add("fire");
+
+      var slashEl = document.getElementById("swordSlashFx");
+      var dmgEl = document.getElementById("dmgPopup");
       var bossWrap = document.getElementById("bossSpriteWrap");
-      bossWrap.classList.add("hit");
+
+      setTimeout(function() {
+        slashEl.classList.add("active");
+        bossWrap.classList.add("hit");
+        dmgEl.textContent = "-" + bossDamagePerHit + "!";
+        dmgEl.classList.add("show");
+        triggerArenaShake();
+      }, 220);
 
       document.getElementById("battleFxText").textContent = attackerInfo.ko + " " + attackerInfo.skill + "! (남은 HP " + hpPct + "%)";
       speakKorean("명중! " + attackerInfo.ko + "가 공격했어요!");
 
       setTimeout(function() {
+        orb.classList.remove("fire");
         slashEl.classList.remove("active");
+        dmgEl.classList.remove("show");
         if (slotEl) slotEl.classList.remove("attacking");
         bossWrap.classList.remove("hit");
         bossInputLocked = false;
@@ -1869,10 +2035,11 @@
           showScreen("screen-complete");
           speakKorean("대단해요 도윤아! 레벨 " + currentBossLv + " 보스를 이기고 보석 " + bonusGems + "개를 받았어요!");
         }
-      }, 1150);
+      }, 1200);
     } else {
       playSfx("wrong");
       el.classList.add("wrong");
+      triggerArenaShake();
       if (state.weakWords.indexOf(targetWord) === -1) { state.weakWords.push(targetWord); saveState(); }
 
       var bossWrap2 = document.getElementById("bossSpriteWrap");
@@ -1934,7 +2101,7 @@
     state.parkDinos.forEach(function(dinoObj, index) {
       var sprite = document.createElement("div");
       sprite.className = "dino-actor";
-      sprite.innerHTML = makeDinoSvg(dinoObj.typeId || "trex", 56);
+      sprite.innerHTML = makeDinoSvg(dinoObj.typeId || "trex", 58);
       sprite.style.left = dinoObj.x + "%";
       sprite.style.top = dinoObj.y + "%";
 
@@ -1995,8 +2162,7 @@
   }
 
   function renderPlayground() {
-    var allWords = [];
-    CURRICULUM.forEach(function(c) { allWords = allWords.concat(c.words); });
+    var allWords = buildFullWordPool();
     var unlockedCount = Math.min(allWords.length, Math.max(10, (state.completedDays + 1) * 5));
     var visibleWords = allWords.slice(0, unlockedCount);
 
@@ -2090,7 +2256,7 @@
 
   function resetProgress() {
     if (confirm("도윤이의 탐험 기록과 공룡 친구들을 초기화할까요?")) {
-      localStorage.removeItem("doyoon_dino_app_v4");
+      localStorage.removeItem("doyoon_dino_app_v5");
       location.reload();
     }
   }
