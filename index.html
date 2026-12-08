@@ -264,7 +264,6 @@
     margin-bottom: 8px;
   }
 
-  /* 5회 따라 쓰기 진행 별 표시 */
   .trace-stars {
     display: flex;
     justify-content: center;
@@ -1077,8 +1076,8 @@
   // STEP 1: 5회 따라 쓰기 및 점선 커버리지 정확도 판정
   // ==========================================
   var isDrawing = false;
-  var traceRound = 1; // 1 ~ 5회
-  var targetMask = null; // 정답 글자 픽셀 좌표 마스크
+  var traceRound = 1;
+  var targetMask = null;
   var targetPixelCount = 0;
 
   function startMission() {
@@ -1135,7 +1134,7 @@
     mCtx.font = "900 130px 'Apple SD Gothic Neo', sans-serif";
     mCtx.textAlign = "center";
     mCtx.textBaseline = "middle";
-    mCtx.lineWidth = 22; // 초1 아이 손가락 두께를 고려한 허용 오차 범위
+    mCtx.lineWidth = 22;
     mCtx.strokeStyle = "#000000";
     mCtx.strokeText(letter + " " + letter.toLowerCase(), w / 2, h / 2 + 6);
 
@@ -1204,7 +1203,6 @@
     document.getElementById("traceFeedback").textContent = "깨끗이 지웠어요! 다시 점선을 따라 써보세요.";
   }
 
-  // 글자 잘 썼는지 픽셀 비교 검사 후 5회 통과 처리
   function verifyTraceWriting() {
     var canvas = document.getElementById("traceCanvas");
     var ctx = canvas.getContext("2d");
@@ -1221,7 +1219,6 @@
       var b = imgData[i * 4 + 2];
       var a = imgData[i * 4 + 3];
 
-      // 사용자가 그린 초록색 선(#2E8B57: R=46, G=139, B=87) 감지
       if (a > 120 && g > r + 35 && g > b + 15) {
         if (targetMask && targetMask[i] === 1) {
           matchedPixels++;
@@ -1234,7 +1231,6 @@
     var coverage = targetPixelCount > 0 ? (matchedPixels / targetPixelCount) : 0;
     var fb = document.getElementById("traceFeedback");
 
-    // 1) 거의 그리지 않았거나 32% 미만으로 덜 그린 경우
     if (coverage < 0.32) {
       playSfx("wrong");
       fb.style.color = "#E11D48";
@@ -1243,7 +1239,6 @@
       return;
     }
 
-    // 2) 글자 밖으로 낙서를 너무 많이 한 경우
     if (outsidePixels > matchedPixels * 1.4) {
       playSfx("wrong");
       fb.style.color = "#E11D48";
@@ -1253,7 +1248,6 @@
       return;
     }
 
-    // 3) 통과!
     playSfx("correct");
     var lesson = CURRICULUM[state.dayIndex % CURRICULUM.length];
 
@@ -1267,7 +1261,6 @@
         initTraceCanvas(lesson.letter);
       }, 950);
     } else {
-      // 5회 모두 완료!
       var dots = document.querySelectorAll("#traceStars .trace-star-dot");
       if (dots[4]) { dots[4].classList.remove("active"); dots[4].classList.add("done"); dots[4].textContent = "★"; }
       fb.style.color = "#059669";
