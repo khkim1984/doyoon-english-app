@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 울트라 소드 쥬라기 어드벤처 v5.2</title>
+<title>도윤이의 울트라 소드 쥬라기 어드벤처 v5.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap" rel="stylesheet">
@@ -586,29 +586,52 @@
   if("speechSynthesis" in window){ var lv=function(){cachedVoices=window.speechSynthesis.getVoices();}; lv(); window.speechSynthesis.onvoiceschanged=lv; }
   var fallbackAudio = null;
   function speakEnglish(text, rate) {
-    if(rate===undefined) rate=1.0;
-    var clean = String(text).replace(/[^a-zA-Z-]/g,"").trim();
-    if("speechSynthesis" in window){ try{window.speechSynthesis.cancel();}catch(e){} }
-    if(clean){
+    if (rate === undefined) rate = 1.0;
+    var cleanWord = String(text).replace(/[^a-zA-Z-]/g, "").trim();
+
+    if ("speechSynthesis" in window) {
       try {
-        if(!fallbackAudio) fallbackAudio = new Audio();
-        fallbackAudio.pause(); fallbackAudio.currentTime = 0;
-        fallbackAudio.src = "https://dict.youdao.com/dictvoice?audio="+encodeURIComponent(clean)+"&type=2";
-        fallbackAudio.playbackRate = rate<0.8?0.75:1.0;
-        var p = fallbackAudio.play();
-        if(p!==undefined){ p.catch(function(){speakBrowserTTS(text,rate);}); return; }
-      } catch(e){}
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+        var utter = new SpeechSynthesisUtterance(cleanWord || text);
+        utter.lang = "en-US";
+        utter.rate = rate;
+        utter.volume = 1.0;
+
+        var enVoice = cachedVoices.find(function(v) {
+          return v.lang.indexOf("en-US") !== -1 || v.lang.indexOf("en_US") !== -1;
+        }) || cachedVoices.find(function(v) {
+          return v.lang.indexOf("en") === 0;
+        });
+        if (enVoice) utter.voice = enVoice;
+
+        var started = false;
+        utter.onstart = function() { started = true; };
+        utter.onerror = function() {
+          if (!started && cleanWord) playBackupAudio(cleanWord, rate);
+        };
+
+        window.speechSynthesis.speak(utter);
+
+        setTimeout(function() {
+          if (!started && cleanWord) playBackupAudio(cleanWord, rate);
+        }, 450);
+        return;
+      } catch (e) {}
     }
-    speakBrowserTTS(text,rate);
+
+    if (cleanWord) playBackupAudio(cleanWord, rate);
   }
-  function speakBrowserTTS(text, rate) {
-    if(!("speechSynthesis" in window)) return;
+
+  function playBackupAudio(word, rate) {
     try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=rate;
-      var v = cachedVoices.find(function(x){return x.lang.indexOf("en-US")!==-1||x.lang.indexOf("en_US")!==-1;})||cachedVoices.find(function(x){return x.lang.indexOf("en")===0;});
-      if(v) u.voice=v; window.speechSynthesis.speak(u);
-    } catch(e){}
+      if (!fallbackAudio) fallbackAudio = new Audio();
+      fallbackAudio.pause();
+      fallbackAudio.src = "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(word) + "&type=2";
+      fallbackAudio.playbackRate = rate < 0.8 ? 0.75 : 1.0;
+      fallbackAudio.play().catch(function() {});
+    } catch (e) {}
   }
 
   var pendingTimers = [];
@@ -626,6 +649,7 @@
     if(!("speechSynthesis" in window)){ scheduleAction(fin,700); return; }
     try {
       window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       var u = new SpeechSynthesisUtterance(text); u.lang="ko-KR"; u.rate=1.08;
       var v = cachedVoices.find(function(x){return x.lang.indexOf("ko")!==-1;}); if(v) u.voice=v;
       var g = scheduleAction(fin, Math.min(2500, Math.max(1100, text.length*115)));
@@ -688,7 +712,7 @@
     traceRound=1;
     document.getElementById("traceTitle").textContent = lesson.letter+" "+lesson.letter.toLowerCase()+" - "+fw.word+" ("+fw.meaning+")";
     showScreen("screen-trace"); updateTraceUI(); initTraceCanvas(lesson.letter);
-    scheduleAction(playTraceAudio, 320);
+    playTraceAudio();
   }
   function updateTraceUI() {
     document.getElementById("traceCountLabel").textContent = traceRound+" / 5회";
@@ -742,7 +766,7 @@
   }
 
   var studyWords=[], studyIdx=0, meaningVisible=false, currentWordText="";
-  function startWordCards(){ clearScheduledActions(); playSfx("click"); studyWords=CURRICULUM[state.dayIndex%CURRICULUM.length].words; studyIdx=0; showScreen("screen-study"); scheduleAction(renderStudyCard,280); }
+  function startWordCards(){ clearScheduledActions(); playSfx("click"); studyWords=CURRICULUM[state.dayIndex%CURRICULUM.length].words; studyIdx=0; showScreen("screen-study"); renderStudyCard(); }
   function renderStudyCard() {
     var item=studyWords[studyIdx], lesson=CURRICULUM[state.dayIndex%CURRICULUM.length]; currentWordText=item.word; meaningVisible=false;
     document.getElementById("cardStageLabel").textContent="2단계 공룡 먹이 ("+(studyIdx+1)+"/5)";
@@ -827,7 +851,9 @@
   function buildFullWordPool(){ var p=[]; CURRICULUM.forEach(function(c){p=p.concat(c.words);}); return p; }
   function startBossBattle(){
     if(!state.dailyBossUnlocked){ alert("오늘 스테이지 학습을 먼저 완료해야 보스전에 입장할 수 있어요!"); return; }
-    playSfx("roar"); currentBossLv=Math.max(1,(state.dayIndex%CURRICULUM.length)+state.bossKills);
+    clearScheduledActions();
+    playSfx("roar");
+    currentBossLv=Math.max(1,(state.dayIndex%CURRICULUM.length)+state.bossKills);
     currentBossObj=BOSS_TEMPLATES[(currentBossLv-1)%BOSS_TEMPLATES.length];
     bossMaxHp=100+(currentBossLv-1)*20; bossHp=bossMaxHp; bossDamagePerHit=Math.max(12,Math.round(bossMaxHp/5));
     activeTeamIds=state.parkDinos.slice(0,4).map(function(d){return d.typeId||"trex";});
@@ -840,7 +866,9 @@
     document.getElementById("bossSvgUseTarget").innerHTML="<use href='#"+currentBossObj.svgId+"'></use>";
     document.getElementById("bossHpBar").style.width="100%"; document.getElementById("ultraChargeFill").style.width="20%"; document.getElementById("hudHpBar").style.width="100%";
     document.getElementById("battleFxText").textContent="Lv."+currentBossLv+" "+currentBossObj.name+" 등장! 아래 4개 선택지 중 정답을 고르세요!";
-    renderTeamRoster(); showScreen("screen-boss"); scheduleAction(renderBossRound,420);
+    renderTeamRoster();
+    showScreen("screen-boss");
+    renderBossRound();
   }
   function renderTeamRoster(){
     var ac=activeTeamIds.filter(function(id){return id!==null;}).length;
