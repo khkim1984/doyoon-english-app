@@ -1,5 +1,9 @@
-"""Extract the 130 word items from index.html CURRICULUM and write audio/words.json."""
-import json, os, re, sys
+"""Extract every word item and stage from index.html CURRICULUM.
+
+Writes tools/out/words.json (all words with stage number / pattern) and
+tools/out/extras.json (app phrases + season 2 pattern sounds).
+"""
+import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
@@ -7,18 +11,38 @@ src = open(os.path.join(APP, 'index.html'), encoding='utf-8').read()
 
 block = src[src.index('var CURRICULUM = ['):src.index('var DINO_TYPES = [')]
 item_re = re.compile(r'\{word:"([^"]*)",emoji:"([^"]*)",meaning:"([^"]*)"\}')
-letters = re.findall(r'\{ letter:"([A-Z])"', block)
-items = item_re.findall(block)
-print('letters', len(letters), 'items', len(items))
+stage_re = re.compile(r'^\s*\{\s*(letter|pattern):"([^"]*)"(.*?)words:\[')
+
 
 def slug(w):
-    n = re.sub(r'[^a-z0-9]+', '-', w.lower()).strip('-')
-    return n
+    return re.sub(r'[^a-z0-9]+', '-', w.lower()).strip('-')
+
+
+stages = []
+for line in block.splitlines():
+    m = stage_re.match(line)
+    if not m:
+        continue
+    kind, mark, rest = m.group(1), m.group(2), m.group(3)
+    sm = re.search(r'sound:"([^"]*)"', rest)
+    stages.append({
+        'n': len(stages) + 1,
+        'kind': kind,
+        'mark': mark,
+        'sound': sm.group(1) if sm else mark,
+        'words': item_re.findall(line),
+    })
 
 words = []
-for i, (w, e, m) in enumerate(items):
-    words.append({'i': i, 'word': w, 'emoji': e, 'meaning': m, 'slug': slug(w),
-                  'letter': letters[i // 5]})
+for st in stages:
+    for w, e, m in st['words']:
+        words.append({'i': len(words), 'word': w, 'emoji': e, 'meaning': m,
+                      'slug': slug(w), 'stage': st['n'], 'pattern': st['mark']})
+
+print('stages', len(stages), 'words', len(words))
+print('words per stage', sorted({len(s['words']) for s in stages}))
+assert len(stages) == 36, len(stages)
+assert len(words) == 180, len(words)
 
 dups = {}
 for w in words:
@@ -28,15 +52,23 @@ emoji_dups = {}
 for w in words:
     emoji_dups.setdefault(w['emoji'], []).append(w['word'])
 print('emoji dups', {k: v for k, v in emoji_dups.items() if len(v) > 1})
+assert not [k for k, v in dups.items() if len(v) > 1], 'word duplicate'
+assert not [k for k, v in emoji_dups.items() if len(v) > 1], 'emoji duplicate'
 
-# extra phrases spoken in the app that are not curriculum words (dino names, praise)
-extras = ['Tyrannosaurus', 'Triceratops', 'Magma Dragon', 'Aqua Dino', 'Awesome']
-extra_items = [{'i': 130 + i, 'word': w, 'emoji': '', 'meaning': '', 'slug': slug(w), 'letter': ''}
-               for i, w in enumerate(extras)]
-json.dump(extra_items, open(os.path.join(HERE, 'out', 'extras.json'), 'w'), ensure_ascii=False, indent=1)
+out = os.path.join(HERE, 'out')
+os.makedirs(out, exist_ok=True)
+json.dump(words, open(os.path.join(out, 'words.json'), 'w'), ensure_ascii=False, indent=1)
 
-os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
-json.dump(words, open(os.path.join(HERE, 'out', 'words.json'), 'w'), ensure_ascii=False, indent=1)
-print('extras', [e['slug'] for e in extra_items])
-print('wrote', len(words))
+# 앱이 함께 읽어 주는 문구: 공룡 이름 4 + 칭찬 1 + 시즌 2 패턴 음가
+extra_words = ['Tyrannosaurus', 'Triceratops', 'Magma Dragon', 'Aqua Dino', 'Awesome']
+extra_words += [s['sound'] for s in stages if s['kind'] == 'pattern']
+seen, extras = set(), []
+for w in extra_words:
+    if w.lower() in seen:
+        continue
+    seen.add(w.lower())
+    extras.append({'i': 180 + len(extras), 'word': w, 'emoji': '', 'meaning': '',
+                   'slug': slug(w), 'stage': '', 'pattern': ''})
+json.dump(extras, open(os.path.join(out, 'extras.json'), 'w'), ensure_ascii=False, indent=1)
+print('extras', [e['slug'] for e in extras])
 print(', '.join(w['word'] for w in words))

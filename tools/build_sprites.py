@@ -8,6 +8,7 @@ GAP_MS = 250          # silence between words inside a sprite
 LEAD_MS = 60          # silence before each word
 TAIL_MS = 240         # silence after each word
 BITRATE = '56k'
+NAME_PREFIX = 'v6-words'   # 파일 이름이 바뀌면 브라우저·폰의 옛 캐시와 섞이지 않는다
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
@@ -81,7 +82,7 @@ for gi in range(0, len(clips), GROUP):
             cursor += len(gap)
         segs.append((start, len(lead) + len(a) + len(tail)))
     pcm = np.concatenate(parts)
-    fname = 'words-%02d.mp3' % (gi // GROUP + 1)
+    fname = NAME_PREFIX + '-%02d.mp3' % (gi // GROUP + 1)
     raw = os.path.join(HERE, 'out', '_sprite.raw')
     np.clip(pcm, -1, 1).astype(np.float32).tofile(raw)
     subprocess.run(
