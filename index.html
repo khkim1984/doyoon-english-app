@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>도윤이의 울트라 소드 쥬라기 어드벤처 v5.4</title>
+<meta name="robots" content="noindex, nofollow">
+<title>도윤이의 울트라 소드 쥬라기 어드벤처 v5.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap" rel="stylesheet">
@@ -46,7 +47,7 @@
     position:fixed; top:10px; right:12px; z-index:30; background:rgba(15,23,42,0.58); border:2px solid #FFF;
     border-radius:16px; padding:5px 11px; color:#FFF; font-size:0.85rem; text-shadow:0 2px 0 rgba(0,0,0,0.4);
   }
-  .bottom-left-hud { position:fixed; bottom:68px; left:12px; z-index:30; display:flex; align-items:flex-end; gap:8px; pointer-events:none; }
+  .bottom-left-hud { position:fixed; bottom:98px; left:12px; z-index:30; display:flex; align-items:flex-end; gap:8px; pointer-events:none; }
   .char-portrait-ring {
     width:58px; height:58px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#FDE047,#22C55E);
     border:3.5px solid #FFF; box-shadow:0 4px 10px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; position:relative;
@@ -158,6 +159,8 @@
   .choice-card .c-emoji { font-size:3.9rem; display:block; line-height:1.1; }
   .choice-card.correct { border-color:#22C55E; background:#DCFCE7; box-shadow:0 5px 0 #15803D; }
   .choice-card.wrong { border-color:#F43F5E; background:#FFE4E6; box-shadow:0 5px 0 #9F1239; }
+  .spell-hint { display:none; margin:8px auto 0; background:#FEF9C3; border:2.5px solid #FACC15; color:#713F12; border-radius:14px; padding:7px 12px; font-size:0.95rem; line-height:1.45; }
+  .spell-hint strong { font-family:'Fredoka','Jua',sans-serif; color:#B45309; }
 
   .flip-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; width:100%; }
   .flip-tile { height:88px; border-radius:18px; background:linear-gradient(180deg,#FEF08A,#F59E0B); border:3px solid #FFF; box-shadow:0 4px 0 #B45309; color:#451A03; font-size:1.7rem; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:4px; text-align:center; word-break:break-word; font-family:'Fredoka','Jua',sans-serif; }
@@ -306,9 +309,9 @@
         <div id="bossUnlockNotice" style="margin-top:7px;font-size:0.86rem;color:#64748B;">오늘 학습을 마치면 보스전이 열립니다!</div>
       </div>
       <div class="map-panel">
-        <div style="display:flex;justify-content:space-between;font-size:0.95rem;color:#14532D;margin-bottom:8px;padding:0 4px;">
-          <span>🏝️ 탐험 지도 (스테이지가 높을수록 보스 Lv. UP!)</span>
-          <span id="mapProgressText">0 / 26</span>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:0.86rem;color:#14532D;margin-bottom:8px;padding:0 4px;">
+          <span style="flex:1;min-width:0;">🏝️ 탐험 지도 (스테이지가 높을수록 보스 Lv. UP!)</span>
+          <span id="mapProgressText" style="white-space:nowrap;">0 / 26</span>
         </div>
         <div class="node-grid" id="islandGrid"></div>
       </div>
@@ -362,6 +365,7 @@
         <div id="guardianSvgBox" style="display:flex;justify-content:center;margin-top:4px;"></div>
         <div style="font-size:1rem;color:#14532D;margin:4px 0 8px;">공룡이 말하는 그림을 터치해 주세요!</div>
         <button class="g-btn btn-sun" id="btnQuizAudio" style="margin:0 auto;padding:9px 20px;font-size:1.1rem;">🔊 소리 다시 듣기</button>
+        <div class="spell-hint" id="quizHint"></div>
       </div>
       <div class="choice-grid" id="quizGrid"></div>
     </section>
@@ -401,6 +405,7 @@
         </div>
         <div style="font-size:1rem;color:#FEF08A;min-height:24px;text-align:center;margin:4px 0 6px;" id="battleFxText">청음 소리를 듣고 아래 4개 그림 중 정답을 선택하세요!</div>
         <button class="g-btn btn-sun" id="btnBossAudio" style="margin:0 auto;padding:9px 20px;font-size:1.05rem;">🔊 보스 청음 소리 듣기 (<span id="bossStepText">1/5</span>)</button>
+        <div class="spell-hint" id="bossHint"></div>
       </div>
       <div class="choice-grid" id="bossQuizGrid"></div>
     </section>
@@ -505,18 +510,18 @@
     { letter:"A", title:"알파벳 A 초록 정글 입구", words:[{word:"Apple",emoji:"🍎",meaning:"사과"},{word:"Ant",emoji:"🐜",meaning:"개미"},{word:"Alligator",emoji:"🐊",meaning:"악어"},{word:"Airplane",emoji:"✈️",meaning:"비행기"},{word:"Arm",emoji:"💪",meaning:"팔"}]},
     { letter:"B", title:"알파벳 B 브라키오 폭포", words:[{word:"Ball",emoji:"🏀",meaning:"공"},{word:"Bear",emoji:"🐻",meaning:"곰"},{word:"Bus",emoji:"🚌",meaning:"버스"},{word:"Banana",emoji:"🍌",meaning:"바나나"},{word:"Book",emoji:"📘",meaning:"책"}]},
     { letter:"C", title:"알파벳 C 공룡 발자국 동굴", words:[{word:"Cat",emoji:"🐱",meaning:"고양이"},{word:"Car",emoji:"🚗",meaning:"자동차"},{word:"Cake",emoji:"🎂",meaning:"케이크"},{word:"Cup",emoji:"🥤",meaning:"컵"},{word:"Cow",emoji:"🐮",meaning:"젖소"}]},
-    { letter:"D", title:"알파벳 D 디플로도쿠스 계곡", words:[{word:"Dog",emoji:"🐶",meaning:"강아지"},{word:"Duck",emoji:"🦆",meaning:"오리"},{word:"Dolphin",emoji:"🐬",meaning:"돌고래"},{word:"Door",emoji:"🚪",meaning:"문"},{word:"Desk",emoji:"🪑",meaning:"책상"}]},
-    { letter:"E", title:"알파벳 E 거대 공룡알 둥지", words:[{word:"Egg",emoji:"🥚",meaning:"달걀"},{word:"Elephant",emoji:"🐘",meaning:"코끼리"},{word:"Eye",emoji:"👁️",meaning:"눈"},{word:"Ear",emoji:"👂",meaning:"귀"},{word:"Eraser",emoji:"🧽",meaning:"지우개"}]},
+    { letter:"D", title:"알파벳 D 디플로도쿠스 계곡", words:[{word:"Dog",emoji:"🐶",meaning:"강아지"},{word:"Duck",emoji:"🦆",meaning:"오리"},{word:"Dolphin",emoji:"🐬",meaning:"돌고래"},{word:"Door",emoji:"🚪",meaning:"문"},{word:"Drum",emoji:"🥁",meaning:"드럼"}]},
+    { letter:"E", title:"알파벳 E 거대 공룡알 둥지", words:[{word:"Egg",emoji:"🥚",meaning:"달걀"},{word:"Elephant",emoji:"🐘",meaning:"코끼리"},{word:"Eye",emoji:"👁️",meaning:"눈"},{word:"Ear",emoji:"👂",meaning:"귀"},{word:"Envelope",emoji:"✉️",meaning:"봉투"}]},
     { letter:"F", title:"알파벳 F 고대 물고기 호수", words:[{word:"Fish",emoji:"🐟",meaning:"물고기"},{word:"Fox",emoji:"🦊",meaning:"여우"},{word:"Frog",emoji:"🐸",meaning:"개구리"},{word:"Flower",emoji:"🌻",meaning:"꽃"},{word:"Fire",emoji:"🔥",meaning:"불"}]},
     { letter:"G", title:"알파벳 G 거인 나무 숲길", words:[{word:"Grape",emoji:"🍇",meaning:"포도"},{word:"Giraffe",emoji:"🦒",meaning:"기린"},{word:"Gorilla",emoji:"🦍",meaning:"고릴라"},{word:"Gift",emoji:"🎁",meaning:"선물"},{word:"Guitar",emoji:"🎸",meaning:"기타"}]},
     { letter:"H", title:"알파벳 H 비밀 은신처 언덕", words:[{word:"Hat",emoji:"🎩",meaning:"모자"},{word:"Horse",emoji:"🐴",meaning:"말"},{word:"House",emoji:"🏠",meaning:"집"},{word:"Hippo",emoji:"🦛",meaning:"하마"},{word:"Hand",emoji:"✋",meaning:"손"}]},
-    { letter:"I", title:"알파벳 I 빙하기 얼음 동굴", words:[{word:"Igloo",emoji:"🧊",meaning:"이글루"},{word:"Ice",emoji:"🍨",meaning:"얼음"},{word:"Insect",emoji:"🐞",meaning:"곤충"},{word:"Island",emoji:"🏝️",meaning:"섬"},{word:"Ink",emoji:"🖋️",meaning:"잉크"}]},
-    { letter:"J", title:"알파벳 J 정글 탐험 캠프", words:[{word:"Juice",emoji:"🧃",meaning:"주스"},{word:"Jam",emoji:"🍓",meaning:"잼"},{word:"Jet",emoji:"🛩️",meaning:"제트기"},{word:"Jacket",emoji:"🧥",meaning:"재킷"},{word:"Jump",emoji:"🦘",meaning:"점프하다"}]},
+    { letter:"I", title:"알파벳 I 빙하기 얼음 동굴", words:[{word:"Igloo",emoji:"🛖",meaning:"이글루"},{word:"Ice",emoji:"🧊",meaning:"얼음"},{word:"Insect",emoji:"🐞",meaning:"곤충"},{word:"Island",emoji:"🏝️",meaning:"섬"},{word:"Ink",emoji:"🖋️",meaning:"잉크"}]},
+    { letter:"J", title:"알파벳 J 정글 탐험 캠프", words:[{word:"Juice",emoji:"🧃",meaning:"주스"},{word:"Jam",emoji:"🍓",meaning:"딸기잼"},{word:"Jet",emoji:"🛩️",meaning:"제트기"},{word:"Jacket",emoji:"🧥",meaning:"재킷"},{word:"Jump",emoji:"🦘",meaning:"점프하다"}]},
     { letter:"K", title:"알파벳 K 공룡왕의 보물 바위", words:[{word:"King",emoji:"👑",meaning:"왕"},{word:"Kite",emoji:"🪁",meaning:"연"},{word:"Key",emoji:"🔑",meaning:"열쇠"},{word:"Koala",emoji:"🐨",meaning:"코알라"},{word:"Kiwi",emoji:"🥝",meaning:"키위"}]},
     { letter:"L", title:"알파벳 L 햇살 나뭇잎 다리", words:[{word:"Lion",emoji:"🦁",meaning:"사자"},{word:"Lemon",emoji:"🍋",meaning:"레몬"},{word:"Leaf",emoji:"🍃",meaning:"나뭇잎"},{word:"Lamp",emoji:"💡",meaning:"전등"},{word:"Leg",emoji:"🦵",meaning:"다리"}]},
     { letter:"M", title:"알파벳 M 달빛 초식공룡 초원", words:[{word:"Monkey",emoji:"🐵",meaning:"원숭이"},{word:"Moon",emoji:"🌙",meaning:"달"},{word:"Milk",emoji:"🥛",meaning:"우유"},{word:"Mouse",emoji:"🐭",meaning:"생쥐"},{word:"Melon",emoji:"🍈",meaning:"멜론"}]},
     { letter:"N", title:"알파벳 N 익룡 둥지 절벽", words:[{word:"Nose",emoji:"👃",meaning:"코"},{word:"Nest",emoji:"🪺",meaning:"새둥지"},{word:"Nut",emoji:"🥜",meaning:"견과류"},{word:"Net",emoji:"🥅",meaning:"그물"},{word:"Night",emoji:"🌃",meaning:"밤"}]},
-    { letter:"O", title:"알파벳 O 신비한 바다 해안", words:[{word:"Orange",emoji:"🍊",meaning:"오렌지"},{word:"Octopus",emoji:"🐙",meaning:"문어"},{word:"Owl",emoji:"🦉",meaning:"부엉이"},{word:"Ostrich",emoji:"🦤",meaning:"타조"},{word:"Onion",emoji:"🧅",meaning:"양파"}]},
+    { letter:"O", title:"알파벳 O 신비한 바다 해안", words:[{word:"Orange",emoji:"🍊",meaning:"오렌지"},{word:"Octopus",emoji:"🐙",meaning:"문어"},{word:"Owl",emoji:"🦉",meaning:"부엉이"},{word:"Ostrich",emoji:"🦩",meaning:"타조"},{word:"Onion",emoji:"🧅",meaning:"양파"}]},
     { letter:"P", title:"알파벳 P 프테라노돈 하늘길", words:[{word:"Pig",emoji:"🐷",meaning:"돼지"},{word:"Panda",emoji:"🐼",meaning:"판다"},{word:"Pizza",emoji:"🍕",meaning:"피자"},{word:"Pencil",emoji:"✏️",meaning:"연필"},{word:"Penguin",emoji:"🐧",meaning:"펭귄"}]},
     { letter:"Q", title:"알파벳 Q 고대 유적 수수께끼", words:[{word:"Queen",emoji:"👸",meaning:"여왕"},{word:"Question",emoji:"❓",meaning:"질문"},{word:"Quiet",emoji:"🤫",meaning:"조용한"},{word:"Quilt",emoji:"🛏️",meaning:"이불"},{word:"Quick",emoji:"⚡",meaning:"빠른"}]},
     { letter:"R", title:"알파벳 R 무지개 공룡 오아시스", words:[{word:"Rabbit",emoji:"🐰",meaning:"토끼"},{word:"Robot",emoji:"🤖",meaning:"로봇"},{word:"Rainbow",emoji:"🌈",meaning:"무지개"},{word:"Ring",emoji:"💍",meaning:"반지"},{word:"Rocket",emoji:"🚀",meaning:"로켓"}]},
@@ -525,9 +530,9 @@
     { letter:"U", title:"알파벳 U 안개 구름 고원", words:[{word:"Umbrella",emoji:"☂️",meaning:"우산"},{word:"Up",emoji:"⬆️",meaning:"위로"},{word:"Unicorn",emoji:"🦄",meaning:"유니콘"},{word:"Uncle",emoji:"👨",meaning:"삼촌"},{word:"Under",emoji:"⬇️",meaning:"아래에"}]},
     { letter:"V", title:"알파벳 V 불타는 공룡 화산", words:[{word:"Violin",emoji:"🎻",meaning:"바이올린"},{word:"Van",emoji:"🚐",meaning:"승합차"},{word:"Volcano",emoji:"🌋",meaning:"화산"},{word:"Vegetable",emoji:"🥦",meaning:"채소"},{word:"Vest",emoji:"🦺",meaning:"조끼"}]},
     { letter:"W", title:"알파벳 W 모사사우루스 심해", words:[{word:"Water",emoji:"💧",meaning:"물"},{word:"Whale",emoji:"🐳",meaning:"고래"},{word:"Watch",emoji:"⌚",meaning:"손목시계"},{word:"Wolf",emoji:"🐺",meaning:"늑대"},{word:"Watermelon",emoji:"🍉",meaning:"수박"}]},
-    { letter:"X", title:"알파벳 X 공룡 화석 연구소", words:[{word:"Box",emoji:"📦",meaning:"상자"},{word:"Fox",emoji:"🦊",meaning:"여우"},{word:"Six",emoji:"6️⃣",meaning:"숫자 6"},{word:"X-ray",emoji:"🩻",meaning:"엑스레이"},{word:"Taxi",emoji:"🚕",meaning:"택시"}]},
+    { letter:"X", title:"알파벳 X 공룡 화석 연구소", words:[{word:"Box",emoji:"📦",meaning:"상자"},{word:"Socks",emoji:"🧦",meaning:"양말"},{word:"Six",emoji:"6️⃣",meaning:"숫자 6"},{word:"X-ray",emoji:"🩻",meaning:"엑스레이"},{word:"Taxi",emoji:"🚕",meaning:"택시"}]},
     { letter:"Y", title:"알파벳 Y 황금 보석 광산", words:[{word:"Yellow",emoji:"💛",meaning:"노란색"},{word:"Yo-yo",emoji:"🪀",meaning:"요요"},{word:"Yogurt",emoji:"🥣",meaning:"요구르트"},{word:"Yacht",emoji:"⛵",meaning:"요트"},{word:"Yarn",emoji:"🧶",meaning:"털실"}]},
-    { letter:"Z", title:"알파벳 Z 공룡섬 정상 왕국", words:[{word:"Zebra",emoji:"🦓",meaning:"얼룩말"},{word:"Zoo",emoji:"🦁",meaning:"동물원"},{word:"Zero",emoji:"0️⃣",meaning:"숫자 0"},{word:"Zipper",emoji:"🤐",meaning:"지퍼"},{word:"Zigzag",emoji:"⚡",meaning:"지그재그"}]}
+    { letter:"Z", title:"알파벳 Z 공룡섬 정상 왕국", words:[{word:"Zebra",emoji:"🦓",meaning:"얼룩말"},{word:"Zoo",emoji:"🐾",meaning:"동물원"},{word:"Zero",emoji:"0️⃣",meaning:"숫자 0"},{word:"Zipper",emoji:"🤐",meaning:"지퍼"},{word:"Zigzag",emoji:"〰️",meaning:"지그재그"}]}
   ];
   var DINO_TYPES = [
     {id:"trex",svgId:"svg-dino-trex",en:"Tyrannosaurus",ko:"티라노사우루스",desc:"가장 힘이 센 공룡 왕!",skill:"⚔️ 울트라 불꽃검",orb:"🔥"},
@@ -585,16 +590,100 @@
   var cachedVoices = [];
   if("speechSynthesis" in window){ var lv=function(){cachedVoices=window.speechSynthesis.getVoices();}; lv(); window.speechSynthesis.onvoiceschanged=lv; }
   var fallbackAudio = null;
-  function speakEnglish(text, rate) {
-    if (rate === undefined) rate = 1.0;
-    var cleanWord = String(text).replace(/[^a-zA-Z-]/g, "").trim();
 
+  /* ===== 단어 발음: 저장소에 번들된 MP3 스프라이트를 Web Audio로 재생(1순위) =====
+     TTS(speechSynthesis)·사전 녹음(dict.youdao)은 MP3를 못 쓸 때만 쓰는 폴백.
+     index: 길잡이 흉내말 단어 -> [스프라이트 번호, 시작 ms, 길이 ms] */
+  var WORD_AUDIO = {"files":["audio/words-01.mp3","audio/words-02.mp3","audio/words-03.mp3","audio/words-04.mp3","audio/words-05.mp3","audio/words-06.mp3"],"map":{"apple":[0,60,913],"ant":[0,1223,891],"alligator":[0,2364,1173],"airplane":[0,3787,1114],"arm":[0,5151,863],"ball":[0,6264,854],"bear":[0,7368,871],"bus":[0,8489,911],"banana":[0,9650,1052],"book":[0,10952,875],"cat":[0,12077,946],"car":[0,13273,883],"cake":[0,14406,913],"cup":[0,15569,828],"cow":[0,16647,857],"dog":[0,17754,899],"duck":[0,18903,884],"dolphin":[0,20037,1063],"door":[0,21350,885],"drum":[0,22485,922],"egg":[0,23656,864],"elephant":[0,24770,1155],"eye":[0,26175,914],"ear":[0,27339,849],"envelope":[0,28438,1049],"fish":[0,29738,929],"fox":[1,60,1041],"frog":[1,1351,954],"flower":[1,2555,1018],"fire":[1,3823,973],"grape":[1,5046,875],"giraffe":[1,6170,1050],"gorilla":[1,7471,1034],"gift":[1,8754,876],"guitar":[1,9881,1038],"hat":[1,11168,926],"horse":[1,12344,961],"house":[1,13555,844],"hippo":[1,14650,986],"hand":[1,15885,848],"igloo":[1,16984,985],"ice":[1,18219,912],"insect":[1,19381,1079],"island":[1,20709,973],"ink":[1,21932,836],"juice":[1,23018,952],"jam":[1,24220,910],"jet":[1,25380,938],"jacket":[1,26568,1051],"jump":[1,27869,823],"king":[1,28941,887],"kite":[1,30078,928],"key":[2,60,877],"koala":[2,1187,1032],"kiwi":[2,2469,942],"lion":[2,3662,956],"lemon":[2,4867,972],"leaf":[2,6090,917],"lamp":[2,7257,880],"leg":[2,8388,907],"monkey":[2,9544,1040],"moon":[2,10834,921],"milk":[2,12005,885],"mouse":[2,13140,903],"melon":[2,14293,987],"nose":[2,15530,973],"nest":[2,16753,988],"nut":[2,17991,935],"net":[2,19176,976],"night":[2,20402,954],"orange":[2,21606,1028],"octopus":[2,22885,1288],"owl":[2,24422,802],"ostrich":[2,25474,1190],"onion":[2,26914,944],"pig":[2,28108,829],"panda":[2,29187,979],"pizza":[2,30416,972],"pencil":[3,60,1040],"penguin":[3,1350,1064],"queen":[3,2665,906],"question":[3,3821,1120],"quiet":[3,5191,1021],"quilt":[3,6462,924],"quick":[3,7636,933],"rabbit":[3,8818,987],"robot":[3,10055,1044],"rainbow":[3,11350,1032],"ring":[3,12632,880],"rocket":[3,13761,1063],"sun":[3,15074,971],"snake":[3,16295,1019],"star":[3,17564,1017],"shark":[3,18831,1000],"shoes":[3,20081,1033],"tiger":[3,21363,999],"train":[3,22612,962],"tree":[3,23825,919],"turtle":[3,24993,930],"tomato":[3,26174,1139],"umbrella":[3,27562,1077],"up":[3,28889,730],"unicorn":[3,29869,1203],"uncle":[3,31322,974],"under":[4,60,888],"violin":[4,1198,1098],"van":[4,2546,898],"volcano":[4,3694,1190],"vegetable":[4,5134,1122],"vest":[4,6506,955],"water":[4,7711,920],"whale":[4,8881,889],"watch":[4,10020,981],"wolf":[4,11250,964],"watermelon":[4,12464,1283],"box":[4,13998,976],"socks":[4,15224,1095],"six":[4,16568,1040],"x-ray":[4,17858,1065],"taxi":[4,19172,1084],"yellow":[4,20506,998],"yo-yo":[4,21754,1031],"yogurt":[4,23035,1046],"yacht":[4,24331,913],"yarn":[4,25494,892],"zebra":[4,26636,1004],"zoo":[4,27890,958],"zero":[4,29098,1032],"zipper":[4,30380,971],"zigzag":[4,31601,1152],"tyrannosaurus":[5,60,1468],"triceratops":[5,1778,1535],"magma-dragon":[5,3563,1396],"aqua-dino":[5,5209,1348],"awesome":[5,6808,1015]}};
+  var wordAud = { ctx:null, bufs:{}, prom:{}, fail:{}, src:null };
+  function audioName(text){
+    return String(text).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  }
+  function getAudioCtx(){
+    var AC = window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!wordAud.ctx){ try{ wordAud.ctx = new AC(); }catch(e){ return null; } }
+    if(wordAud.ctx.state==="suspended"){ try{ wordAud.ctx.resume(); }catch(e){} }
+    return wordAud.ctx;
+  }
+  function loadSprite(i){
+    if(typeof i!=="number"||i<0||i>=WORD_AUDIO.files.length) return Promise.resolve(null);
+    if(wordAud.bufs[i]) return Promise.resolve(wordAud.bufs[i]);
+    if(wordAud.fail[i]) return Promise.resolve(null);
+    if(wordAud.prom[i]) return wordAud.prom[i];
+    var ctx = getAudioCtx(); if(!ctx) return Promise.resolve(null);
+    var url = WORD_AUDIO.files[i];
+    wordAud.prom[i] = fetch(url, {cache:"force-cache"}).then(function(r){
+      if(!r.ok) throw new Error("http "+r.status);
+      return r.arrayBuffer();
+    }).then(function(ab){
+      return new Promise(function(res,rej){ ctx.decodeAudioData(ab,res,rej); });
+    }).then(function(buf){ wordAud.bufs[i]=buf; return buf; })["catch"](function(){
+      wordAud.fail[i]=1; delete wordAud.prom[i]; return null;
+    });
+    return wordAud.prom[i];
+  }
+  function preloadWordAudio(){
+    var i=0;
+    (function next(){ if(i>=WORD_AUDIO.files.length) return; loadSprite(i++).then(next,next); })();
+  }
+  function whenSpriteReady(i, ms){
+    return new Promise(function(res){
+      var done=false, t=setTimeout(function(){ if(!done){ done=true; res(false); } }, ms||1600);
+      loadSprite(i).then(function(b){ if(!done){ done=true; clearTimeout(t); res(!!b); } });
+    });
+  }
+  function stopWordAudio(){
+    if(wordAud.src){ try{ wordAud.src.onended=null; wordAud.src.stop(); wordAud.src.disconnect(); }catch(e){} wordAud.src=null; }
+    if("speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    if(fallbackAudio){ try{ fallbackAudio.pause(); }catch(e){} }
+  }
+  /* 1: 재생 시작, -1: 스프라이트 로딩 중, 0: 재생 불가 */
+  function playWordAudio(seg, rate){
+    var ctx=getAudioCtx(); if(!ctx) return 0;
+    if(typeof seg[0]!=="number") return 0;
+    var buf=wordAud.bufs[seg[0]];
+    if(!buf) return -1;
+    try{
+      stopWordAudio();
+      var src=ctx.createBufferSource(), gain=ctx.createGain();
+      src.buffer=buf;
+      var pr = (typeof rate==="number" && rate<0.99) ? Math.max(0.6, Math.min(1.0, rate)) : 1.0;
+      src.playbackRate.value = pr;
+      gain.gain.value = 1.0;
+      src.connect(gain); gain.connect(ctx.destination);
+      src.start(0, seg[1]/1000, seg[2]/1000);
+      wordAud.src=src;
+      src.onended=function(){ if(wordAud.src===src) wordAud.src=null; };
+      return 1;
+    }catch(e){ return 0; }
+  }
+  var speakSeq=0;
+  function speakEnglish(text, rate){
+    if(rate===undefined) rate=1.0;
+    var seq=++speakSeq;
+    var cleanWord = String(text).replace(/[^a-zA-Z-]/g,"").trim();
+    var seg = WORD_AUDIO.map[audioName(text)] || null;
+    function fallback(){ if(seq!==speakSeq) return; speakTTS(cleanWord||String(text), rate); }
+    if(!seg){ fallback(); return; }
+    var st = playWordAudio(seg, rate);
+    if(st===1) return;
+    if(st===0){ fallback(); return; }
+    whenSpriteReady(seg[0], 1600).then(function(ok){
+      if(seq!==speakSeq) return;
+      if(ok && playWordAudio(seg, rate)===1) return;
+      fallback();
+    });
+  }
+
+  /* MP3를 쓸 수 없을 때만: 기기 TTS -> 사전 녹음(youdao) */
+  function speakTTS(cleanWord, rate) {
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
 
-        var utter = new SpeechSynthesisUtterance(cleanWord || text);
+        var utter = new SpeechSynthesisUtterance(cleanWord || " ");
         utter.lang = "en-US";
         utter.rate = rate;
         utter.volume = 1.0;
@@ -616,7 +705,7 @@
 
         setTimeout(function() {
           if (!started && cleanWord) playBackupAudio(cleanWord, rate);
-        }, 450);
+        }, 950);
         return;
       } catch (e) {}
     }
@@ -666,7 +755,7 @@
     else document.body.classList.remove("in-session");
   }
   function switchTab(tab) {
-    clearScheduledActions(); playSfx("click");
+    resetSessionLocks(); clearScheduledActions(); playSfx("click");
     document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.remove("active");});
     var nb = document.getElementById("nav-"+tab); if(nb) nb.classList.add("active");
     if(tab==="home"){ renderHome(); showScreen("screen-home"); }
@@ -674,6 +763,16 @@
     else if(tab==="stickers"){ renderDinoPark(); showScreen("screen-stickers"); }
   }
   function goHome(){ switchTab("home"); }
+
+  /* 화면을 떠날 때 남아 있는 잠금·대기 상태를 모두 풀어 '먹통'이 되지 않게 한다 */
+  function resetSessionLocks(){
+    quizLocked=false; bossInputLocked=false; traceLocked=false; memLock=false;
+    quizWrongCount=0; bossWrongCount=0;
+    var tb=document.getElementById("traceCheckBtn"); if(tb) tb.disabled=false;
+    var qh=document.getElementById("quizHint"); if(qh) qh.style.display="none";
+    var bh=document.getElementById("bossHint"); if(bh) bh.style.display="none";
+    stopSpeechRec();
+  }
 
   function updateBossUnlockUI() {
     var btn = document.getElementById("btnStartBoss"), notice = document.getElementById("bossUnlockNotice");
@@ -696,8 +795,8 @@
     CURRICULUM.forEach(function(item,i){
       var n = document.createElement("div"); n.className="stage-node";
       var bossZ = ((i+1)%5===0); if(bossZ) n.classList.add("boss-node");
-      if(i<idx || state.completedDays>i){ n.classList.add("cleared"); n.innerHTML="<span style='font-size:1.2rem;'>⭐</span><span style='font-size:0.88rem;'>"+item.letter+"</span>"; }
-      else if(i===idx){ n.classList.add("current"); n.innerHTML="<span style='font-size:1.3rem;'>🦖</span><span style='font-size:0.92rem;'>"+item.letter+"</span>"; }
+      if(i===idx){ n.classList.add("current"); n.innerHTML="<span style='font-size:1.3rem;'>🦖</span><span style='font-size:0.92rem;'>"+item.letter+"</span>"; }
+      else if(state.completedDays>i){ n.classList.add("cleared"); n.innerHTML="<span style='font-size:1.2rem;'>⭐</span><span style='font-size:0.88rem;'>"+item.letter+"</span>"; }
       else { n.innerHTML="<span style='font-size:1.15rem;'>"+(bossZ?"👹":"🌴")+"</span><span style='font-size:0.85rem;'>"+item.letter+"</span>"; }
       n.addEventListener("click",function(){ playSfx("click"); state.dayIndex=i; renderHome(); });
       grid.appendChild(n);
@@ -705,9 +804,9 @@
     saveState();
   }
 
-  var isDrawing=false, traceRound=1, targetMask=null, targetPixelCount=0;
+  var isDrawing=false, traceRound=1, targetMask=null, targetPixelCount=0, traceLocked=false;
   function startMission() {
-    clearScheduledActions(); playSfx("click");
+    resetSessionLocks(); clearScheduledActions(); playSfx("click");
     var lesson = CURRICULUM[state.dayIndex%CURRICULUM.length], fw = lesson.words[0];
     traceRound=1;
     document.getElementById("traceTitle").textContent = lesson.letter+" "+lesson.letter.toLowerCase()+" - "+fw.word+" ("+fw.meaning+")";
@@ -746,27 +845,33 @@
     c.onmousedown=sd; c.onmousemove=dr; c.onmouseup=ed; c.ontouchstart=sd; c.ontouchmove=dr; c.ontouchend=ed;
   }
   function clearTraceCanvas(){ playSfx("click"); initTraceCanvas(CURRICULUM[state.dayIndex%CURRICULUM.length].letter); document.getElementById("traceFeedback").style.color="#15803D"; document.getElementById("traceFeedback").textContent="깨끗이 지웠어요! 다시 점선을 따라 써보세요."; }
+  function lockTraceCheck(on){
+    traceLocked = !!on;
+    var b=document.getElementById("traceCheckBtn"); if(b) b.disabled = !!on;
+  }
   function verifyTraceWriting() {
+    if(traceLocked) return;
+    lockTraceCheck(true);
     var c=document.getElementById("traceCanvas"), ctx=c.getContext("2d"), w=c.width, h=c.height, d=ctx.getImageData(0,0,w,h).data;
     var mp=0, op=0;
     for(var i=0;i<w*h;i++){ if(d[i*4+3]>120 && d[i*4+1]>170 && d[i*4+1]>d[i*4]+40){ if(targetMask&&targetMask[i]===1)mp++; else op++; } }
     var cov = targetPixelCount>0?(mp/targetPixelCount):0, fb=document.getElementById("traceFeedback");
-    if(cov<0.30){ playSfx("wrong"); fb.style.color="#E11D48"; fb.textContent="❗ 대문자와 소문자 점선을 끝까지 다 따라 써주세요!"; speakKorean("대문자와 소문자 점선을 끝까지 다 따라 써볼까?"); return; }
-    if(op>mp*1.45){ playSfx("wrong"); fb.style.color="#E11D48"; fb.textContent="❗ 점선 안쪽으로 예쁘게 다시 한 번 써볼까요?"; speakKorean("점선 안쪽으로 예쁘게 다시 써볼까?"); clearTraceCanvas(); return; }
+    if(cov<0.30){ playSfx("wrong"); fb.style.color="#E11D48"; fb.textContent="❗ 대문자와 소문자 점선을 끝까지 다 따라 써주세요!"; speakKorean("대문자와 소문자 점선을 끝까지 다 따라 써볼까?", function(){ lockTraceCheck(false); }); return; }
+    if(op>mp*1.45){ playSfx("wrong"); fb.style.color="#E11D48"; fb.textContent="❗ 점선 안쪽으로 예쁘게 다시 한 번 써볼까요?"; speakKorean("점선 안쪽으로 예쁘게 다시 써볼까?", function(){ lockTraceCheck(false); }); clearTraceCanvas(); return; }
     playSfx("correct");
     var lesson = CURRICULUM[state.dayIndex%CURRICULUM.length];
     if(traceRound<5){
       fb.style.color="#15803D"; fb.textContent="🌟 참 잘 썼어요! ("+traceRound+"/5 완료) 다음 칸 준비!"; traceRound++;
-      speakKorean("잘 썼어요! 한 번 더 써볼까요?", function(){ updateTraceUI(); initTraceCanvas(lesson.letter); });
+      speakKorean("잘 썼어요! 한 번 더 써볼까요?", function(){ updateTraceUI(); initTraceCanvas(lesson.letter); lockTraceCheck(false); });
     } else {
       var dots=document.querySelectorAll("#traceStars .star-slot"); if(dots[4]){dots[4].classList.remove("active");dots[4].classList.add("done");dots[4].textContent="★";}
       fb.style.color="#15803D"; fb.textContent="🎉 와! 5번 모두 완벽하게 썼어요! 단어 배우러 출발!";
-      speakKorean("다섯 번 모두 완벽하게 썼어요!", startWordCards);
+      speakKorean("다섯 번 모두 완벽하게 썼어요!", function(){ lockTraceCheck(false); startWordCards(); });
     }
   }
 
   var studyWords=[], studyIdx=0, meaningVisible=false, currentWordText="";
-  function startWordCards(){ clearScheduledActions(); playSfx("click"); studyWords=CURRICULUM[state.dayIndex%CURRICULUM.length].words; studyIdx=0; showScreen("screen-study"); renderStudyCard(); }
+  function startWordCards(){ resetSessionLocks(); clearScheduledActions(); playSfx("click"); studyWords=CURRICULUM[state.dayIndex%CURRICULUM.length].words; studyIdx=0; showScreen("screen-study"); renderStudyCard(); }
   function renderStudyCard() {
     var item=studyWords[studyIdx], lesson=CURRICULUM[state.dayIndex%CURRICULUM.length]; currentWordText=item.word; meaningVisible=false;
     document.getElementById("cardStageLabel").textContent="2단계 공룡 먹이 ("+(studyIdx+1)+"/5)";
@@ -777,34 +882,152 @@
     speakEnglish(item.word,0.95);
   }
   function toggleMeaning(){ playSfx("click"); meaningVisible=!meaningVisible; document.getElementById("cardMeaning").textContent=meaningVisible?studyWords[studyIdx].meaning:"터치해서 뜻 보기"; }
-  function startSpeechCheck(){
-    playSfx("click"); var SR=window.SpeechRecognition||window.webkitSpeechRecognition, fb=document.getElementById("micFeedback"), mb=document.getElementById("micBtn");
-    if(!SR){ playSfx("correct"); fb.textContent="👏 아주 잘 따라 말했어요!"; speakKorean("참 잘했어요!"); return; }
-    var rec=new SR(); rec.lang="en-US"; rec.interimResults=false; mb.classList.add("listening"); fb.textContent="🎤 듣고 있어요! 큰 소리로 따라 말해 보세요..."; rec.start();
-    rec.onresult=function(e){ mb.classList.remove("listening"); playSfx("correct"); fb.textContent="🌟 최고예요! ('"+e.results[0][0].transcript+"') 공룡 먹이 획득!"; speakEnglish("Awesome!",1.0); };
-    rec.onerror=function(){ mb.classList.remove("listening"); playSfx("correct"); fb.textContent="👍 목소리가 잘 들렸어요! 다음으로 넘어가 볼까요?"; };
+  var speechRec=null;
+  function stopSpeechRec(){
+    var mb=document.getElementById("micBtn"); if(mb) mb.classList.remove("listening");
+    if(speechRec){
+      try{ speechRec.onresult=null; speechRec.onerror=null; speechRec.onend=null; speechRec.abort(); }catch(e){}
+      speechRec=null;
+    }
   }
-  function nextStudyItem(){ playSfx("click"); if(studyIdx<studyWords.length-1){studyIdx++;renderStudyCard();} else { if(state.dayIndex%2===0) startQuiz(); else startMemoryGame(); } }
+  function normalizeSpeech(s){ return String(s).toLowerCase().replace(/[^a-z]/g,""); }
+  function editDistance(a,b){
+    var m=a.length, n=b.length, prev=[], cur=[], i, j;
+    for(j=0;j<=n;j++) prev[j]=j;
+    for(i=1;i<=m;i++){
+      cur[0]=i;
+      for(j=1;j<=n;j++){
+        cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+      }
+      prev=cur.slice();
+    }
+    return prev[n];
+  }
+  function isCloseTranscript(spoken, target){
+    var s=normalizeSpeech(spoken), t=normalizeSpeech(target);
+    if(!s||!t) return false;
+    if(s===t) return true;
+    if(s.indexOf(t)!==-1) return true;
+    if(t.indexOf(s)!==-1 && s.length>=Math.max(3, t.length-2)) return true;
+    return editDistance(s,t) <= (t.length<=4?1:2);
+  }
+  function startSpeechCheck(){
+    playSfx("click");
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var fb=document.getElementById("micFeedback"), mb=document.getElementById("micBtn");
+    var target=currentWordText||"";
+    fb.style.color="#FFF";
+    if(!SR){
+      fb.style.color="#FEF9C3";
+      fb.textContent="🎤 이 브라우저는 따라 말하기(음성인식)를 지원하지 않아요. 🔊·🐢 버튼으로 들어보고 선생님처럼 따라 말해 보세요!";
+      return;
+    }
+    stopSpeechRec();
+    var rec=new SR(); rec.lang="en-US"; rec.interimResults=false; rec.maxAlternatives=3;
+    speechRec=rec;
+    mb.classList.add("listening");
+    fb.textContent="🎤 듣고 있어요! '"+target+"' 를 큰 소리로 따라 말해 보세요...";
+    rec.onresult=function(e){
+      mb.classList.remove("listening");
+      var heard=(e.results&&e.results[0]&&e.results[0][0])?String(e.results[0][0].transcript):"";
+      if(isCloseTranscript(heard, target)){
+        playSfx("correct");
+        fb.style.color="#FFF";
+        fb.textContent="🌟 최고예요! ("+target+" · '"+heard+"' 라고 들렸어요)";
+        speakKorean("최고예요! 발음이 참 좋아요!");
+      } else {
+        playSfx("wrong");
+        fb.style.color="#FEF9C3";
+        fb.textContent="🤔 '"+heard+"' 라고 들렸어요. '"+target+"' 를 다시 한 번 또박또박 말해 볼까요?";
+        speakEnglish(target, 0.85);
+      }
+    };
+    rec.onerror=function(ev){
+      mb.classList.remove("listening");
+      var code=(ev&&ev.error)||"";
+      fb.style.color="#FEF9C3";
+      if(code==="not-allowed"||code==="service-not-allowed"){
+        fb.textContent="🎤 마이크 사용이 막혀 있어요. 브라우저 설정에서 마이크를 허용해 주세요. (허용 전에는 🔊 버튼으로 듣고 따라 말해 보세요)";
+      } else if(code==="audio-capture"){
+        fb.textContent="🎤 마이크를 찾지 못했어요. 마이크나 이어폰을 확인해 주세요.";
+      } else if(code==="no-speech"){
+        fb.textContent="🤫 소리가 안 들렸어요. '"+target+"' 를 크게 한 번 말해 볼까요?";
+      } else if(code==="network"){
+        fb.textContent="📶 인터넷 연결이 불안정해 음성인식을 못 했어요. 잠시 뒤 다시 해 볼까요?";
+      } else if(code==="aborted"){
+        fb.textContent="";
+      } else {
+        fb.textContent="🎤 잘 듣지 못했어요. 🔊 버튼으로 들어보고 다시 말해 볼까요?";
+      }
+    };
+    rec.onend=function(){ mb.classList.remove("listening"); if(speechRec===rec) speechRec=null; };
+    try{ rec.start(); }catch(e){
+      mb.classList.remove("listening");
+      fb.style.color="#FEF9C3";
+      fb.textContent="🎤 마이크를 켜지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+    }
+  }
 
-  var quizQuestions=[], quizIdx=0, quizLocked=false;
-  function startQuiz(){ quizQuestions=CURRICULUM[state.dayIndex%CURRICULUM.length].words.slice().sort(function(){return Math.random()-0.5;}); quizIdx=0; showScreen("screen-quiz"); renderQuiz(); }
+  function nextStudyItem(){ stopSpeechRec(); playSfx("click"); if(studyIdx<studyWords.length-1){studyIdx++;renderStudyCard();} else { if(state.dayIndex%2===0) startQuiz(); else startMemoryGame(); } }
+
+  var quizQuestions=[], quizIdx=0, quizLocked=false, quizWrongCount=0;
+  /* 글자 힌트: 처음엔 첫 글자만, 한 번 더 틀리면 철자를 전부 보여준다(소리가 안 나도 풀 수 있게) */
+  function spellHintText(word, full){
+    var chars=String(word).split("");
+    var out=chars.map(function(ch,i){
+      if(full) return ch;
+      if(i===0) return ch;
+      return (ch==="-"||ch===" ")?ch:"_";
+    });
+    return out.join(full?" ":" ");
+  }
+  function showSpellHint(elId, item, full){
+    var el=document.getElementById(elId); if(!el) return;
+    var w=item&&item.word?item.word:String(item||"");
+    var meaning=item&&item.meaning?" ("+item.meaning+")":"";
+    el.style.display="block";
+    if(full){
+      el.innerHTML="💡 정답은 <strong style='letter-spacing:3px;font-size:1.2rem;'>"+spellHintText(w,true)+"</strong>"+meaning+" 예요. 그림을 보며 다시 골라볼까요?";
+    } else {
+      el.innerHTML="💡 힌트: <strong style='letter-spacing:3px;font-size:1.2rem;'>"+spellHintText(w,false)+"</strong> ("+w.length+"글자)";
+    }
+  }
+  function hideSpellHint(elId){ var el=document.getElementById(elId); if(el){ el.style.display="none"; el.innerHTML=""; } }
+
+  function startQuiz(){
+    resetSessionLocks(); clearScheduledActions();
+    quizQuestions=CURRICULUM[state.dayIndex%CURRICULUM.length].words.slice().sort(function(){return Math.random()-0.5;});
+    quizIdx=0; quizLocked=false; quizWrongCount=0;
+    showScreen("screen-quiz"); renderQuiz();
+  }
   function renderQuiz(){
-    var target=quizQuestions[quizIdx]; document.getElementById("quizStepText").textContent=(quizIdx+1)+"/5";
+    var target=quizQuestions[quizIdx]; quizWrongCount=0; hideSpellHint("quizHint");
+    document.getElementById("quizStepText").textContent=(quizIdx+1)+"/5";
     document.getElementById("guardianSvgBox").innerHTML=makeDinoSvg(DINO_TYPES[quizIdx%DINO_TYPES.length].id,74);
     var others=CURRICULUM[state.dayIndex%CURRICULUM.length].words.filter(function(w){return w.word!==target.word;}).sort(function(){return Math.random()-0.5;}).slice(0,3);
     var opts=[target].concat(others).sort(function(){return Math.random()-0.5;});
     var grid=document.getElementById("quizGrid"); grid.innerHTML="";
     opts.forEach(function(o){
       var b=document.createElement("div"); b.className="choice-card"; b.innerHTML="<span class='c-emoji'>"+o.emoji+"</span>";
-      b.addEventListener("click",function(){handleQuizAnswer(b,o.word===target.word,target.word);}); grid.appendChild(b);
+      b.addEventListener("click",function(){handleQuizAnswer(b,o.word===target.word,target);}); grid.appendChild(b);
     });
     playQuizAudio();
   }
   function playQuizAudio(){ speakEnglish(quizQuestions[quizIdx].word,0.9); }
-  function handleQuizAnswer(el, ok, tw){
+  function handleQuizAnswer(el, ok, target){
     if(quizLocked) return; quizLocked=true;
-    if(ok){ playSfx("correct"); el.classList.add("correct"); speakKorean("정답이야! 공룡이 좋아해요!",function(){ quizLocked=false; if(quizIdx<quizQuestions.length-1){quizIdx++;renderQuiz();} else completeMission(); }); }
-    else { playSfx("wrong"); el.classList.add("wrong"); if(state.weakWords.indexOf(tw)===-1){state.weakWords.push(tw);saveState();} speakKorean("다시 한 번 들어볼까?",function(){ el.classList.remove("wrong"); quizLocked=false; playQuizAudio(); }); }
+    var tw = target&&target.word ? target.word : String(target||"");
+    if(ok){
+      playSfx("correct"); el.classList.add("correct");
+      speakKorean("정답이야! 공룡이 좋아해요!",function(){ quizLocked=false; if(quizIdx<quizQuestions.length-1){quizIdx++;renderQuiz();} else completeMission(); });
+    } else {
+      playSfx("wrong"); el.classList.add("wrong");
+      quizWrongCount++;
+      if(quizWrongCount===2) showSpellHint("quizHint", target, false);
+      else if(quizWrongCount>=3) showSpellHint("quizHint", target, true);
+      if(state.weakWords.indexOf(tw)===-1){state.weakWords.push(tw);saveState();}
+      speakKorean("다시 한 번 들어볼까?",function(){ el.classList.remove("wrong"); quizLocked=false; playQuizAudio(); });
+    }
   }
 
   var memFlipped=[], memMatchedCount=0, memLock=false;
@@ -847,7 +1070,7 @@
     showScreen("screen-complete"); speakKorean("오늘 공부 완료! 보석 세 개를 받고 보스 몬스터 대결이 열렸어요!");
   }
 
-  var bossQuestions=[], bossIdx=0, bossMaxHp=100, bossHp=100, bossDamagePerHit=20, currentBossObj=BOSS_TEMPLATES[0], currentBossLv=1, activeTeamIds=[], bossInputLocked=false;
+  var bossQuestions=[], bossIdx=0, bossMaxHp=100, bossHp=100, bossDamagePerHit=20, currentBossObj=BOSS_TEMPLATES[0], currentBossLv=1, activeTeamIds=[], bossInputLocked=false, bossWrongCount=0;
   function buildFullWordPool(){ var p=[]; CURRICULUM.forEach(function(c){p=p.concat(c.words);}); return p; }
   function startBossBattle(){
     if(!state.dailyBossUnlocked){ alert("오늘 스테이지 학습을 먼저 완료해야 보스전에 입장할 수 있어요!"); return; }
@@ -860,7 +1083,7 @@
     while(activeTeamIds.length<3) activeTeamIds.push(DINO_TYPES[activeTeamIds.length%DINO_TYPES.length].id);
     var fp=buildFullWordPool(), uc=Math.min(fp.length,Math.max(15,((state.dayIndex%CURRICULUM.length)+1)*5)), cp=fp.slice(0,uc);
     if(cp.length<5) cp=fp.slice();
-    bossQuestions=cp.slice().sort(function(){return Math.random()-0.5;}).slice(0,5); bossIdx=0; bossInputLocked=false;
+    bossQuestions=cp.slice().sort(function(){return Math.random()-0.5;}).slice(0,5); bossIdx=0; bossInputLocked=false; bossWrongCount=0;
     document.getElementById("bossNameLabel").textContent=currentBossObj.name;
     document.getElementById("bossLevelBadge").textContent="Lv."+currentBossLv;
     document.getElementById("bossSvgUseTarget").innerHTML="<use href='#"+currentBossObj.svgId+"'></use>";
@@ -886,20 +1109,22 @@
     var grid=document.getElementById("bossQuizGrid"); grid.innerHTML="";
     var fp=buildFullWordPool(); if(!bossQuestions||bossQuestions.length===0){ bossQuestions=fp.slice().sort(function(){return Math.random()-0.5;}).slice(0,5); bossIdx=0; }
     var target=bossQuestions[bossIdx]||fp[0];
+    bossWrongCount=0; hideSpellHint("bossHint");
     document.getElementById("bossStepText").textContent=(bossIdx+1)+"/5";
     document.getElementById("ultraChargeFill").style.width=Math.min(100,((bossIdx+1)/5)*100)+"%";
     var dp=fp.filter(function(w){return w.word!==target.word;}).sort(function(){return Math.random()-0.5;});
     var opts=[target,dp[0],dp[1],dp[2]].sort(function(){return Math.random()-0.5;});
     opts.forEach(function(o){
       var b=document.createElement("div"); b.className="choice-card"; b.innerHTML="<span class='c-emoji'>"+o.emoji+"</span>";
-      b.addEventListener("click",function(){handleBossAttack(b,o.word===target.word,target.word);}); grid.appendChild(b);
+      b.addEventListener("click",function(){handleBossAttack(b,o.word===target.word,target);}); grid.appendChild(b);
     });
     playBossAudio();
   }
   function playBossAudio(){ if(bossQuestions&&bossQuestions[bossIdx]) speakEnglish(bossQuestions[bossIdx].word, currentBossLv>=4?1.05:0.9); }
   function triggerArenaShake(){ var a=document.getElementById("bossArenaCard"); if(!a)return; a.classList.remove("screen-shake"); void a.offsetWidth; a.classList.add("screen-shake"); }
-  function handleBossAttack(el, ok, tw){
+  function handleBossAttack(el, ok, target){
     if(bossInputLocked) return; bossInputLocked=true;
+    var tw = target&&target.word ? target.word : String(target||"");
     if(ok){
       playSfx("correct"); el.classList.add("correct"); bossHp=Math.max(0,bossHp-bossDamagePerHit);
       var hpPct=Math.round((bossHp/bossMaxHp)*100); document.getElementById("bossHpBar").style.width=hpPct+"%";
@@ -926,6 +1151,8 @@
       });
     } else {
       playSfx("wrong"); el.classList.add("wrong"); triggerArenaShake();
+      bossWrongCount++;
+      if(bossWrongCount>=2) showSpellHint("bossHint", target, true);
       if(state.weakWords.indexOf(tw)===-1){state.weakWords.push(tw);saveState();}
       var bw2=document.getElementById("bossSpriteWrap"); bw2.classList.add("counter");
       var vi=findAliveTeamIndex(), pm="", vm="";
@@ -1033,7 +1260,7 @@
   document.getElementById("cardEmoji").addEventListener("click",function(){playSfx("click");speakEnglish(currentWordText,1.0);});
   document.getElementById("cardMeaning").addEventListener("click",toggleMeaning);
   document.getElementById("btnSpeakNormal").addEventListener("click",function(){playSfx("click");speakEnglish(currentWordText,1.0);});
-  document.getElementById("btnSpeakSlow").addEventListener("click",function(){playSfx("click");speakEnglish(currentWordText,0.65);});
+  document.getElementById("btnSpeakSlow").addEventListener("click",function(){playSfx("click");speakEnglish(currentWordText,0.72);});
   document.getElementById("micBtn").addEventListener("click",startSpeechCheck);
   document.getElementById("btnNextWord").addEventListener("click",nextStudyItem);
   document.getElementById("btnQuizAudio").addEventListener("click",function(){playSfx("click");playQuizAudio();});
@@ -1057,6 +1284,25 @@
   document.querySelectorAll(".bg-chip").forEach(function(b){b.addEventListener("click",function(){setParkBg(b.dataset.bg);});});
 
   renderHome();
+  preloadWordAudio();
+  document.addEventListener("pointerdown", function(){ getAudioCtx(); }, true);
+  document.addEventListener("touchstart", function(){ getAudioCtx(); }, true);
+
+  /* 진단용(화면에는 보이지 않음): 점검·유지보수 때 상태를 확인하는 창구 */
+  window.__doyoonTest = {
+    state: state,
+    audio: function(){ return { ctx: wordAud.ctx?wordAud.ctx.state:null, loaded: Object.keys(wordAud.bufs).length, failed: Object.keys(wordAud.fail).length, files: WORD_AUDIO.files.length }; },
+    flags: function(){ return { quizLocked:quizLocked, traceLocked:traceLocked, bossInputLocked:bossInputLocked, quizWrong:quizWrongCount, bossWrong:bossWrongCount }; },
+    go: function(name){
+      if(name==="quiz") startQuiz();
+      else if(name==="cards") startWordCards();
+      else if(name==="memory") startMemoryGame();
+      else if(name==="boss") startBossBattle();
+      else if(name==="trace") startMission();
+      else if(name==="home") switchTab("home");
+    },
+    speak: function(w,r){ speakEnglish(w,r); }
+  };
 })();
 </script>
 </body>
