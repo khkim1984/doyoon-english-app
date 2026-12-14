@@ -1,2 +1,5 @@
 # 빌드 산출물(단어별 원본 mp3, 작업용 json)
 tools/out/
+# 파이썬 캐시
+__pycache__/
+*.pyc

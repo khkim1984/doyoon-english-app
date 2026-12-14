@@ -8,7 +8,7 @@ GAP_MS = 250          # silence between words inside a sprite
 LEAD_MS = 60          # silence before each word
 TAIL_MS = 240         # silence after each word
 BITRATE = '56k'
-NAME_PREFIX = 'v6-words'   # 파일 이름이 바뀌면 브라우저·폰의 옛 캐시와 섞이지 않는다
+NAME_PREFIX = 'v7-words'   # 파일 이름이 바뀌면 브라우저·폰의 옛 캐시와 섞이지 않는다
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)

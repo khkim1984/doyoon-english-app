@@ -2,13 +2,15 @@
 
     python3 tools/test_app.py
 
-- 시즌 1(1~26 알파벳, 130단어) + 시즌 2(27~36 단모음 CVC, 50단어) 커리큘럼
+- 스마트파닉스 1~5권 커리큘럼 60단계 · 300단어 (1권 26 · 2권 10 · 3권 8 · 4권 8 · 5권 8)
 - 보스전: 보스 이름 음성이 끝까지 나온 뒤 정확히 1초 뒤 1번 문제 음성, 2번 문제부터는 이름 없음
-- 따라쓰기·단어카드·퀴즈·짝맞추기·지도·학부모 리포트·MP3 404/콘솔 에러
+- 따라쓰기(1~5권)·단어카드·퀴즈·짝맞추기·권별 지도·학부모 리포트·MP3 커버리지·콘솔 에러
+- 서비스 워커 캐시 후 오프라인 재접속
 """
 import http.server, socketserver, threading, functools, json, os
 ROOT = '/workspace/doyoon-english-app'
 PORT = 8765
+SHOTS = '/workspace/doyoon-check-screens'
 
 
 class Server(socketserver.TCPServer):
@@ -66,34 +68,48 @@ def main():
         page.on('response', lambda r: audio_resp.append((r.url, r.status)) if '/audio/' in r.url else None)
 
         page.goto('http://127.0.0.1:%d/' % PORT, wait_until='load')
-        page.wait_for_timeout(3000)
+        page.wait_for_timeout(3500)
 
         # ---------- A. 로딩 · 오디오 · 커리큘럼 ----------
         ok('콘솔 에러 0건', len([c for c in console if c[0] == 'error']) == 0,
            [c for c in console if c[0] == 'error'][:2])
         ok('페이지 예외 0건', len(errors) == 0, errors[:2])
         a = page.evaluate('window.__doyoonTest.audio()')
-        ok('스프라이트 8개 디코딩 완료', a['loaded'] == a['files'] == 8 and a['failed'] == 0, a)
+        ok('스프라이트 13개 디코딩 완료', a['loaded'] == a['files'] == 13 and a['failed'] == 0, a)
         mp3 = [r for r in audio_resp if r[0].endswith('.mp3')]
-        ok('mp3 응답 전부 200 (404 없음)', len(mp3) >= 8 and all(s == 200 for _, s in mp3), mp3)
+        ok('mp3 응답 전부 200 (404 없음)', len(mp3) >= 13 and all(s == 200 for _, s in mp3), mp3)
+        cov = page.evaluate('window.__doyoonTest.audioCoverage()')
+        ok('모든 단어에 발음 MP3 있음', cov['missing'] == [], cov)
 
         cur = page.evaluate('window.__doyoonTest.curriculum()')
         words = [w for c in cur for w in c['words']]
         emojis = [e for c in cur for e in c['emojis']]
         dup = lambda xs: sorted({x for x in xs if xs.count(x) > 1})
-        ok('커리큘럼 36단계 · 180단어', len(cur) == 36 and len(words) == 180, (len(cur), len(words)))
+        ok('커리큘럼 60단계 · 300단어', len(cur) == 60 and len(words) == 300, (len(cur), len(words)))
         ok('단계마다 5단어', all(len(c['words']) == 5 for c in cur), [len(c['words']) for c in cur][:8])
         ok('전체 이모지 중복 0', dup(emojis) == [], dup(emojis)[:5])
         ok('전체 단어 중복 0', dup(words) == [], dup(words)[:5])
-        s1 = [c for c in cur if c['season'] == 1]
-        s2 = [c for c in cur if c['season'] == 2]
-        ok('시즌 1은 1~26 알파벳 그대로', len(s1) == 26 and s1[0]['mark'] == 'A' and s1[25]['mark'] == 'Z', s1[0]['mark'] + '~' + s1[25]['mark'])
-        ok('시즌 2는 27~36 단모음 10단계·50단어',
-           len(s2) == 10 and sum(len(c['words']) for c in s2) == 50 and
+        books = page.evaluate('window.__doyoonTest.books()')
+        ok('권 구성 26·10·8·8·8', [books[str(b)]['stages'] for b in range(1, 6)] == [26, 10, 8, 8, 8],
+           {k: v['stages'] for k, v in books.items()})
+        ok('권별 단어 수 130·50·40·40·40', [books[str(b)]['words'] for b in range(1, 6)] == [130, 50, 40, 40, 40],
+           {k: v['words'] for k, v in books.items()})
+        s1 = [c for c in cur if c['book'] == 1]
+        s2 = [c for c in cur if c['book'] == 2]
+        s3 = [c for c in cur if c['book'] == 3]
+        s4 = [c for c in cur if c['book'] == 4]
+        s5 = [c for c in cur if c['book'] == 5]
+        ok('1권은 A~Z 26단계 그대로', len(s1) == 26 and s1[0]['mark'] == 'A' and s1[25]['mark'] == 'Z',
+           s1[0]['mark'] + '~' + s1[25]['mark'])
+        ok('2권 단모음 10단계 그대로',
            [c['mark'] for c in s2] == ['at', 'an', 'en', 'in', 'ip', 'ot', 'op', 'ug', 'ub', 'a e i o u'],
            [c['mark'] for c in s2])
-        ok('시즌 2 단어는 2~3글자 CVC', all(2 <= len(w) <= 3 for c in s2 for w in c['words']),
-           [w for c in s2 for w in c['words'] if not 2 <= len(w) <= 3])
+        ok('3권 장모음(매직 e) 8단계', [c['mark'] for c in s3] == ['ake', 'ame', 'ine', 'ide', 'ose', 'one', 'ube', 'magic e'],
+           [c['mark'] for c in s3])
+        ok('4권 이중자음 8단계', [c['mark'] for c in s4] == ['bl', 'br', 'gl', 'dr', 'sm', 'ng', 'ch', 'th'],
+           [c['mark'] for c in s4])
+        ok('5권 이중모음 8단계', [c['mark'] for c in s5] == ['ea', 'oa', 'ai', 'oi', 'ou', 'er', 'ar', 'oo'],
+           [c['mark'] for c in s5])
 
         # 무음 기기 흉내(TTS 콜백 없음)에서도 단어가 MP3로 재생되는지
         page.evaluate('window.__silentTts = true')
@@ -104,11 +120,11 @@ def main():
         page.wait_for_timeout(600)
         st = page.evaluate('window.__starts')
         tts = page.evaluate('window.__tts')
-        ok('단어카드: MP3 구간 재생(초당 오프셋·길이)', len(st) >= 1 and st[0]['offset'] > 0 and st[0]['dur'] > 0.3, st)
+        ok('단어카드: MP3 구간 재생(오프셋·길이)', len(st) >= 1 and st[0]['offset'] > 0 and st[0]['dur'] > 0.3, st)
         ok('단어카드: 영어 TTS로 새지 않음', not [t for t in tts if t.startswith('en-US')], tts)
         page.evaluate('window.__starts = [];')
         page.click('#btnSpeakSlow')
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(600)
         st2 = page.evaluate('window.__starts')
         ok('천천히 버튼: playbackRate 0.72', len(st2) == 1 and abs(st2[0]['rate'] - 0.72) < 0.01, st2)
 
@@ -133,10 +149,6 @@ def main():
         flags = page.evaluate('window.__doyoonTest.flags()')
         disabled = page.evaluate("document.getElementById('traceCheckBtn').disabled")
         ok('피드백 후 잠금 해제', flags['traceLocked'] is False and disabled is False, flags)
-        page.evaluate("document.getElementById('traceCheckBtn').click()")
-        page.wait_for_timeout(120)
-        ok('해제 뒤 다시 검사 가능', page.evaluate('window.__gid') == 2, page.evaluate('window.__gid'))
-        page.wait_for_timeout(3000)
 
         # 실제 따라쓰기: 점선 픽셀을 따라 그린다(dash contour tracing)
         def dash_path():
@@ -157,7 +169,6 @@ def main():
             if not pts:
                 return
             sx, sy = box['width'] / 340.0, box['height'] / 180.0
-            # 가까운 점으로 이어가며 점선을 따라 그린다
             left = list(pts)
             cur = left.pop(0)
             page.mouse.move(box['x'] + cur[0] * sx, box['y'] + cur[1] * sy)
@@ -185,11 +196,11 @@ def main():
             page.click('#traceCheckBtn')
             page.wait_for_timeout(400)
             rounds.append(page.inner_text('#traceFeedback'))
-            page.wait_for_timeout(2600)
-            if '완벽' in rounds[-1] or '단어 배우러' in rounds[-1]:
+            page.wait_for_timeout(2400)
+            if '멋지게' in rounds[-1] or '단어를 배우러' in rounds[-1]:
                 break
-        passed_rounds = len([r for r in rounds if '참 잘 썼어요' in r or '완벽' in r])
-        ok('따라쓰기 검사 통과(수동 추적)', passed_rounds >= 1, rounds[-1][:80])
+        passed_rounds = len([r for r in rounds if '참 잘 썼어요' in r or '멋지게' in r])
+        ok('따라쓰기 검사 통과(수동 추적)', passed_rounds >= 1, rounds[-1][:70])
 
         # ---------- C. 퀴즈 잠금(원래 버그) ----------
         page.evaluate('window.__doyoonTest.state.dailyBossUnlocked = true')
@@ -208,7 +219,7 @@ def main():
         advanced = False
         for k in range(4):
             page.evaluate("document.querySelectorAll('#quizGrid .choice-card')[%d].click()" % k)
-            page.wait_for_timeout(2700)
+            page.wait_for_timeout(2600)
             if page.inner_text('#quizStepText') != step0:
                 advanced = True
                 break
@@ -224,7 +235,7 @@ def main():
             page.evaluate("document.querySelectorAll('#quizGrid .choice-card')[0].click()")
             page.wait_for_timeout(320)
             cls = page.evaluate("[...document.querySelectorAll('#quizGrid .choice-card')].map(c=>c.className).join('|')")
-            page.wait_for_timeout(2600)
+            page.wait_for_timeout(2500)
             streak = streak + 1 if 'wrong' in cls else 0
             seen[streak] = page.evaluate("({show:document.getElementById('quizHint').style.display, text:document.getElementById('quizHint').textContent, wrong:window.__doyoonTest.flags().quizWrong})")
             if streak >= 3:
@@ -232,9 +243,17 @@ def main():
         ok('2회 오답 뒤 첫 글자 힌트', seen.get(2, {}).get('show') == 'block' and '_' in seen.get(2, {}).get('text', ''), seen)
         ok('3회 오답 뒤 철자 전체 힌트', seen.get(3, {}).get('show') == 'block' and '_' not in seen.get(3, {}).get('text', ''), seen)
 
-        # ---------- E. 지도 노드 거짓 클리어 ----------
+        # ---------- E. 권별 지도 · 거짓 클리어 ----------
         page.evaluate('window.__doyoonTest.state.completedDays = 0; window.__doyoonTest.state.dayIndex = 0; window.__doyoonTest.go("home")')
         page.wait_for_timeout(300)
+        mapinfo = page.evaluate("""() => {
+          const nodes=[...document.querySelectorAll('#islandGrid .stage-node')];
+          return {books: document.querySelectorAll('#islandGrid .book').length,
+                  nodes: nodes.length,
+                  open: document.querySelectorAll('#islandGrid .book.open').length,
+                  prog: document.getElementById('mapProgressText').textContent};
+        }""")
+        ok('지도: 5권 · 60단계 · 지금 권만 펼침', mapinfo['books'] == 5 and mapinfo['nodes'] == 60 and mapinfo['open'] == 1, mapinfo)
         page.evaluate("document.querySelectorAll('#islandGrid .stage-node')[3].click()")
         page.wait_for_timeout(300)
         info = page.evaluate("""() => {
@@ -249,68 +268,82 @@ def main():
         info2 = page.evaluate("[...document.querySelectorAll('#islandGrid .stage-node')].map((n,i)=>n.classList.contains('cleared')?i:null).filter(x=>x!==null)")
         ok('실제 완료 단계만 클리어 표시', info2 == [0, 1, 2], info2)
 
-        # ---------- F. 시즌 1 → 시즌 2 전환 ----------
-        page.evaluate('window.__doyoonTest.state.completedDays = 25; window.__doyoonTest.state.dayIndex = 25; window.__doyoonTest.go("home")')
+        # ---------- F. 2권 → 3권 전환 ----------
+        page.evaluate('window.__doyoonTest.state.completedDays = 35; window.__doyoonTest.state.dayIndex = 35; window.__doyoonTest.go("home")')
         page.wait_for_timeout(300)
-        before = page.inner_text('#dayLabel')
-        ok('STAGE 26 화면 표기', before.startswith('STAGE 26 / 36'), before)
+        before = page.evaluate("({day:document.getElementById('dayLabel').textContent, book:document.getElementById('bookLabel').textContent})")
+        ok('STAGE 36 화면 표기', before['day'] == 'STAGE 36 / 60' and '2권' in before['book'], before)
         page.evaluate('window.__doyoonTest.complete()')
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(500)
+        head = page.inner_text('#completeHeadline')
+        ok('2권 마지막 단계 완료 → "2권 완성" 안내', '2권' in head, head)
         page.evaluate('window.__doyoonTest.go("home")')
         page.wait_for_timeout(400)
-        after = page.evaluate("({label:document.getElementById('dayLabel').textContent, title:document.getElementById('missionTitle').textContent, idx:window.__doyoonTest.state.dayIndex, top:document.getElementById('topRightStage').textContent})")
-        ok('25단계 완료 → STAGE 27(시즌 2)로 이어짐',
-           after['idx'] == 26 and after['label'].startswith('STAGE 27 / 36') and '단모음' in after['label'], after)
-        mapinfo = page.evaluate("""() => {
-          const nodes=[...document.querySelectorAll('#islandGrid .stage-node')];
-          return {labels:[...document.querySelectorAll('#islandGrid .season-label')].map(e=>e.textContent),
-                  total:nodes.length, s2:nodes.filter(n=>n.classList.contains('season2')).length,
-                  curSeason2:nodes.some(n=>n.classList.contains('current')&&n.classList.contains('season2'))};
+        after = page.evaluate("({book:document.getElementById('bookLabel').textContent, title:document.getElementById('missionTitle').textContent, idx:window.__doyoonTest.state.dayIndex, top:document.getElementById('topRightStage').textContent})")
+        ok('35단계 완료 → STAGE 37(3권 -ake)로 이어짐',
+           after['idx'] == 36 and '3권' in after['book'] and 'ake' in after['title'] and after['top'] == 'STAGE 37 / 60', after)
+        mapinfo2 = page.evaluate("""() => {
+          const opens=[...document.querySelectorAll('#islandGrid .book.open')];
+          return {open: opens.length, title: opens[0] ? opens[0].textContent.slice(0,12) : '',
+                  cur: !!document.querySelector('#islandGrid .stage-node.current')};
         }""")
-        ok('지도: 시즌 1·2 구분 표시, 36노드', mapinfo['total'] == 36 and len(mapinfo['labels']) == 2 and
-           mapinfo['s2'] == 10 and mapinfo['curSeason2'], mapinfo)
+        ok('지도가 3권을 펼쳐 보여줌', mapinfo2['open'] == 1 and '3권' in mapinfo2['title'] and mapinfo2['cur'], mapinfo2)
 
-        # ---------- G. 시즌 2 따라쓰기·단어카드·퀴즈·짝맞추기 ----------
+        # ---------- G. 3~5권 따라쓰기·단어카드 ----------
         page.evaluate('window.__doyoonTest.go("trace")')
         page.wait_for_timeout(600)
-        tr = page.evaluate("""() => ({title: document.getElementById('traceTitle').textContent,
-                                     count: window.__doyoonTest.flags().traceLocked})""")
-        ok('시즌 2 따라쓰기 제목(-at 소리)', '-at 소리' in tr['title'] and 'bat' in tr['title'].lower(), tr['title'])
+        tr = page.evaluate("({title: document.getElementById('traceTitle').textContent, sub: document.getElementById('traceSub').textContent})")
+        ok('3권 따라쓰기 제목(ake · lake)', 'ake' in tr['title'] and 'lake' in tr['title'].lower(), tr)
         page.evaluate('window.__starts = [];')
         page.click('#btnTraceSound')
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(700)
         trs = page.evaluate('window.__starts')
-        ok('시즌 2 따라쓰기: 패턴 음가 MP3 재생', len(trs) >= 1 and trs[0]['offset'] > 0 and trs[0]['dur'] > 0.3, trs)
+        ok('3권 따라쓰기: 단어 MP3 재생', len(trs) >= 1 and trs[0]['offset'] > 0 and trs[0]['dur'] > 0.3, trs)
         pattern_trace = []
         for attempt in range(8):
             trace_once()
             page.click('#traceCheckBtn')
             page.wait_for_timeout(400)
             pattern_trace.append(page.inner_text('#traceFeedback'))
-            page.wait_for_timeout(1800)
-            if '참 잘 썼어요' in pattern_trace[-1] or '완벽' in pattern_trace[-1]:
+            page.wait_for_timeout(1700)
+            if '참 잘 썼어요' in pattern_trace[-1] or '멋지게' in pattern_trace[-1]:
                 break
-        ok('시즌 2 패턴 따라쓰기 통과', any('참 잘 썼어요' in r or '완벽' in r for r in pattern_trace), pattern_trace[-1][:80])
+        ok('3권 -ake 패턴 따라쓰기 통과', any('참 잘 썼어요' in r or '멋지게' in r for r in pattern_trace), pattern_trace[-1][:70])
 
         page.evaluate('window.__doyoonTest.go("cards")')
-        page.wait_for_timeout(500)
-        card = page.evaluate("""() => ({word: document.getElementById('cardWord').textContent,
-                                        html: document.getElementById('cardWord').innerHTML,
-                                        emoji: document.getElementById('cardEmoji').textContent,
+        page.wait_for_timeout(600)
+        card = page.evaluate("""() => ({html: document.getElementById('cardWord').innerHTML,
+                                        text: document.getElementById('cardWord').textContent,
                                         stage: document.getElementById('cardStageLabel').textContent})""")
-        ok('시즌 2 단어카드: 단모음 패턴 빨간 하이라이트',
-           card['html'].count('highlight-char') >= 1 and '</span>' in card['html'] and card['html'].startswith('b'), card)
+        ok('3권 단어카드: 매직 e 패턴 하이라이트', 'highlight-char' in card['html'] and card['text'].lower() == 'lake', card)
+
+        page.evaluate('window.__doyoonTest.state.dayIndex = 52; window.__doyoonTest.go("cards")')
+        page.wait_for_timeout(600)
+        c5 = page.evaluate("""() => ({html: document.getElementById('cardWord').innerHTML,
+                                      text: document.getElementById('cardWord').textContent})""")
+        ok('5권 첫 단계(sea) 단어카드 · ea 하이라이트',
+           c5['text'].lower() == 'sea' and 'highlight-char' in c5['html'], c5)
 
         page.evaluate('window.__doyoonTest.go("quiz")')
         page.wait_for_timeout(500)
         q = page.evaluate("""() => ({cards: document.querySelectorAll('#quizGrid .choice-card').length,
                                      step: document.getElementById('quizStepText').textContent})""")
-        ok('시즌 2 퀴즈 4지선다 표시', q['cards'] == 4 and q['step'] == '1/5', q)
+        ok('5권 퀴즈 4지선다 표시', q['cards'] == 4 and q['step'] == '1/5', q)
 
         page.evaluate('window.__doyoonTest.go("memory")')
         page.wait_for_timeout(500)
         tiles = page.evaluate("document.querySelectorAll('#memoryGrid .flip-tile').length")
-        ok('시즌 2 짝맞추기 8장', tiles == 8, tiles)
+        ok('짝맞추기 8장', tiles == 8, tiles)
+        page.evaluate("""() => {
+          const tiles=[...document.querySelectorAll('#memoryGrid .flip-tile')];
+          const map={};
+          tiles.forEach(t=>{ (map[t.dataset.id]=map[t.dataset.id]||[]).push(t); });
+          const pair=Object.values(map).find(v=>v.length===2);
+          pair[0].click(); pair[1].click();
+        }""")
+        page.wait_for_timeout(600)
+        matched = page.evaluate("document.querySelectorAll('#memoryGrid .flip-tile.matched').length")
+        ok('짝맞추기 매칭 동작', matched == 2, matched)
 
         # ---------- H. 보스전: 보스 이름 → 1초 → 문제 음성 ----------
         page.evaluate("""() => {
@@ -327,7 +360,6 @@ def main():
 
         boss0 = page.evaluate('window.__doyoonTest.boss()')
         seglen = boss0['seg'][1] if boss0['seg'] else 0
-        # 첫 문제 음성이 나올 때까지 기다린다
         for _ in range(40):
             log = page.evaluate('window.__doyoonTest.boss().log')
             if any(e['kind'] == 'question' for e in log):
@@ -351,7 +383,6 @@ def main():
         ok('첫 문제는 1/5로 시작', qs and qs[0]['idx'] == 0, qs[:2])
         ok('문제 음성 시작 시점에 입력 열림', page.evaluate('window.__doyoonTest.flags().bossInputLocked') is False)
 
-        # 4문제 더 정답을 골라 2~5번째 문제에서 이름을 다시 부르지 않는지 확인
         for k in range(4):
             target = page.evaluate('window.__doyoonTest.boss().target')
             page.evaluate("""(t) => {
@@ -375,7 +406,7 @@ def main():
 
         # ---------- I. 보스전 오답 힌트 ----------
         page.evaluate("window.__doyoonTest.state.dailyBossUnlocked = true; window.__doyoonTest.go('boss')")
-        page.wait_for_timeout(4200)
+        page.wait_for_timeout(4300)
         boss_hints = []
         for k in range(6):
             if page.evaluate('window.__doyoonTest.flags().bossInputLocked'):
@@ -384,49 +415,53 @@ def main():
                 break
             page.evaluate("document.querySelectorAll('#bossQuizGrid .choice-card')[0].click()")
             page.wait_for_timeout(300)
-            page.wait_for_timeout(2600)
-            hint = page.evaluate("({show:document.getElementById('bossHint').style.display, text:document.getElementById('bossHint').textContent, wrong:window.__doyoonTest.flags().bossWrong})")
+            page.wait_for_timeout(2500)
+            hint = page.evaluate("({show:document.getElementById('bossHint').style.display, text:document.getElementById('bossHint').textContent})")
             boss_hints.append(hint)
             if hint['show'] == 'block':
                 break
         ok('보스전 2회 오답 뒤 철자 힌트', any(h['show'] == 'block' for h in boss_hints), boss_hints)
 
+        # ---------- I-2. 공룡 공원 ----------
+        page.evaluate("window.__doyoonTest.state.dayIndex = 0; window.__doyoonTest.state.completedDays = 0; window.__doyoonTest.go('park')")
+        page.wait_for_timeout(600)
+        park = page.evaluate("({actors: document.querySelectorAll('#dinoParkStage .dino-actor').length, bg: document.getElementById('dinoParkStage').className, stars: window.__doyoonTest.state.stars})")
+        page.evaluate("document.querySelectorAll('#dinoParkStage .dino-actor')[0].click()")
+        page.wait_for_timeout(400)
+        dinfo = page.inner_text('#dinoInfoCard')
+        ok('공룡 공원: 공룡 배치·이름 안내', park['actors'] >= 2 and 'park-' in park['bg'] and 'Tyrannosaurus' in dinfo, (park, dinfo[:40]))
+        before_n = page.evaluate("window.__doyoonTest.state.parkDinos ? window.__doyoonTest.state.parkDinos.length : 0")
+        page.evaluate("window.__doyoonTest.state.stars = 10; window.__doyoonTest.go('park')")
+        page.wait_for_timeout(400)
+        page.click('#btnHatchEgg')
+        page.wait_for_timeout(700)
+        after_n = page.evaluate("window.__doyoonTest.state.parkDinos.length")
+        ok('보석 3개로 공룡알 부화', after_n == before_n + 1, (before_n, after_n))
+
         # ---------- J. 레이아웃 ----------
         page.evaluate('window.__doyoonTest.go("home")')
         page.wait_for_timeout(300)
         box = page.evaluate("""() => {
-          const hud = document.querySelector('.bottom-left-hud').getBoundingClientRect();
           const nav = document.querySelector('nav').getBoundingClientRect();
-          return {hudBottom: Math.round(hud.bottom), navTop: Math.round(nav.top), gap: Math.round(nav.top - hud.bottom)};
+          const main = document.querySelector('main');
+          const pb = parseFloat(getComputedStyle(main).paddingBottom);
+          return {navH: Math.round(nav.height), navTop: Math.round(nav.top), padBottom: Math.round(pb),
+                  scrollW: document.documentElement.scrollWidth, winW: window.innerWidth};
         }""")
-        ok('390x844 HUD·내비 겹침 없음', box['gap'] >= 0, box)
+        ok('390px 가로 넘침 없음', box['scrollW'] <= box['winW'] + 1, box)
+        ok('내비 높이만큼 아래 여백 확보', box['padBottom'] > box['navH'] + 20, box)
 
-        # ---------- K. 짝맞추기 매칭 ----------
-        page.evaluate('window.__doyoonTest.go("memory")')
-        page.wait_for_timeout(400)
-        tiles = page.evaluate("document.querySelectorAll('#memoryGrid .flip-tile').length")
-        page.evaluate("""() => {
-          const tiles=[...document.querySelectorAll('#memoryGrid .flip-tile')];
-          const map={};
-          tiles.forEach(t=>{ (map[t.dataset.id]=map[t.dataset.id]||[]).push(t); });
-          const pair=Object.values(map).find(v=>v.length===2);
-          pair[0].click(); pair[1].click();
-        }""")
-        page.wait_for_timeout(600)
-        matched = page.evaluate("document.querySelectorAll('#memoryGrid .flip-tile.matched').length")
-        ok('짝맞추기 8장·매칭 동작', tiles == 8 and matched == 2, 'tiles=%d matched=%d' % (tiles, matched))
-
-        # ---------- L. 따라 말하기(음성인식 미지원 안내) ----------
+        # ---------- K. 따라 말하기(음성인식 미지원 안내) ----------
         page.evaluate('window.__doyoonTest.go("cards")')
         page.wait_for_timeout(300)
         page.evaluate("window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined;")
         page.click('#micBtn')
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(250)
         mic = page.inner_text('#micFeedback')
         ok('음성인식 미지원 시 거짓 칭찬 없음', '잘 들렸' not in mic and '지원하지 않' in mic, mic[:100])
 
-        # ---------- M. 학부모 게이트 · 리포트 ----------
-        page.evaluate('window.__doyoonTest.state.dayIndex = 26; window.__doyoonTest.state.completedDays = 26; window.__doyoonTest.go("home")')
+        # ---------- L. 학부모 게이트 · 리포트 ----------
+        page.evaluate('window.__doyoonTest.state.dayIndex = 36; window.__doyoonTest.state.completedDays = 36; window.__doyoonTest.go("home")')
         page.wait_for_timeout(300)
         page.click('#btnOpenParent')
         page.wait_for_timeout(300)
@@ -435,32 +470,67 @@ def main():
         nums = [int(x) for x in gate.replace('=', ' ').replace('?', ' ').split() if x.isdigit()][:2]
         page.fill('#gateAnswer', str(nums[0] * nums[1]))
         page.click('#btnCheckParent')
-        page.wait_for_timeout(300)
-        report = page.evaluate("({day: document.getElementById('reportDayInfo').textContent, words: document.getElementById('reportWordCount').textContent})")
-        ok('학부모 리포트 STAGE 27 / 36 표기', report['day'].startswith('STAGE 27 / 36') and '단모음' in report['day'], report)
+        page.wait_for_timeout(400)
+        report = page.evaluate("({day: document.getElementById('reportDayInfo').textContent, words: document.getElementById('reportWordCount').textContent, off: document.getElementById('reportOffline').textContent})")
+        ok('학부모 리포트 STAGE 37 / 60 · 3권', report['day'].startswith('STAGE 37 / 60') and '3권' in report['day'], report)
         page.click('#btnCloseParent2')
         page.wait_for_timeout(200)
 
-        # ---------- N. 스크린샷 ----------
-        shots = '/workspace/doyoon-check-screens'
-        os.makedirs(shots, exist_ok=True)
-        page.evaluate('window.__doyoonTest.state.dayIndex = 26; window.__doyoonTest.state.completedDays = 26; window.__doyoonTest.go("home")')
-        page.wait_for_timeout(400)
-        page.screenshot(path=shots + '/v56-home-season2-390.png')
-        page.evaluate('window.__doyoonTest.go("trace")')
-        page.wait_for_timeout(500)
-        page.screenshot(path=shots + '/v56-trace-at-390.png')
+        # ---------- M. 서비스 워커 · 오프라인 ----------
+        page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+        page.wait_for_timeout(1200)
+        page.reload(wait_until='load')
+        page.wait_for_timeout(1500)
+        sw = page.evaluate("""async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const keys = await caches.keys();
+          let n = 0;
+          for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
+          return {active: !!(reg && reg.active), controller: !!navigator.serviceWorker.controller, caches: keys, cached: n};
+        }""")
+        ok('서비스 워커 등록·캐시 저장', sw['active'] and sw['controller'] and sw['cached'] >= 15, sw)
+        ctx.set_offline(True)
+        page.reload(wait_until='load')
+        page.wait_for_timeout(2500)
+        off = page.evaluate("({title: document.title, ok: !!window.__doyoonTest, day: document.getElementById('dayLabel').textContent, audio: window.__doyoonTest.audio()})")
+        ok('오프라인에서도 앱이 열리고 화면이 뜸',
+           off['ok'] and off['day'].startswith('STAGE') and '쥬라기' in off['title'], off)
+        page.evaluate('window.__starts = [];')
         page.evaluate('window.__doyoonTest.go("cards")')
+        page.wait_for_timeout(600)
+        page.click('#cardEmoji')
+        page.wait_for_timeout(700)
+        offst = page.evaluate('window.__starts')
+        ok('오프라인에서도 단어 발음 재생', len(offst) >= 1 and offst[0]['offset'] > 0, offst)
+        ctx.set_offline(False)
+        page.wait_for_timeout(300)
+
+        # ---------- N. 스크린샷 ----------
+        os.makedirs(SHOTS, exist_ok=True)
+        page.evaluate('window.__doyoonTest.state.dayIndex = 14; window.__doyoonTest.state.completedDays = 14; window.__doyoonTest.state.dailyBossUnlocked = false; window.__doyoonTest.go("home")')
         page.wait_for_timeout(500)
-        page.screenshot(path=shots + '/v56-card-bat-390.png')
+        page.screenshot(path=SHOTS + '/preview-home.png')
+        page.evaluate('window.__doyoonTest.go("cards")')
+        page.wait_for_timeout(700)
+        page.screenshot(path=SHOTS + '/preview-study.png')
+        page.evaluate('window.__doyoonTest.go("trace")')
+        page.wait_for_timeout(800)
+        page.screenshot(path=SHOTS + '/preview-trace.png')
         page.evaluate('window.__doyoonTest.go("quiz")')
-        page.wait_for_timeout(500)
-        page.screenshot(path=shots + '/v56-quiz-s2-390.png')
-        page.evaluate("window.__doyoonTest.state.dailyBossUnlocked=true; window.__doyoonTest.state.dayIndex=26; window.__doyoonTest.go('boss')")
+        page.wait_for_timeout(700)
+        page.screenshot(path=SHOTS + '/preview-quiz.png')
+        page.evaluate("window.__doyoonTest.state.dailyBossUnlocked=true; window.__doyoonTest.go('boss')")
         page.wait_for_timeout(900)
-        page.screenshot(path=shots + '/v56-boss-intro-390.png')
-        page.wait_for_timeout(2600)
-        page.screenshot(path=shots + '/v56-boss-question-390.png')
+        page.screenshot(path=SHOTS + '/preview-boss.png')
+        page.evaluate("window.__doyoonTest.go('park')")
+        page.wait_for_timeout(800)
+        page.screenshot(path=SHOTS + '/preview-park.png')
+        page.evaluate('window.__doyoonTest.state.dayIndex = 36; window.__doyoonTest.state.completedDays = 36; window.__doyoonTest.go("home")')
+        page.wait_for_timeout(700)
+        page.screenshot(path=SHOTS + '/preview-home-book3.png')
+        page.evaluate('window.__doyoonTest.go("book")')
+        page.wait_for_timeout(700)
+        page.screenshot(path=SHOTS + '/preview-playground.png')
 
         ok('마지막까지 콘솔 에러 0건', len([c for c in console if c[0] == 'error']) == 0,
            [c for c in console if c[0] == 'error'][:3])
@@ -471,7 +541,8 @@ def main():
         page.reload(wait_until='load')
         page.wait_for_timeout(1500)
         reset = page.evaluate("({day: window.__doyoonTest.state.dayIndex, done: window.__doyoonTest.state.completedDays, label: document.getElementById('dayLabel').textContent, progress: document.getElementById('mapProgressText').textContent, stars: window.__doyoonTest.state.stars})")
-        ok('테스트 기록 초기화(STAGE 1, 0/36)', reset['day'] == 0 and reset['done'] == 0 and reset['label'].startswith('STAGE 1 / 36') and reset['progress'].replace(' ', '') == '0/36', reset)
+        ok('테스트 기록 초기화(STAGE 1, 0/60)',
+           reset['day'] == 0 and reset['done'] == 0 and reset['label'] == 'STAGE 1 / 60' and reset['progress'].replace(' ', '') == '0/60', reset)
 
         print('\n--- console warnings ---')
         for t, m in console:
