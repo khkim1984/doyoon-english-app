@@ -2,7 +2,7 @@
    이 파일은 저장소 루트가 아니라 v7/ 폴더에 있으므로, 등록 범위(scope)는 /doyoon-english-app/v7/ 이다.
    오디오 파일 이름은 단어가 늘 때 v7 → v8처럼 올라가므로, 아래 CORE 목록과
    CACHE_VERSION을 함께 올린다. (tools/build_sprites.py의 NAME_PREFIX와 맞출 것) */
-var CACHE_VERSION = 'doyoon-v7.0.1';
+var CACHE_VERSION = 'doyoon-v7.0.2';
 /* 같은 출처(깃허브 페이지)에서 루트 v6.0 서비스 워커는 캐시 이름이 'doyoon-v6.0.1' 이다.
    Cache Storage는 출처 전체가 함께 쓰므로, 이 워커는 자기 버전('doyoon-v7') 캐시만 지워
    루트 v6.0의 오프라인 캐시를 건드리지 않는다. */

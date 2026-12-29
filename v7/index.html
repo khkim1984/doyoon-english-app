@@ -1012,7 +1012,7 @@
     {name:"메카 골렘",svgId:"svg-boss-golem",atkName:"⚡ 레이저 빔"},
     {name:"다크 드래곤 킹",svgId:"svg-boss-dragon",atkName:"🌑 암흑 화염"}
   ];
-  var state = { dayIndex:0, stars:3, parkDinos:[{typeId:"trex",x:22,y:40},{typeId:"tricer",x:62,y:38}], parkBg:"jungle", completedDays:0, bossKills:0, dailyBossUnlocked:false, weakWords:[], rainbowPreview:false, rainbow:{coins:0,skin:"basic",hat:"none",ownedSkins:["basic"],ownedHats:["none"],stageCleared:0,best:{}} };
+  var state = { dayIndex:0, stars:3, parkDinos:[{typeId:"trex",x:22,y:40},{typeId:"tricer",x:62,y:38}], parkBg:"jungle", completedDays:0, bossKills:0, dailyBossUnlocked:false, weakWords:[], rainbowPreview:false, rbBookCleared:0, rainbow:{coins:0,skin:"basic",hat:"none",ownedSkins:["basic"],ownedHats:["none"],stageCleared:0,best:{}} };
   /* v7.0 보상게임 기록을 포함해 예전 v6.0 저장값과 호환되게 채운다 */
   function normalizeState(st){
     if(!st || typeof st!=="object") return st;
@@ -1028,6 +1028,7 @@
     r.stageCleared=Math.max(0,Math.min(3,Number(r.stageCleared)||0));
     if(!r.best || typeof r.best!=="object") r.best={};
     if(typeof st.rainbowPreview!=="boolean") st.rainbowPreview=false;
+    st.rbBookCleared=Math.max(0,Math.min(8,Number(st.rbBookCleared)||0));
     return st;
   }
   try {
@@ -1040,6 +1041,7 @@
       state.dailyBossUnlocked = Boolean(saved.dailyBossUnlocked); state.weakWords = Array.isArray(saved.weakWords)?saved.weakWords:[];
       if(saved.rainbow && typeof saved.rainbow==="object") state.rainbow = saved.rainbow;
       if(typeof saved.rainbowPreview==="boolean") state.rainbowPreview = saved.rainbowPreview;
+      state.rbBookCleared = Number(saved.rbBookCleared)||0;
     }
   } catch(e){}
   normalizeState(state);
@@ -1846,6 +1848,11 @@
     playSfx("fanfare");
     var cur=state.dayIndex%TOTAL, lesson=CURRICULUM[cur];
     var nextBook=CURRICULUM[(cur+1)%TOTAL].book, last=(cur===TOTAL-1);
+    /* 6·7·8권의 마지막 단계를 끝내면 그 권을 완료한 것으로 저장한다. (6권으로 바로 점프해
+       completedDays 가 60에 못 미치는 경우에도 레인보우 탈출이 열리도록) */
+    if(lesson.book>=6 && (last || nextBook!==lesson.book)){
+      state.rbBookCleared=Math.max(Number(state.rbBookCleared)||0, lesson.book);
+    }
     state.stars+=3; state.dailyBossUnlocked=true; state.dayIndex+=1; state.completedDays+=1; saveState();
     var head, sub;
     if(last){ head="🏆 포스트 파닉스 완주!"; sub="1~8권을 전부 해냈어요! 이제 영어 책을 읽을 힘이 생겼어요."; }
@@ -2172,6 +2179,7 @@
   }
   function resetProgress(){
     if(confirm("도윤이의 탐험 기록과 공룡 친구들을 모두 초기화할까요?")){
+      state.rbBookCleared=0;
       localStorage.removeItem("doyoon_dino_app_v5"); location.reload();
     }
   }
@@ -2433,7 +2441,8 @@
   function rainbowStageUnlocked(n){
     if(state.rainbowPreview) return true;
     var st=RB_STAGES[n-1]; if(!st) return false;
-    return Math.max(0, Number(state.completedDays)||0) >= st.reqDays;
+    return Math.max(0, Number(state.completedDays)||0) >= st.reqDays
+      || (Number(state.rbBookCleared)||0) >= st.book;
   }
   function rainbowAnyUnlocked(){ return rainbowStageUnlocked(1)||rainbowStageUnlocked(2)||rainbowStageUnlocked(3); }
   function updateRainbowShortcut(){
@@ -2605,6 +2614,12 @@
   function rbStagePool(stageN){
     var maxBook=stageN+5, lockedByProgress=!state.rainbowPreview;
     var cleared=Math.min(TOTAL, Math.max(0, Number(state.completedDays)||0));
+    /* 권 완료로 해금된 경우(completedDays 가 낮아도) 그 권까지의 표현을 퀴즈 풀에 넣는다 */
+    var bookCleared=Number(state.rbBookCleared)||0, bookEnd=0;
+    if(bookCleared>=maxBook){
+      CURRICULUM.forEach(function(l,i){ if(l.book<=bookCleared) bookEnd=i+1; });
+      cleared=Math.max(cleared, Math.min(TOTAL, bookEnd));
+    }
     var out=[], seen={};
     function add(l,i){
       l.words.forEach(function(w){
@@ -3305,7 +3320,9 @@
   }
   function jumpToBook6(){
     playSfx("click");
-    state.dayIndex=60; saveState(); renderHome();
+    state.dayIndex=60;
+    state.completedDays=Math.max(Number(state.completedDays)||0, 60);
+    saveState(); renderHome();
     toast("6권 61단계 사이트워드로 이동했어요!");
   }
 
@@ -3460,7 +3477,7 @@
   document.getElementById("btnTestUnlockBoss").addEventListener("click",function(){playSfx("correct");state.dailyBossUnlocked=true;saveState();renderHome();closeParentGate();toast("보스전이 열렸어요!");});
   document.getElementById("btnTestStageUp").addEventListener("click",function(){playSfx("click");state.dayIndex=(state.dayIndex+1)%TOTAL;state.completedDays=Math.max(state.completedDays,state.dayIndex);saveState();renderHome();closeParentGate();});
   document.getElementById("btnTestAddGems").addEventListener("click",function(){playSfx("fanfare");state.stars+=10;saveState();renderHome();toast("보석 10개를 추가했어요. (지금 "+state.stars+"개)");});
-  document.getElementById("btnTestStageReset").addEventListener("click",function(){playSfx("click");state.dayIndex=0;state.completedDays=0;state.dailyBossUnlocked=false;saveState();renderHome();closeParentGate();});
+  document.getElementById("btnTestStageReset").addEventListener("click",function(){playSfx("click");state.dayIndex=0;state.completedDays=0;state.dailyBossUnlocked=false;state.rbBookCleared=0;saveState();renderHome();closeParentGate();});
   document.getElementById("btnResetAll").addEventListener("click",resetProgress);
   document.querySelectorAll("[data-go-home]").forEach(function(b){b.addEventListener("click",goHome);});
   document.querySelectorAll(".tab-btn").forEach(function(b){b.addEventListener("click",function(){switchTab(b.dataset.tab);});});
