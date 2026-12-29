@@ -413,10 +413,14 @@
   .rb-play-btn{margin-top:10px;width:100%;padding:12px;font-size:1.08rem}
   .rb-monster-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .rb-monster-card{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card-2)}
-  .rb-monster-card .m-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-  .rb-monster-face{width:40px;height:40px;flex:0 0 auto}
-  .rb-monster-card b{font-family:Jua,sans-serif;font-weight:400;font-size:14px;display:block}
+  .rb-monster-card .m-top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+  .rb-monster-face{width:58px;height:58px;flex:0 0 auto;border-radius:16px;overflow:hidden;background:#fff;border:2px solid #fff;box-shadow:0 4px 10px -5px rgba(60,35,10,.35)}
+  .rb-monster-face img{width:100%;height:100%;object-fit:cover;display:block}
+  .rb-monster-face svg{width:100%;height:100%;display:block}
+  .rb-monster-card b{font-family:Jua,sans-serif;font-weight:400;font-size:15px;display:block}
   .rb-monster-card p{margin:0;font-size:11.5px;color:var(--soft);line-height:1.45;word-break:keep-all}
+  .rb-mchip img{width:17px;height:17px;border-radius:5px;object-fit:cover;vertical-align:-4px;margin-right:3px}
+  .rb-survival-tip{margin:9px 0 0;padding:8px 10px;border-radius:12px;background:#FFF4CF;border:1px solid #F0D98B;color:#714E12;font-size:12px;font-weight:700;text-align:center;word-break:keep-all;line-height:1.4}
   .rb-shop-row{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:8px}
   .rb-shop-item{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--card-2);display:flex;align-items:center;gap:7px;cursor:pointer;text-align:left}
   .rb-shop-item.owned{border-color:#CFE7F2;background:var(--b3s)}
@@ -457,6 +461,18 @@
   .rb-popup-card h3{font-size:1.35rem;margin:4px 0 6px}
   .rb-popup-card p{font-size:13px;color:var(--soft);margin:0 0 10px;word-break:keep-all}
   .rb-popup-card .g-btn{width:100%;padding:12px;margin-bottom:7px;font-size:1.05rem}
+  .rb-popup-card .rb-caught-mon{width:92px;height:92px;border-radius:22px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px -6px rgba(60,35,10,.4);background:#fff;margin:2px auto 4px;display:block}
+  .rb-popup-card .rb-tip-box{background:#FFF4CF;border:1px dashed #E9C87F;color:#714E12;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.4;margin:0 0 10px;word-break:keep-all}
+  .rb-hint{position:absolute;left:50%;bottom:8px;transform:translate(-50%,6px);background:rgba(79,191,122,.95);color:#fff;font-family:Jua,sans-serif;font-size:12.5px;padding:6px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:4}
+  .rb-hint.on{opacity:1;transform:translate(-50%,0)}
+  .rb-food-badge{position:absolute;left:8px;top:6px;background:rgba(255,247,230,.95);border:1.5px solid #F0D9B8;color:#8A4B12;font-family:Jua,sans-serif;font-size:12px;padding:5px 10px;border-radius:999px;z-index:4;pointer-events:none;white-space:nowrap;box-shadow:0 3px 8px -4px rgba(60,35,10,.35)}
+  .rb-food-badge.calm{background:#FFF1D6;border-color:#F2994A;color:#A24E12}
+  .rb-caught{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%) scale(.94);width:min(86%,310px);background:rgba(253,248,238,.98);border:2px solid #E8C9A9;border-radius:22px;padding:12px 14px 13px;text-align:center;box-shadow:0 16px 34px -14px rgba(60,35,10,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4}
+  .rb-caught.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .rb-caught img{width:86px;height:86px;border-radius:20px;object-fit:cover;border:3px solid #fff;box-shadow:0 5px 12px -5px rgba(60,35,10,.4);background:#fff;display:block;margin:0 auto 5px}
+  .rb-caught .c-title{font-family:Jua,sans-serif;font-size:15.5px;color:var(--ink);margin:0 0 3px}
+  .rb-caught .c-why{font-size:12px;color:var(--soft);margin:0 0 6px;word-break:keep-all;line-height:1.4}
+  .rb-caught .c-tip{font-size:12px;font-weight:700;color:#714E12;background:#FFF4CF;border:1px dashed #E9C87F;border-radius:11px;padding:6px 9px;margin:0;word-break:keep-all;line-height:1.4}
   .rb-controls{width:100%;max-width:480px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 2px}
   .rb-dpad{display:flex;flex-direction:column;align-items:center;gap:4px;user-select:none;-webkit-user-select:none;touch-action:none}
   .rb-dpad .dp-row{display:flex;gap:4px}
@@ -783,12 +799,13 @@
             <h2>🌈 레인보우 탈출</h2>
             <span class="rb-coin">🪙 <span id="rbLobbyCoins">0</span></span>
           </div>
-          <p class="hint" style="text-align:left;margin:0 0 10px;">레인보우 블록을 모아 가운데 무대로 가져가면 클리어! 몬스터가 다가오면 📦 숨기로 숨어요.</p>
+          <p class="hint" style="text-align:left;margin:0 0 10px;">레인보우 블록을 모아 가운데 무대로 가져가면 클리어! 블루·오렌지는 📦 숨기로, 그린·퍼플은 경로와 🐾 발자국을 확인해 피해요!</p>
           <div id="rbStageList"></div>
         </div>
         <div class="rb-panel">
           <div class="rb-head"><h2>🎨 레인보우 친구들</h2><span style="font-size:11.5px;color:var(--soft);">권을 끝낼수록 등장!</span></div>
           <div class="rb-monster-grid" id="rbMonsterList"></div>
+          <p class="rb-survival-tip" id="rbSurvivalTip">💡 블루·오렌지는 상자 숨기 / 그린·퍼플은 경로·발자국 확인!</p>
         </div>
         <div class="rb-panel">
           <div class="rb-head"><h2>🛍️ 코인 상점</h2><span style="font-size:11.5px;color:var(--soft);">모은 코인으로 꾸며요</span></div>
@@ -812,6 +829,9 @@
         <div class="rb-stagewrap" id="rbStageWrap">
           <canvas id="rbCanvas" width="624" height="720"></canvas>
           <div class="rb-banner" id="rbBanner"></div>
+          <div class="rb-hint" id="rbHint" aria-hidden="true"></div>
+          <div class="rb-food-badge" id="rbFoodBadge" style="display:none"></div>
+          <div class="rb-caught" id="rbCaughtCard" aria-hidden="true"></div>
           <div class="rb-quiz" id="rbQuiz" aria-hidden="true">
             <div class="rb-quiz-card">
               <div class="rb-quiz-head"><span id="rbQuizBadge">🌈 블록 퀴즈</span><span class="rb-quiz-step" id="rbQuizKind">🔊 듣고 고르기</span></div>
@@ -2361,22 +2381,54 @@
     explorer:{name:"탐험가 모자", price:40, emoji:"🤠"}
   };
   var RB_STAGES=[
-    {n:1, name:"블루의 장난감 방", blocks:6, monsters:["blue"], reqDays:68, book:6, lineRow:-1,
+    {n:1, name:"블루의 장난감 방", blocks:6, monsters:["blue"], reqDays:68, book:6, lineRow:-1, food:null,
      goal:"6권(사이트워드)을 끝내면 블루와 놀 수 있어요!", shortGoal:"6권을 끝내면 블루와 놀 수 있어요!",
      clearedMsg:"6권 완료! 블루와 함께 블록 6개를 모아요.", vents:[]},
-    {n:2, name:"그린의 미로 복도", blocks:8, monsters:["blue","green"], reqDays:76, book:7, lineRow:-1,
+    {n:2, name:"그린의 미로 복도", blocks:8, monsters:["blue","green"], reqDays:76, book:7, lineRow:-1, food:null,
      goal:"7권을 끝내면 그린이 등장해요!", shortGoal:"7권을 끝내면 그린이 등장해요!",
      clearedMsg:"7권 완료! 블루와 그린 사이로 블록 8개를 모아요.", vents:[]},
-    {n:3, name:"레인보우 대소동", blocks:10, monsters:["blue","green","orange","purple"], reqDays:84, book:8, lineRow:7,
+    {n:3, name:"레인보우 대소동", blocks:10, monsters:["blue","green","orange","purple"], reqDays:84, book:8, lineRow:7, food:{x:4.5,y:5.5},
      goal:"8권을 끝내면 오렌지·퍼플까지 총출동!", shortGoal:"8권을 끝내면 오렌지·퍼플 총출동!",
      clearedMsg:"8권 완료! 4마리 몬스터를 피해 블록 10개를 모아요.", vents:[[3,3],[9,9],[6,11],[4,13]]}
   ];
+  /* v7.1: 레인보우 프렌즈 챕터 1 원작 설정(사용자 공유 참고 시트 기준)을 외형·특성·대처법에 반영.
+     - 블루: 노란 왕관·단추 눈(X)·침 방울. 가장 먼저 등장해 순찰하며 추격 → 📦 숨기로 회피
+     - 그린: 길쭉한 몸·긴 팔. 앞을 못 봐도 팔을 휘둘러 더듬음 → 상자에 숨어도 팔에 닿으면 잡힘
+     - 퍼플: 환풍구 안에서 눈·긴 팔을 내밈. 물웅덩이 위를 지나면 잡아당김 → 🐾 발자국 안전칸
+     - 오렌지: 날렵한 도마뱀. 배고프면 예고선을 따라 질주 → 📦 숨기 또는 🍖 먹이 기계 */
   var RB_MONSTERS={
-    blue:{emoji:"💙", ko:"블루", color:"#4A90E2", dark:"#2A5FA8", desc:"왕관 쓴 졸린 순찰자. 보이면 천천히 따라와요. 📦 숨기로 피해요!"},
-    green:{emoji:"💚", ko:"그린", color:"#4FBF7A", dark:"#2E8555", desc:"긴 팔을 흔들며 복도를 좌우로 순찰해요. 벽 뒤로 피하거나 📦 숨기!"},
-    orange:{emoji:"🧡", ko:"오렌지", color:"#F2994A", dark:"#B85C1E", desc:"주황 예고선을 따라 빠르게 돌진! 선 밖으로 피하거나 📦 숨기!"},
-    purple:{emoji:"💜", ko:"퍼플", color:"#9B6BD6", dark:"#5F3E97", desc:"환풍구에서 잠깐 빼꼼! 깜빡이는 칸만 피해 지나가요!"}
+    blue:{emoji:"💙", ko:"블루", color:"#4A90E2", dark:"#2A5FA8", img:"images/blue.png",
+      look:"노란 왕관을 쓰고 한쪽 눈이 단추(X) 모양이며 침을 흘려요",
+      desc:"노란 왕관에 단추 눈! 가장 먼저 등장해 맵을 순찰하며 쫓아와요. 📦 숨기로 피해요!",
+      wrong:"블루가 상자 밖에 있는 도윤이를 보고 쫓아왔어요!",
+      tip:"블루가 올 때는 📦 숨기로 상자에 숨으면 찾지 못해요!"},
+    green:{emoji:"💚", ko:"그린", color:"#4FBF7A", dark:"#2E8555", img:"images/green.png",
+      look:"길쭉한 몸과 매우 긴 팔을 가진 초록 괴물",
+      desc:"앞을 보지 못해도 긴 팔로 주변을 더듬어요. 상자에 숨어도 팔에 닿으면 잡혀요! 미리 비켜 가요.",
+      wrong:"그린은 눈이 안 보여서 상자에 숨어도 긴 팔로 더듬어 잡혀요!",
+      tip:"그린이 다가올 때는 미리 이동 경로에서 비켜 가요."},
+    orange:{emoji:"🧡", ko:"오렌지", color:"#F2994A", dark:"#B85C1E", img:"images/orange.png",
+      look:"날렵한 도마뱀·공룡 모양의 주황색 괴물",
+      desc:"배고프면 주황 예고선을 따라 매우 빠르게 질주해요! 선을 피해 📦 숨거나 🍖 먹이 기계를 눌러요!",
+      wrong:"오렌지가 주황 예고선을 따라 빠르게 질주했어요!",
+      tip:"오렌지 먹이 기계(🍖)에 다가가면 잠깐 얌전해져요! 상자에 숨는 것도 좋아요."},
+    purple:{emoji:"💜", ko:"퍼플", color:"#9B6BD6", dark:"#5F3E97", img:"images/purple.png",
+      look:"환풍구 안에 숨어 눈과 긴 팔을 내밀고 있는 보라색 괴물",
+      desc:"환풍구 앞 물웅덩이를 지나면 잡아당겨요(상자 숨어도!). 🐾 발자국 안전칸을 따라가요!",
+      wrong:"환풍구 앞 퍼플 물웅덩이를 밟았어요! 상자에 숨어도 잡아당겨요.",
+      tip:"퍼플 물웅덩이는 발자국 안전칸을 따라가거나 피해 가요."}
   };
+  /* v7.1 캐릭터 그림 미리 불러오기 — 다 불러오기 전에는 기존 벡터 얼굴로 그린다 */
+  var RB_IMG={};
+  (function(){
+    ["blue","green","orange","purple"].forEach(function(k){
+      var im=new Image(); im._key=k; im.alt=RB_MONSTERS[k].ko;
+      im.onload=function(){ im._ready=true; };
+      im.onerror=function(){ im._ready=false; };
+      im.src=RB_MONSTERS[k].img; RB_IMG[k]=im;
+    });
+  })();
+  function rbImgReady(k){ var im=RB_IMG[k]; return !!(im && im.complete && im.naturalWidth>0); }
   var RB_MAPS={
     1:[
       "#############",
@@ -2433,10 +2485,12 @@
   var rb={
     on:false, raf:0, lastT:0, stage:1, map:null, machine:"idle", hearts:3,
     player:{x:1.5,y:1.5,hidden:false,carried:0,deposited:0,boostUntil:0,invincibleUntil:0,perfectHide:false,hiddenUntil:0,hideCooldownUntil:0},
-    blocks:[], gold:null, vents:[], monsters:[],
+    blocks:[], gold:null, vents:[], puddles:[], food:null, orangeCalmUntil:0, foodNextFeedAt:0, monsters:[],
     quiz:null, quizToken:0, popup:null, keys:{}, dpad:{up:false,down:false,left:false,right:false},
-    moveTarget:null, drag:false, bannerT:null, recentQ:[]
+    moveTarget:null, drag:false, bannerT:null, caughtT:null, hintOn:false, recentQ:[]
   };
+  var RB_GREEN_CONTACT=0.82, RB_GREEN_SWEEP_R=2.0, RB_GREEN_WARN_R=2.2;
+  var RB_FOOD_CALM_MS=15000;
 
   function rainbowStageUnlocked(n){
     if(state.rainbowPreview) return true;
@@ -2467,6 +2521,52 @@
       walls.push(wr);
     });
     return {walls:walls, start:start, portal:portal, blocks:blocks, gold:gold};
+  }
+  /* v7.1: Stage 3 환풍구(st.vents) 각각에 인접한 빈 바닥 1칸을 물웅덩이로, 그 옆 통행 칸을
+     발자국 안전칸으로 정한다. 통행로가 더 열린 칸을 고르고, 물웅덩이는 서로 겹치지 않게 한다. */
+  function rbBuildPuddles(n){
+    var st=RB_STAGES[n-1]; if(!st || !st.vents || !st.vents.length) return [];
+    var rows=RB_MAPS[n], ventSet={};
+    st.vents.forEach(function(v){ ventSet[v[0]+","+v[1]]=1; });
+    function inside(x,y){ return x>=0 && y>=0 && x<RB_COLS && y<RB_ROWS; }
+    function floorLike(x,y){ return inside(x,y) && rows[y].charAt(x)!=="#"; }
+    function plain(x,y){ return inside(x,y) && (rows[y].charAt(x)==="."||rows[y].charAt(x)==="S") && !ventSet[x+","+y]; }
+    function conn(x,y){
+      var c=0, d=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(var i=0;i<4;i++){ var nx=x+d[i][0], ny=y+d[i][1]; if(floorLike(nx,ny) && !ventSet[nx+","+ny]) c++; }
+      return c;
+    }
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]], usedPuddle={}, out=[];
+    st.vents.forEach(function(v, vi){
+      var vx=v[0], vy=v[1], best=null;
+      for(var i=0;i<dirs.length;i++){
+        var px=vx+dirs[i][0], py=vy+dirs[i][1];
+        if(!plain(px,py) || usedPuddle[px+","+py]) continue;
+        var hasFoot=false;
+        for(var j=0;j<dirs.length;j++){
+          var ax=px+dirs[j][0], ay=py+dirs[j][1];
+          if(plain(ax,ay)){ hasFoot=true; break; }
+        }
+        if(!hasFoot) continue;
+        var sc=conn(px,py);
+        if(!best || sc>best.sc){ best={x:px,y:py,sc:sc}; }
+      }
+      if(!best) return;
+      usedPuddle[best.x+","+best.y]=1;
+      out.push({ventIdx:vi, vx:vx+0.5, vy:vy+0.5, gx:best.x, gy:best.y, x:best.x+0.5, y:best.y+0.5});
+    });
+    out.forEach(function(p){
+      var best=null;
+      for(var i=0;i<dirs.length;i++){
+        var fx=p.gx+dirs[i][0], fy=p.gy+dirs[i][1];
+        if(!plain(fx,fy) || usedPuddle[fx+","+fy]) continue;
+        var sc=conn(fx,fy);
+        if(!best || sc>best.sc){ best={x:fx,y:fy,sc:sc}; }
+      }
+      if(best){ p.fgx=best.x; p.fgy=best.y; p.fx=best.x+0.5; p.fy=best.y+0.5; }
+      else { p.fgx=p.gx; p.fgy=p.gy; p.fx=p.x; p.fy=p.y; }
+    });
+    return out;
   }
   function rbBlocked(x,y,r){
     if(!rb.map) return true;
@@ -2501,7 +2601,8 @@
     }
     if(want("green")){
       var y2=n===2?11.5:13.5, xa=n===2?1.5:1.5, xb=n===2?9.5:11.5;
-      list.push({type:"green", x:xb, y:y2, path:[{x:xa,y:y2},{x:xb,y:y2}], ti:0, speed:1.75});
+      /* v7.1: 그린은 눈이 안 보이는 대신 정해진 경로를 순찰하고, 주기적으로 sweep(긴 팔로 더듬기)로 멈춘다 */
+      list.push({type:"green", x:xb, y:y2, path:[{x:xa,y:y2},{x:xb,y:y2}], ti:0, speed:1.75, phase:"patrol", sweepT:2.6, sweepDur:0});
     }
     if(want("orange")){
       list.push({type:"orange", x:1.5, y:st.lineRow+0.5, x1:1.5, x2:11.5, dir:1, phase:"idle", timer:1.9});
@@ -2529,6 +2630,31 @@
     if(rb.bannerT) clearTimeout(rb.bannerT);
     rb.bannerT=setTimeout(function(){ b.classList.remove("on"); }, ms||1900);
   }
+  function rbSetHint(on, text){
+    var el=document.getElementById("rbHint"); if(!el) return;
+    rb.hintOn=!!on;
+    if(on){
+      if(text && el.textContent!==text) el.textContent=text;
+      el.classList.add("on"); el.setAttribute("aria-hidden","false");
+    } else {
+      el.classList.remove("on"); el.setAttribute("aria-hidden","true");
+    }
+  }
+  function rbHideCaughtCard(){
+    if(rb.caughtT){ clearTimeout(rb.caughtT); rb.caughtT=null; }
+    var el=document.getElementById("rbCaughtCard"); if(el){ el.classList.remove("on"); el.setAttribute("aria-hidden","true"); }
+  }
+  function rbShowCaughtCard(name, why){
+    var m=RB_MONSTERS[name]; if(!m) return;
+    var el=document.getElementById("rbCaughtCard"); if(!el) return;
+    el.innerHTML="<img src='"+m.img+"' alt='"+m.ko+"'>"+
+      "<div class='c-title'>"+m.emoji+" "+m.ko+"에게 들켰어요!</div>"+
+      "<p class='c-why'>"+why+"</p>"+
+      "<p class='c-tip'>💡 "+m.tip+"</p>";
+    el.classList.add("on"); el.setAttribute("aria-hidden","false");
+    if(rb.caughtT) clearTimeout(rb.caughtT);
+    rb.caughtT=setTimeout(function(){ el.classList.remove("on"); el.setAttribute("aria-hidden","true"); rb.caughtT=null; }, 2600);
+  }
   function rbUpdateHud(){
     var p=rb.player, total=rb.blocks.length;
     setText("rbStageLabel", "Stage "+rb.stage);
@@ -2538,6 +2664,16 @@
     setText("rbHeartsLabel", h);
     var hb=document.getElementById("rbHideBtn");
     if(hb) hb.classList.toggle("cool", performance.now() < p.hideCooldownUntil);
+    /* v7.1: 오렌지 배부름/배고픔 상태 표시 */
+    var fb=document.getElementById("rbFoodBadge");
+    if(fb){
+      if(rb.food){
+        fb.style.display="block";
+        var rem=Math.max(0, (rb.orangeCalmUntil-performance.now())/1000);
+        if(rem>0.05){ fb.classList.add("calm"); fb.textContent="🍖 오렌지 배부름 "+Math.ceil(rem)+"s"; }
+        else { fb.classList.remove("calm"); fb.textContent="🍖 오렌지 배고픔"; }
+      } else { fb.style.display="none"; }
+    }
   }
 
   /* ---------- 조작 입력 정리 ----------
@@ -2583,9 +2719,13 @@
     rb.blocks=rb.map.blocks.map(function(b){ return {x:b.x,y:b.y,collected:false}; });
     rb.gold={x:rb.map.gold.x, y:rb.map.gold.y, collected:false};
     rb.vents=st.vents.map(function(v,i){ return {x:v[0]+0.5, y:v[1]+0.5, phase:"idle", timer:0.9+((i*0.37)%1)*1.3}; });
+    rb.puddles=rbBuildPuddles(n);
+    rb.food = st.food ? {x:st.food.x, y:st.food.y} : null;
+    rb.orangeCalmUntil=0; rb.foodNextFeedAt=0;
     rb.monsters=rbBuildMonsters(n);
     rb.quiz=null; rb.quizToken++; rb.popup=null; rb.recentQ=[];
     rbClearInputs();
+    rbSetHint(false); rbHideCaughtCard();
     rbHideQuiz(); rbHidePopup();
     rbUpdateHud();
     showScreen("screen-rainbow");
@@ -2599,6 +2739,7 @@
     rb.on=false;
     if(rb.machine==="quiz") rb.machine="idle";
     rbClearInputs();
+    rbSetHint(false); rbHideCaughtCard();
     rbHideQuiz(); rbHidePopup();
   }
   function rbLeaveToLobby(){
@@ -2831,17 +2972,26 @@
     rbShowPopup("clear", html);
     speakKorean("축하해요! 스테이지 "+rb.stage+" 클리어! 코인 "+reward+"개를 받았어요!");
   }
-  function rbCaught(name){
+  /* v7.1: 잡힘 처리 — 몬스터별로 상자 숨기(p.hidden) 무시 여부(ignoreHidden)를 정한다.
+     그린(긴 팔로 더듬기)·퍼플 물웅덩이는 상자에 숨어 있어도 잡힌다.
+     퀴즈 중(quiz/quiz_done)·팝업·시작/부활 직후 무적(grace) 중에는 보호한다. */
+  function rbCaught(name, opts){
+    opts=opts||{};
     var p=rb.player, now=performance.now();
-    if(p.hidden || rb.machine!=="playing" || now<p.invincibleUntil) return;
+    if(rb.machine!=="playing" || now<p.invincibleUntil) return;
+    if(p.hidden && !opts.ignoreHidden) return;
+    var m=RB_MONSTERS[name]||{emoji:"😮", ko:name, img:"", wrong:name+"에게 들켰어요!", tip:""};
     rb.hearts--;
     playSfx("wrong");
-    var ko=RB_MONSTERS[name]?RB_MONSTERS[name].ko:name;
+    if(p.hidden){ p.hidden=false; p.perfectHide=false; p.hiddenUntil=0; } /* 상자에서 꺼내진다 */
+    var why=opts.why || m.wrong;
     if(rb.hearts<=0){
       rb.hearts=0; rbUpdateHud();
-      rb.machine="fail";
-      var html="<div style='font-size:2.4rem;line-height:1.1;'>😅</div>"+
-        "<h3>앗, 들켰어요!</h3>"+
+      rb.machine="fail"; rbSetHint(false); rbHideCaughtCard();
+      var html=(m.img?"<img class='rb-caught-mon' src='"+m.img+"' alt='"+m.ko+"'>":"<div style='font-size:2.4rem;line-height:1.1;'>😅</div>")+
+        "<h3>"+m.emoji+" "+m.ko+"에게 들켰어요!</h3>"+
+        "<p>"+why+"</p>"+
+        "<p class='rb-tip-box'>💡 "+m.tip+"</p>"+
         "<p>하트를 다 잃었어요. 블록은 다시 모으면 돼요! 천천히 다시 도전해 봐요.</p>"+
         "<button class='g-btn btn-sun' data-act='retry' type='button'>🔄 다시 도전</button>"+
         "<button class='g-btn btn-violet' data-act='lobby' type='button'>🏠 로비로</button>";
@@ -2849,7 +2999,8 @@
       speakKorean("앗 들켰어요! 다시 도전해 볼까요?");
       return;
     }
-    rbBanner("😮 "+ko+"에게 들켰어요! 다시 시작!", 1700);
+    rbBanner("😮 "+m.ko+"에게 들켰어요! 다시 시작!", 1700);
+    rbShowCaughtCard(name, why);
     p.x=rb.map.start.x; p.y=rb.map.start.y; p.invincibleUntil=now+1800;
     rbResetMonsters();
     rbUpdateHud();
@@ -2906,15 +3057,20 @@
     if(rb.gold && !rb.gold.collected && Math.abs(rb.gold.x-p.x)<0.55 && Math.abs(rb.gold.y-p.y)<0.55){ rbStartQuiz("gold", rb.gold); return; }
     /* 포탈에 블록 놓기 */
     if(rb.map && p.carried>0 && Math.abs(rb.map.portal.x-p.x)<0.62 && Math.abs(rb.map.portal.y-p.y)<0.62){ rbDeposit(); if(rb.machine!=="playing") return; }
+    /* v7.1: 🍖 먹이 기계 — 닿으면 오렌지가 15초 동안 배부름(경고·질주 멈춤) */
+    if(rb.food && Math.abs(rb.food.x-p.x)<0.72 && Math.abs(rb.food.y-p.y)<0.72 && now>=rb.foodNextFeedAt){
+      rb.orangeCalmUntil=now+RB_FOOD_CALM_MS; rb.foodNextFeedAt=now+1500;
+      rbBanner("🍖 냠냠! 오렌지가 15초 동안 배불러요!", 1800);
+      playSfx("correct");
+    }
     /* 몬스터 */
-    var t=now/1000;
     for(var m=0;m<rb.monsters.length;m++){
       var mo=rb.monsters[m];
       if(mo.type==="blue") rbUpdateBlue(mo, dt, now);
       else if(mo.type==="green") rbUpdateGreen(mo, dt);
-      else if(mo.type==="orange") rbUpdateOrange(mo, dt);
+      else if(mo.type==="orange") rbUpdateOrange(mo, dt, now);
     }
-    /* 퍼플 환풍구 */
+    /* 퍼플 환풍구 — blink 예고 → pop. pop일 때 환풍구 칸과 물웅덩이 모두 위험(숨어 있어도 물웅덩이는 잡힘) */
     for(var v=0;v<rb.vents.length;v++){
       var vt=rb.vents[v];
       vt.timer-=dt;
@@ -2923,13 +3079,40 @@
         else if(vt.phase==="blink"){ vt.phase="pop"; vt.timer=0.85; playSfx("click"); }
         else { vt.phase="idle"; vt.timer=1.7; }
       }
-      if(vt.phase==="pop" && !p.hidden && Math.abs(vt.x-p.x)<0.72 && Math.abs(vt.y-p.y)<0.72){ rbCaught("purple"); return; }
+      if(vt.phase==="pop"){
+        if(!p.hidden && Math.abs(vt.x-p.x)<0.72 && Math.abs(vt.y-p.y)<0.72){ rbCaught("purple"); return; }
+        for(var pd=0;pd<rb.puddles.length;pd++){
+          var pu=rb.puddles[pd]; if(pu.ventIdx!==v) continue;
+          var onPuddle = Math.abs(p.x-pu.x)<0.56 && Math.abs(p.y-pu.y)<0.56;
+          var onFoot = Math.abs(p.x-pu.fx)<0.56 && Math.abs(p.y-pu.fy)<0.56;
+          if(onPuddle && !onFoot){
+            rbCaught("purple", {ignoreHidden:true, why:"환풍구 앞 퍼플 물웅덩이를 밟았어요! 상자에 숨어도 잡아당겨요."}); return;
+          }
+        }
+      }
     }
-    /* 몬스터 접촉 */
+    /* v7.1: 상자에 숨은 채 그린 근처(2.2타일)에 있으면 경고 힌트 */
+    var gNear=false;
+    for(var gi=0;gi<rb.monsters.length;gi++){
+      if(rb.monsters[gi].type!=="green") continue;
+      var gg=rb.monsters[gi], gd0=Math.sqrt((gg.x-p.x)*(gg.x-p.x)+(gg.y-p.y)*(gg.y-p.y));
+      if(p.hidden && gd0<RB_GREEN_WARN_R) gNear=true;
+    }
+    rbSetHint(gNear, "🌿 그린은 상자도 더듬어요! 미리 비켜 가요!");
+    /* 몬스터 접촉 — 그린은 상자 숨기와 상관없이 긴 팔에 닿으면 잡힌다 */
     for(var k=0;k<rb.monsters.length;k++){
       var mm=rb.monsters[k];
-      if(mm.type==="blue" || mm.type==="green"){
-        if(Math.abs(mm.x-p.x)<0.6 && Math.abs(mm.y-p.y)<0.6){ rbCaught(mm.type); return; }
+      if(mm.type==="blue"){
+        if(Math.abs(mm.x-p.x)<0.6 && Math.abs(mm.y-p.y)<0.6){ rbCaught("blue"); return; }
+      } else if(mm.type==="green"){
+        var gdx=mm.x-p.x, gdy=mm.y-p.y, gdist=Math.sqrt(gdx*gdx+gdy*gdy);
+        var reach = mm.phase==="sweep" ? RB_GREEN_SWEEP_R : RB_GREEN_CONTACT;
+        if(gdist<reach){
+          var gwhy = mm.phase==="sweep"
+            ? "그린이 길쭉한 팔을 뻗어 주변을 더듬다가 잡았어요! 그린은 눈이 안 보여요."
+            : "그린의 긴 팔에 닿았어요! 그린은 눈이 안 보여도 팔로 더듬어요.";
+          rbCaught("green", {ignoreHidden:true, why:gwhy}); return;
+        }
       }
       if(mm.type==="orange" && mm.phase==="dash" && !p.hidden){
         var lr=RB_STAGES[rb.stage-1].lineRow;
@@ -2959,16 +3142,30 @@
     }
   }
   function rbUpdateGreen(mo, dt){
+    /* 눈이 안 보임: 경로를 순찰하다가 주기적으로 제자리에 멈춰 긴 팔을 뻗어 더듬는다(sweep) */
+    if(mo.phase==="sweep"){
+      mo.sweepDur-=dt;
+      if(mo.sweepDur<=0){ mo.phase="patrol"; mo.sweepT=2.8+Math.random()*1.0; }
+      return;
+    }
+    mo.sweepT-=dt;
+    if(mo.sweepT<=0){ mo.phase="sweep"; mo.sweepDur=1.4; mo.sweepT=0; return; }
     var tgt=mo.path[mo.ti];
     var dx=tgt.x-mo.x, dy=tgt.y-mo.y, d=Math.sqrt(dx*dx+dy*dy);
     if(d<0.12){ mo.ti = mo.ti===0 ? 1 : 0; return; }
     var step=mo.speed*dt;
     mo.x += dx/d*Math.min(step, d); mo.y += dy/d*Math.min(step, d);
   }
-  function rbUpdateOrange(mo, dt){
+  function rbUpdateOrange(mo, dt, now){
+    /* v7.1: 🍖 먹이 기계로 배부른 동안(15초)은 경고·질주를 멈추고 얌전히 쉰다 */
+    if(now < rb.orangeCalmUntil){
+      if(mo.phase!=="calm"){ mo.phase="calm"; mo.timer=0; }
+      return;
+    }
+    if(mo.phase==="calm"){ mo.phase="idle"; mo.timer=1.1; }
     mo.timer-=dt;
     if(mo.phase==="idle"){
-      if(mo.timer<=0){ mo.phase="warn"; mo.timer=1.05; }
+      if(mo.timer<=0){ mo.phase="warn"; mo.timer=1.05; playSfx("click"); }
     } else if(mo.phase==="warn"){
       if(mo.timer<=0){
         mo.phase="dash"; mo.x = mo.dir>0 ? mo.x1 : mo.x2;
@@ -3035,6 +3232,32 @@
     }
     ctx.restore();
   }
+  /* v7.1: 캐릭터 PNG를 둥근 스티커 토큰으로 깔끔하게 그린다. 아직 로드 전이면 기존 벡터 얼굴로 대체 */
+  function rbDrawToken(ctx, key, cx, cy, size, opt){
+    opt=opt||{};
+    var r=size/2, rad=opt.radius!==undefined?opt.radius:r*0.42, m=RB_MONSTERS[key];
+    ctx.save();
+    if(opt.alpha!==undefined) ctx.globalAlpha=opt.alpha;
+    if(opt.shadow!==false){
+      ctx.beginPath(); ctx.ellipse(cx, cy+r*0.86, r*0.78, r*0.24, 0, 0, 6.2832);
+      ctx.fillStyle="rgba(40,30,50,.18)"; ctx.fill();
+    }
+    if(rbImgReady(key)){
+      rbRoundRect(ctx, cx-r, cy-r, size, size, rad);
+      ctx.save(); ctx.clip();
+      ctx.drawImage(RB_IMG[key], cx-r, cy-r, size, size);
+      ctx.restore();
+      ctx.lineWidth=opt.borderW||3; ctx.strokeStyle=opt.border||"#FFFFFF";
+      rbRoundRect(ctx, cx-r, cy-r, size, size, rad); ctx.stroke();
+      if(opt.ring!==false){
+        ctx.lineWidth=1.4; ctx.strokeStyle=(typeof opt.ring==="string"?opt.ring:"rgba(47,42,36,.28)");
+        rbRoundRect(ctx, cx-r-1.2, cy-r-1.2, size+2.4, size+2.4, rad+1.2); ctx.stroke();
+      }
+    } else {
+      rbDrawMonsterFace(ctx, cx, cy, r*0.86, m?m.color:"#888", m?m.dark:"#555", key, opt.ts||0);
+    }
+    ctx.restore();
+  }
   function rbDraw(ts){
     var cv=document.getElementById("rbCanvas"); if(!cv||!rb.map) return;
     var ctx=cv.getContext("2d"), W=cv.width, H=cv.height, T=RB_TILE;
@@ -3062,23 +3285,44 @@
       }
       ctx.restore();
     }
-    /* vents */
-    rb.vents.forEach(function(vt){
-      var vx=vt.x*T, vy=vt.y*T;
+    /* v7.1: 퍼플 물웅덩이와 🐾 발자국 안전칸 */
+    rb.puddles.forEach(function(pu){
+      var vt=rb.vents[pu.ventIdx]||{phase:"idle"};
+      var cx=pu.x*T, cy=pu.y*T;
       ctx.save();
-      var col = vt.phase==="pop" ? "#B58BE8" : (vt.phase==="blink" ? "#FFB347" : "#B9AFC8");
-      rbRoundRect(ctx, vx-T*0.4, vy-T*0.4, T*0.8, T*0.8, 8);
-      ctx.fillStyle = vt.phase==="blink" ? "rgba(255,179,71,"+(0.45+0.35*Math.abs(Math.sin(ts/90)))+")" : "rgba(185,175,200,.5)";
+      var pulse=0.5+0.5*Math.sin(ts/140+pu.ventIdx);
+      var a = vt.phase==="pop" ? 0.72 : (vt.phase==="blink" ? 0.42+0.18*pulse : 0.26);
+      ctx.beginPath(); ctx.ellipse(cx, cy+2, T*0.40, T*0.30, 0, 0, 6.2832);
+      ctx.fillStyle = vt.phase==="pop" ? "rgba(133,79,214,"+a+")" : "rgba(155,107,214,"+a+")";
       ctx.fill();
-      ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.stroke();
-      ctx.strokeStyle="rgba(90,80,110,.55)"; ctx.lineWidth=2;
-      for(var k=0;k<3;k++){ ctx.beginPath(); ctx.moveTo(vx-T*0.26, vy-T*0.16+k*T*0.16); ctx.lineTo(vx+T*0.26, vy-T*0.16+k*T*0.16); ctx.stroke(); }
+      ctx.strokeStyle = vt.phase==="pop" ? "rgba(102,54,186,.9)" : (vt.phase==="blink" ? "rgba(220,150,60,"+(0.55+0.35*pulse)+")" : "rgba(140,110,190,.45)");
+      ctx.lineWidth = vt.phase==="pop" ? 3 : 2;
+      ctx.stroke();
+      if(vt.phase==="pop" || vt.phase==="blink"){
+        for(var rw=0; rw<2; rw++){
+          var rr = T*(0.16+0.14*rw) + T*0.10*pulse;
+          ctx.beginPath(); ctx.ellipse(cx, cy+2, rr, rr*0.72, 0, 0, 6.2832);
+          ctx.strokeStyle = vt.phase==="pop" ? "rgba(232,214,255,.85)" : "rgba(255,196,120,"+(0.7-0.2*rw)+")";
+          ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+      ctx.fillStyle = vt.phase==="pop" ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.4)";
+      ctx.beginPath(); ctx.arc(cx-T*0.13, cy-T*0.08, 2.6, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx+T*0.12, cy+T*0.06, 2.0, 0, 6.2832); ctx.fill();
       ctx.restore();
-      if(vt.phase==="pop"){
-        rbDrawMonsterFace(ctx, vx, vy-6, T*0.42, "#9B6BD6", "#5F3E97", "purple", ts);
-      } else if(vt.phase==="blink"){
-        ctx.save(); ctx.fillStyle="#5A4A78"; ctx.font="bold 20px sans-serif"; ctx.textAlign="center";
-        ctx.fillText("!", vx, vy-22); ctx.restore();
+      /* 발자국 안전칸 */
+      if(pu.fx!==undefined){
+        var fx=pu.fgx*T, fy=pu.fgy*T;
+        ctx.save();
+        rbRoundRect(ctx, fx-T*0.42, fy-T*0.42, T*0.84, T*0.84, 10);
+        ctx.fillStyle="rgba(111,208,140,.24)"; ctx.fill();
+        ctx.strokeStyle="rgba(47,158,111,.85)"; ctx.lineWidth=2.2; ctx.setLineDash([5,4]); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font="17px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillText("🐾", fx+Math.sin(ts/500+pu.ventIdx)*1.5, fy+1);
+        ctx.fillStyle="rgba(34,115,78,.92)"; ctx.font="bold 9px sans-serif";
+        ctx.fillText("안전", fx, fy+T*0.33);
+        ctx.restore();
       }
     });
     /* walls */
@@ -3092,6 +3336,40 @@
       rbRoundRect(ctx, px+7, py+6, T-14, 8, 4);
       ctx.fillStyle=theme.wt; ctx.fill();
     }
+    /* v7.1: 환풍구 — pop이면 purple.png를 선명하게, blink면 어두운 안에서 눈 깜빡임 예고 (wall 위에도 그린다) */
+    rb.vents.forEach(function(vt){
+      var vx=vt.x*T, vy=vt.y*T, s=T*0.86;
+      ctx.save();
+      rbRoundRect(ctx, vx-s/2, vy-s/2, s, s, 10);
+      if(vt.phase==="pop"){
+        ctx.fillStyle="#2A2140"; ctx.fill();
+        ctx.save(); ctx.clip();
+        if(rbImgReady("purple")) ctx.drawImage(RB_IMG.purple, vx-s/2, vy-s/2, s, s);
+        else rbDrawMonsterFace(ctx, vx, vy, T*0.42, "#9B6BD6", "#5F3E97", "purple", ts);
+        ctx.restore();
+        ctx.shadowColor="rgba(155,107,214,.85)"; ctx.shadowBlur=14;
+        ctx.strokeStyle="#B58BE8"; ctx.lineWidth=3.5; rbRoundRect(ctx, vx-s/2, vy-s/2, s, s, 10); ctx.stroke();
+        ctx.shadowBlur=0;
+      } else if(vt.phase==="blink"){
+        ctx.fillStyle="#2E2644"; ctx.fill();
+        ctx.strokeStyle="rgba(255,179,71,"+(0.75+0.25*Math.abs(Math.sin(ts/90)))+")"; ctx.lineWidth=3; ctx.stroke();
+        var open=Math.max(0.08, Math.abs(Math.sin(ts/170)));
+        ctx.fillStyle="#FFFFFF";
+        ctx.beginPath(); ctx.ellipse(vx-T*0.16, vy, T*0.105, T*0.14*open, 0, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(vx+T*0.16, vy, T*0.105, T*0.14*open, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle="#1E1730";
+        ctx.beginPath(); ctx.arc(vx-T*0.16, vy, T*0.05, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(vx+T*0.16, vy, T*0.05, 0, 6.2832); ctx.fill();
+        ctx.fillStyle="#B85C1E"; ctx.font="bold 15px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillText("!", vx, vy-s/2-8);
+      } else {
+        ctx.fillStyle="rgba(185,175,200,.65)"; ctx.fill();
+        ctx.strokeStyle="#B9AFC8"; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.strokeStyle="rgba(90,80,110,.55)"; ctx.lineWidth=2;
+        for(var k=0;k<3;k++){ ctx.beginPath(); ctx.moveTo(vx-T*0.26, vy-T*0.16+k*T*0.16); ctx.lineTo(vx+T*0.26, vy-T*0.16+k*T*0.16); ctx.stroke(); }
+      }
+      ctx.restore();
+    });
     /* portal (무대) */
     var pt=rb.map.portal, px2=pt.x*T, py2=pt.y*T;
     ctx.save();
@@ -3135,21 +3413,87 @@
       ctx.fillText("⭐", gx, gy+1);
       ctx.restore();
     }
+    /* v7.1: 🍖 먹이 기계(밥통) */
+    if(rb.food){
+      var fdx=rb.food.x*T, fdy=rb.food.y*T;
+      var calmOn = performance.now() < rb.orangeCalmUntil;
+      ctx.save();
+      rbRoundRect(ctx, fdx-T*0.38, fdy-T*0.34, T*0.76, T*0.68, 10);
+      ctx.fillStyle = calmOn ? "#FFE2B8" : "#FFF6E4"; ctx.fill();
+      ctx.strokeStyle = calmOn ? "#F2994A" : "#D9A76C"; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.fillStyle="#F2994A"; ctx.beginPath(); ctx.moveTo(fdx-T*0.42, fdy-T*0.34); ctx.lineTo(fdx, fdy-T*0.56); ctx.lineTo(fdx+T*0.42, fdy-T*0.34); ctx.closePath(); ctx.fill();
+      ctx.font="18px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText("🍖", fdx, fdy-2);
+      ctx.fillStyle="#7A4A1C"; ctx.font="bold 9px sans-serif";
+      ctx.fillText(calmOn?"배부름":"밥통", fdx, fdy+T*0.30);
+      ctx.restore();
+    }
     /* monsters */
     rb.monsters.forEach(function(mo){
       var mx=mo.x*T, my=mo.y*T;
       if(mo.type==="blue"){
-        rbDrawMonsterFace(ctx, mx, my, T*0.46, "#4A90E2", "#2A5FA8", "blue", ts);
         if(mo.seeing){
-          ctx.save(); ctx.fillStyle="#FFD24A"; ctx.beginPath(); ctx.arc(mx+22, my-30, 11, 0, 6.2832); ctx.fill();
-          ctx.fillStyle="#3B2B14"; ctx.font="bold 15px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-          ctx.fillText("!", mx+22, my-29); ctx.restore();
+          ctx.save(); ctx.strokeStyle="rgba(74,144,226,.35)"; ctx.lineWidth=2; ctx.setLineDash([6,6]);
+          ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(p.x*T,p.y*T); ctx.stroke(); ctx.restore();
+        }
+        rbDrawToken(ctx, "blue", mx, my, T*1.02, {ring:"#2A5FA8", ts:ts});
+        if(mo.seeing){
+          ctx.save(); ctx.fillStyle="#FFD24A"; ctx.strokeStyle="#B9871A"; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(mx+T*0.40, my-T*0.52, 12, 0, 6.2832); ctx.fill(); ctx.stroke();
+          ctx.fillStyle="#3B2B14"; ctx.font="bold 16px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+          ctx.fillText("!", mx+T*0.40, my-T*0.51); ctx.restore();
         }
       } else if(mo.type==="green"){
-        rbDrawMonsterFace(ctx, mx, my, T*0.44, "#4FBF7A", "#2E8555", "green", ts);
+        var sweepR=RB_GREEN_SWEEP_R*T;
+        if(mo.phase==="sweep"){
+          var sp=0.5+0.5*Math.sin(ts/110);
+          ctx.save();
+          ctx.beginPath(); ctx.arc(mx,my,sweepR,0,6.2832);
+          ctx.fillStyle="rgba(79,191,122,"+(0.13+0.07*sp)+")"; ctx.fill();
+          ctx.strokeStyle="rgba(47,158,111,"+(0.65+0.3*sp)+")"; ctx.lineWidth=3; ctx.setLineDash([8,7]);
+          ctx.lineDashOffset=-ts/40; ctx.stroke(); ctx.restore();
+          ctx.save(); ctx.strokeStyle="#2E8555"; ctx.lineWidth=7; ctx.lineCap="round";
+          var ang1=Math.sin(ts/130)*0.55, ang2=Math.PI+Math.sin(ts/130+0.4)*0.55;
+          ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx+Math.cos(ang1)*sweepR*0.94, my+Math.sin(ang1)*sweepR*0.94); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx+Math.cos(ang2)*sweepR*0.94, my+Math.sin(ang2)*sweepR*0.94); ctx.stroke();
+          ctx.fillStyle="#4FBF7A";
+          [ang1,ang2].forEach(function(a){
+            ctx.beginPath(); ctx.arc(mx+Math.cos(a)*sweepR*0.94, my+Math.sin(a)*sweepR*0.94, 7, 0, 6.2832); ctx.fill();
+          });
+          ctx.restore();
+        } else {
+          var sw=Math.sin(ts/220);
+          ctx.save(); ctx.strokeStyle="#2E8555"; ctx.lineWidth=5; ctx.lineCap="round";
+          ctx.beginPath(); ctx.moveTo(mx-T*0.28, my); ctx.lineTo(mx-T*0.72, my+sw*T*0.16); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mx+T*0.28, my); ctx.lineTo(mx+T*0.72, my-sw*T*0.16); ctx.stroke();
+          ctx.restore();
+        }
+        rbDrawToken(ctx, "green", mx, my, T*0.96, {ring:"#2E8555", ts:ts});
+        if(mo.phase==="sweep"){
+          ctx.save(); ctx.fillStyle="#2E8555"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+          ctx.fillText("더듬는 중", mx, my-sweepR-6); ctx.restore();
+        }
       } else if(mo.type==="orange"){
-        rbDrawMonsterFace(ctx, mx, my, T*0.46, "#F2994A", "#B85C1E", "orange", ts);
-        if(mo.phase==="warn"){ ctx.save(); ctx.fillStyle="#B85C1E"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.fillText("!!", mx, my-T*0.62); ctx.restore(); }
+        if(mo.phase==="dash"){
+          for(var gh=1;gh<=3;gh++){
+            rbDrawToken(ctx, "orange", mx-mo.dir*T*0.34*gh, my, T*0.94, {alpha:0.30-gh*0.07, shadow:false, ring:false});
+          }
+          ctx.save();
+          for(var du=0;du<4;du++){
+            var ddx=mx-mo.dir*(T*0.5+du*9), ddy=my+(du%2?8:-8);
+            ctx.fillStyle="rgba(230,210,190,.65)"; ctx.beginPath(); ctx.arc(ddx,ddy,6-du,0,6.2832); ctx.fill();
+          }
+          ctx.restore();
+        }
+        rbDrawToken(ctx, "orange", mx, my, T*0.96, {ring: mo.phase==="calm"?"#F2994A":"#B85C1E", ts:ts, alpha: mo.phase==="calm"?0.92:1});
+        if(mo.phase==="warn"){
+          ctx.save(); ctx.fillStyle="#B85C1E"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center";
+          ctx.fillText("!!", mx, my-T*0.66); ctx.restore();
+        }
+        if(mo.phase==="calm"){
+          ctx.save(); ctx.fillStyle="#A24E12"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
+          ctx.fillText("😴", mx+T*0.34, my-T*0.42); ctx.restore();
+        }
       }
     });
     /* player */
@@ -3256,7 +3600,7 @@
       var card=document.createElement("div");
       card.className="rb-stage-card "+(unlocked?(cleared?"cleared":"unlocked"):"locked");
       card.dataset.stage=st.n;
-      var chips=st.monsters.map(function(mt){ var mm=RB_MONSTERS[mt]; return "<span class='rb-mchip'>"+mm.emoji+" "+mm.ko+"</span>"; }).join("");
+      var chips=st.monsters.map(function(mt){ var mm=RB_MONSTERS[mt]; return "<span class='rb-mchip'><img src='"+mm.img+"' alt='' data-key='"+mt+"'>"+mm.ko+"</span>"; }).join("");
       var badge= cleared ? "✓ 클리어" : (unlocked ? "열림" : "🔒 잠김");
       var html="<div class='rb-stage-top'><b>Stage "+st.n+" · "+st.name+"</b><span class='rb-stage-badge'>"+badge+"</span></div>"+
         "<div class='rb-stage-sub'>레인보우 블록 "+st.blocks+"개 · 몬스터 "+st.monsters.length+"마리</div>"+
@@ -3275,8 +3619,14 @@
     if(ml){
       ml.innerHTML=["blue","green","orange","purple"].map(function(k){
         var mm=RB_MONSTERS[k];
-        return "<div class='rb-monster-card'><div class='m-top'><div class='rb-monster-face'>"+rbMonsterFaceSvg(k)+"</div><b>"+mm.emoji+" "+mm.ko+"</b></div><p>"+mm.desc+"</p></div>";
+        return "<div class='rb-monster-card' data-monster='"+k+"'><div class='m-top'><div class='rb-monster-face'><img class='rb-monster-img' src='"+mm.img+"' alt='"+mm.ko+"' data-key='"+k+"'></div><b>"+mm.emoji+" "+mm.ko+"</b></div><p>"+mm.desc+"</p></div>";
       }).join("");
+      /* 캐릭터 그림을 못 불러온 경우에만 예전 벡터 얼굴로 대체한다 */
+      ml.querySelectorAll(".rb-monster-img").forEach(function(img){
+        img.addEventListener("error", function(){
+          var box=img.parentNode; if(box) box.innerHTML=rbMonsterFaceSvg(img.getAttribute("data-key")||"blue");
+        });
+      });
     }
     rbRenderShop();
   }
@@ -3580,6 +3930,7 @@
       state: function(){
         if(!rb.on || !rb.map) return null;
         var p=rb.player, now=performance.now();
+        var hintEl=document.getElementById("rbHint"), cardEl=document.getElementById("rbCaughtCard"), fbEl=document.getElementById("rbFoodBadge");
         return { on:rb.on, machine:rb.machine, stage:rb.stage, hearts:rb.hearts,
           player:{ x:+p.x.toFixed(2), y:+p.y.toFixed(2), hidden:p.hidden, carried:p.carried, deposited:p.deposited,
                    boost:now<p.boostUntil, invincible:now<p.invincibleUntil, perfectHide:!!p.perfectHide },
@@ -3587,8 +3938,14 @@
                    remaining:rb.blocks.filter(function(b){return !b.collected;}).map(function(b){return {x:b.x,y:b.y};}) },
           gold:{ x:rb.gold.x, y:rb.gold.y, collected:rb.gold.collected },
           portal: rb.map.portal,
-          monsters: rb.monsters.map(function(m){ return { type:m.type, x:+m.x.toFixed(2), y:+m.y.toFixed(2), phase:m.phase||null, seeing:!!m.seeing }; }),
+          monsters: rb.monsters.map(function(m){ return { type:m.type, x:+m.x.toFixed(2), y:+m.y.toFixed(2), phase:m.phase||null, seeing:!!m.seeing, sweepT:(m.sweepT!==undefined?+m.sweepT.toFixed(2):null), sweepDur:(m.sweepDur!==undefined?+m.sweepDur.toFixed(2):null) }; }),
           vents: rb.vents.map(function(v){ return { x:v.x, y:v.y, phase:v.phase }; }),
+          puddles: rb.puddles.map(function(pu){ return { ventIdx:pu.ventIdx, x:pu.x, y:pu.y, gx:pu.gx, gy:pu.gy, fx:pu.fx, fy:pu.fy, fgx:pu.fgx, fgy:pu.fgy }; }),
+          food: rb.food ? { x:rb.food.x, y:rb.food.y } : null,
+          orangeCalm: +Math.max(0, (rb.orangeCalmUntil-now)/1000).toFixed(2),
+          hint: { on: !!(hintEl && hintEl.classList.contains("on")), text: hintEl ? hintEl.textContent : "" },
+          caughtCard: { on: !!(cardEl && cardEl.classList.contains("on")), text: cardEl ? cardEl.textContent : "", hasImg: !!(cardEl && cardEl.querySelector("img")) },
+          foodBadge: { text: fbEl ? fbEl.textContent : "", calm: !!(fbEl && fbEl.classList.contains("calm")), visible: !!(fbEl && fbEl.style.display!=="none") },
           popup: rb.popup ? rb.popup.type : null,
           quiz: rb.quiz ? { kind:rb.quiz.kind, audio:rb.quiz.q.audio, mode:rb.quiz.q.mode, target:rb.quiz.q.target,
                             options:rb.quiz.q.options.map(function(o){ return {text:o.text, ok:!!o.ok}; }),
@@ -3621,6 +3978,28 @@
                  keys:{ left:!!rb.keys.left, right:!!rb.keys.right, up:!!rb.keys.up, down:!!rb.keys.down },
                  moveTarget: rb.moveTarget ? { x:+rb.moveTarget.x.toFixed(2), y:+rb.moveTarget.y.toFixed(2) } : null,
                  drag:!!rb.drag, pressedButtons:pressed, dpadDir:rbDpadDir, dpadPointer:rbDpadPointerId, canvasPointer:rbCanvasPointerId };
+      },
+      assets: function(){
+        return ["blue","green","orange","purple"].map(function(k){
+          var im=RB_IMG[k]; return { key:k, src:RB_MONSTERS[k].img, ready:rbImgReady(k), w:im?im.naturalWidth:0, h:im?im.naturalHeight:0, complete:!!(im&&im.complete) };
+        });
+      },
+      setOrangePhase: function(phase, timer, x){
+        for(var i=0;i<rb.monsters.length;i++){ var m=rb.monsters[i]; if(m.type==="orange"){
+          if(phase==="calm") rb.orangeCalmUntil=performance.now()+((timer||15)*1000);
+          else { rb.orangeCalmUntil=0; m.phase=phase||"idle"; m.timer=(timer===undefined?1.0:timer); }
+          if(x!==undefined) m.x=x;
+          return true;
+        } }
+        return false;
+      },
+      setGreenPhase: function(phase, timer){
+        for(var i=0;i<rb.monsters.length;i++){ var m=rb.monsters[i]; if(m.type==="green"){
+          m.phase=phase||"patrol";
+          if(m.phase==="sweep") m.sweepDur=(timer===undefined?1.4:timer); else m.sweepT=(timer===undefined?2.6:timer);
+          return true;
+        } }
+        return false;
       },
       teleport: function(x,y){ if(!rb.on) return; rb.player.x=x; rb.player.y=y; if(rb.moveTarget) rb.moveTarget=null; },
       setMonster: function(type,x,y){
