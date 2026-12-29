@@ -1,0 +1,16 @@
+{
+  "name": "도윤이의 쥬라기 영어 탐험",
+  "short_name": "도윤 영어",
+  "description": "스마트파닉스 1~5권과 포스트 파닉스 6~8권, 레인보우 탈출 보상게임까지 담은 도윤이의 영어 학습 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDF8EE",
+  "theme_color": "#FDF8EE",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
