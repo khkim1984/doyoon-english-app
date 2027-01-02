@@ -1,0 +1,17 @@
+{
+  "name": "포포 3D: 별빛 대모험",
+  "short_name": "포포 3D",
+  "description": "분홍 별젤리 친구 포포와 함께 5가지 3D 변신으로 별빛 톱니바퀴를 찾아 떠나는 실시간 3D 횡스크롤 대모험!",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#8fd4ff",
+  "theme_color": "#ff85b3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
