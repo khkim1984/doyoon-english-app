@@ -128,6 +128,30 @@ window.PopoSound = (function () {
       [523, 659, 784, 1047, 1319].forEach((f, i) => tone({ f, dur: 0.16, type: 'triangle', vol: 0.22, delay: i * 0.065 }));
       tone({ f: 2093, dur: 0.3, type: 'sine', vol: 0.1, delay: 0.3 });
     },
+    transform() {
+      // bright transformation fanfare with a sparkle tail
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone({ f, dur: 0.17, type: 'triangle', vol: 0.24, delay: i * 0.05 }));
+      [784, 1047, 1319].forEach((f) => tone({ f, dur: 0.42, type: 'triangle', vol: 0.16, delay: 0.3 }));
+      tone({ f: 2093, dur: 0.5, type: 'sine', vol: 0.13, delay: 0.31 });
+      tone({ f: 2637, dur: 0.38, type: 'sine', vol: 0.09, delay: 0.38 });
+      noise({ f: 5600, f2: 2400, dur: 0.28, vol: 0.09, q: 1.2, delay: 0.02 });
+    },
+    boing() {
+      // bouncy super jump
+      tone({ f: 280, f2: 820, dur: 0.17, type: 'sine', vol: 0.22, vib: 22, vibAmt: 0.06 });
+      tone({ f: 820, f2: 560, dur: 0.15, type: 'sine', vol: 0.12, delay: 0.1 });
+    },
+    roll() {
+      // rolling dash rumble
+      noise({ f: 420, f2: 1700, dur: 0.44, vol: 0.16, q: 1.6 });
+      tone({ f: 160, f2: 340, dur: 0.42, type: 'sawtooth', vol: 0.08, vib: 26, vibAmt: 0.08 });
+      tone({ f: 520, f2: 780, dur: 0.14, type: 'triangle', vol: 0.14 });
+    },
+    spore() {
+      // sparkling puff ring
+      [784, 988, 1175, 1568].forEach((f, i) => tone({ f, dur: 0.2, type: 'sine', vol: 0.16, delay: i * 0.045 }));
+      noise({ f: 2200, f2: 5600, dur: 0.28, vol: 0.11, q: 1.0 });
+    },
     fire() {
       noise({ f: 1100, f2: 320, dur: 0.24, vol: 0.24, q: 0.6 });
       tone({ f: 180, f2: 90, dur: 0.22, type: 'sawtooth', vol: 0.12 });

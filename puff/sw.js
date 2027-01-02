@@ -1,5 +1,5 @@
-// 포포의 별섬 대모험 — Service Worker (offline-first, cache version popo-star-island-v1.0.0)
-const CACHE = 'popo-star-island-v1.0.0';
+// 포포의 별섬 대모험 — Service Worker (offline-first, cache version popo-star-island-v1.1.0)
+const CACHE = 'popo-star-island-v1.1.0';
 const SCOPE = new URL('./', self.location.href);
 const ASSETS = [
   './',
