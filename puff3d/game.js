@@ -8,12 +8,26 @@ import { AudioEngine } from './audio.js';
 
 // ================= 기본 상수 =================
 const SAVE_KEY = 'popo-3d-save-v1';
+const SAVE_VER = 2;
+const STAGE_COUNT = STAGES.length;
 const DT = 1 / 120;
 const GRAV = 42;
 const RUN_SPEED = 6.6;
 const JUMP_V = 15.4;
 const JUMP_V_MUSH = 20.4;
-const FLOAT_SPEED = 2.3;
+const FLOAT_SPEED = 2.3; // (구) 둥실 하강 제한 — v1.1부터는 발버둥 펄스 상승으로 대체
+// ---- 발버둥 둥실(길게 눌러 발버둥 상승) ----
+const PUFF_INTERVAL = 0.24;   // 파닥임 리듬 주기(초)
+const PUFF_VY = 6.6;          // 꾹 누를 때 파닥 상승 펄스 속도
+const PUFF_TAP_VY = 5.6;      // 공중에서 다시 탭할 때 1회 펄스 속도
+const PUFF_ENTER_VY = 3.2;    // 정점 부근(상승속도 이하)에서 puffing 진입
+const PUFF_STAMINA = 2.2;     // 발버둥 스태미나(초)
+const PUFF_MAX_RISE = 3.4;    // puffing 진입 지점 대비 최대 상승 고도(소프트 상한)
+const PUFF_CEIL_MARGIN = 0.55;
+// ---- 슈퍼 변신(화염 용오름 / 별빛 대검) ----
+const SUPER_TIME = 20;        // 지속 시간(초)
+const SUPER_USES = 5;         // 사용 횟수
+const SUPER_CD = 0.55;        // 연속 사용 간격
 const ROLL_SPEED = 15.5;
 const MAX_FALL = 22;
 const CAM_Z = 14.5;
@@ -28,6 +42,7 @@ const els = {
   btnBgm: $('btnBgm'), btnSfx: $('btnSfx'), btnPause: $('btnPause'),
   faceIcon: $('faceIcon'), hpFill: $('hpFill'), hpNum: $('hpNum'), abilityName: $('abilityName'),
   bossBar: $('bossBar'), bossFill: $('bossFill'), hint: $('hint'), banner: $('banner'), touch: $('touch'),
+  stagePill: $('stagePill'), gearTotal: $('gearTotal'), puffFill: $('puffFill'),
   titleScreen: $('titleScreen'), stageScreen: $('stageScreen'), pauseScreen: $('pauseScreen'),
   clearScreen: $('clearScreen'), gameoverScreen: $('gameoverScreen'), endingScreen: $('endingScreen'),
   btnStart: $('btnStart'), btnStages: $('btnStages'), titleBest: $('titleBest'),
@@ -40,28 +55,46 @@ const els = {
 };
 
 // ================= 저장 =================
+// v1.0(3스테이지) → v1.1(6스테이지) 호환.
+// 옜 3스테이지: 1 초원, 2 얼음, 3 별빛 왕의 성(보스) → 새 번호: 1, 2, 6(인덱스 5).
 function defaultSave() {
   return {
-    v: 1, cleared: [false, false, false],
-    gears: [[false, false, false], [false, false, false], [false, false, false]],
-    bestStars: [0, 0, 0], quality: 'high', bgm: true, sfx: true,
+    v: SAVE_VER,
+    cleared: Array(STAGE_COUNT).fill(false),
+    gears: Array.from({ length: STAGE_COUNT }, () => [false, false, false]),
+    bestStars: Array(STAGE_COUNT).fill(0),
+    quality: 'high', bgm: true, sfx: true,
   };
 }
+const _g3 = (g) => [!!(g && g[0]), !!(g && g[1]), !!(g && g[2])];
+const _num = (n) => { const v = Number(n); return Number.isFinite(v) && v > 0 ? v : 0; };
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s && s.v === 1) {
+      if (s && typeof s === 'object') {
         const d = defaultSave();
-        return {
-          ...d, ...s,
-          cleared: Array.isArray(s.cleared) && s.cleared.length === 3 ? s.cleared.map(Boolean) : d.cleared,
-          gears: Array.isArray(s.gears) && s.gears.length === 3 ? s.gears.map((g) => [!!g?.[0], !!g?.[1], !!g?.[2]]) : d.gears,
-          bestStars: Array.isArray(s.bestStars) && s.bestStars.length === 3 ? s.bestStars.map((n) => Number(n) || 0) : d.bestStars,
+        const out = {
+          ...d,
           quality: s.quality === 'low' ? 'low' : 'high',
           bgm: s.bgm !== false, sfx: s.sfx !== false,
         };
+        const cl = Array.isArray(s.cleared) ? s.cleared : [];
+        const gr = Array.isArray(s.gears) ? s.gears : [];
+        const bs = Array.isArray(s.bestStars) ? s.bestStars : [];
+        if (cl.length === 3 && gr.length === 3 && bs.length === 3) {
+          // v1.0 저장 → v1.1 안전 마이그레이션 (초원·얼음 유지, 보스 성 → 6번)
+          out.cleared = [!!cl[0], !!cl[1], false, false, false, !!cl[2]];
+          out.gears = [_g3(gr[0]), _g3(gr[1]), [false, false, false], [false, false, false], [false, false, false], _g3(gr[2])];
+          out.bestStars = [_num(bs[0]), _num(bs[1]), 0, 0, 0, _num(bs[2])];
+        } else {
+          // v1.1+ (6스테이지) 저장
+          out.cleared = Array.from({ length: STAGE_COUNT }, (_, i) => !!cl[i]);
+          out.gears = Array.from({ length: STAGE_COUNT }, (_, i) => _g3(gr[i]));
+          out.bestStars = Array.from({ length: STAGE_COUNT }, (_, i) => _num(bs[i]));
+        }
+        return out;
       }
     }
   } catch (e) { /* 저장 읽기 실패는 무시 */ }
@@ -69,9 +102,18 @@ function loadSave() {
 }
 let save = loadSave();
 function writeSave() {
+  save.v = SAVE_VER;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
 }
-function stageUnlocked(i) { return i === 0 || save.cleared[i - 1] === true; }
+// 뒤 단계를 이미 클리어했다면 앞 단계도 열어 준다(v1.0 보스 클리어 저장 호환). 이미 클리어한 단계는 항상 선택 가능.
+function stageUnlocked(i) {
+  return i === 0 || save.cleared[i] === true || save.cleared[i - 1] === true || save.cleared.slice(i + 1).some(Boolean);
+}
+function totalSavedGears() {
+  let n = 0;
+  for (let i = 0; i < STAGE_COUNT; i++) n += (save.gears[i] || []).filter(Boolean).length;
+  return n;
+}
 
 // ================= 렌더러 & 씬 =================
 let renderer, scene, camera, popo, dynGroup;
@@ -215,6 +257,14 @@ class FX {
   windRing(x, y, facing, color = 0xffd6ea) {
     this._push({ kind: 'wind', x, y, z: 0.15, vx: facing * 7.5, s0: 0.22, s1: 1.25, life: 0.42, color, opacity: 0.75, spin: 6 * facing });
   }
+  // 발버둥 파닥 — 아래쪽으로 팡팡 퍼지는 3D 바람 고리 + 공기방울
+  puffRing(x, y, color = 0xffffff) {
+    this._push({ kind: 'wind', x, y: y - 0.05, z: 0.22, vx: (Math.random() - 0.5) * 0.6, vy: -1.5, rx: 0.28, s0: 0.34, s1: 1.5, life: 0.42, color, opacity: 0.85 });
+    this._push({ kind: 'wind', x: x + (Math.random() - 0.5) * 0.25, y: y - 0.2, z: 0.08, vx: (Math.random() - 0.5) * 1.4, vy: -2.1, rx: -0.2, s0: 0.2, s1: 0.95, life: 0.34, color, opacity: 0.7 });
+    for (let i = 0; i < 2; i++) {
+      this._push({ kind: 'puff', x: x + (Math.random() - 0.5) * 0.5, y: y - 0.08, z: 0.26, vx: (Math.random() - 0.5) * 1.8, vy: -1.0 - Math.random() * 0.9, s0: 0.14, s1: 0.36, life: 0.34, color, opacity: 0.8 });
+    }
+  }
   puff(x, y, color = 0xffffff, size = 0.34) {
     this._push({ kind: 'puff', x: x + (Math.random() - 0.5) * 0.3, y: y + (Math.random() - 0.5) * 0.2, z: 0.2, vx: (Math.random() - 0.5) * 1.5, vy: -0.6 - Math.random(), s0: size * 0.6, s1: size, life: 0.32, color, opacity: 0.75 });
   }
@@ -231,6 +281,7 @@ const G = {
   player: null, enemies: [], drops: [], projectiles: [], boss: null,
   starCount: 0, gearCount: 0, gearTaken: [false, false, false], lives: 3,
   clearStarted: false, endingShown: false, ready: false, hudT: 0, titleCamX: 36.9, titleCamY: 4.0,
+  puffRingCount: 0, camKick: 0, superFx: null, superUseCount: 0, freezeVis: false,
 };
 let nextId = 1;
 
@@ -245,7 +296,9 @@ const dropGlowMat = new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffe0
 function makePlayer(spawn) {
   return {
     x: spawn[0], y: spawn[1], vx: 0, vy: 0, w: 0.72, h: 1.0,
-    facing: 1, onGround: false, coyote: 0, airTime: 0, floatMeter: 2.2, floating: false,
+    facing: 1, onGround: false, coyote: 0, airTime: 0, floatMeter: PUFF_STAMINA, floating: false,
+    puffing: false, puffT: 0, puffY0: null, puffPulses: 0, puffKick: 0,
+    superT: 0, superUses: 0, superCd: 0,
     hp: 8, maxHp: 8, invuln: 0, hurtT: 0,
     inhaling: false, inhaleT: 0, inhaleRingT: 0, inhalePrev: false, inhaleSfxT: 0,
     held: null, ability: null,
@@ -381,8 +434,8 @@ function startStage(idx, opts = {}) {
   G.world = new StageWorld(scene, G.stage);
   G.world.updateMotion(0);
   applyThemeLights();
-  G.simTime = 0; G.acc = 0; G.hitstop = 0; G.shake = 0;
-  G.starCount = 0; G.gearTaken = [false, false, false]; G.gearCount = 0;
+  G.simTime = 0; G.acc = 0; G.hitstop = 0; G.shake = 0; G.camKick = 0; G.superFx = null;
+  G.starCount = 0; G.gearTaken = [false, false, false]; G.gearCount = 0; G.puffRingCount = 0; G.superUseCount = 0;
   G.lives = 3; G.paused = false; G.clearStarted = false; G.endingShown = false;
   G.player = makePlayer(mode === 'title' ? [39.6, 2] : G.stage.spawn);
   if (mode === 'title') G.player.facing = -1;
@@ -420,7 +473,7 @@ function createEnemy(def) {
     range: def.range == null ? 2.2 : def.range,
     hw, hh, vx: 0, vy: 0, dir: def.dir || (Math.random() < 0.5 ? -1 : 1), phase: Math.random() * 6.28,
     alive: true, state: 'idle', freezeT: 0, iceCd: 0, pullT: 0, model,
-    speed: def.type === 'fire' ? 2.5 : def.type === 'acorn' ? 1.8 : 1.2,
+    speed: (def.type === 'fire' || def.type === 'super_fire') ? 2.6 : def.type === 'acorn' ? 1.8 : 1.2,
     hopT: 0.4 + Math.random() * 1.2, hitCd: 0,
   };
   model.group.position.set(e.x, e.y, 0);
@@ -476,7 +529,7 @@ function createBoss() {
     x: arena.bossSpawn[0], y: arena.bossSpawn[1], baseY: arena.bossSpawn[1],
     hp: 6, maxHp: 6, vy: 0, vx: 0, dir: 1, charges: 0,
     iframe: 0, hurtFlash: 0, squash: 0, tilt: 0, expr: 'angry', lookX: 0, lookY: 0,
-    raiseHands: false, touchCd: 0, slowT: 0, model, cycleIdx: 0, dropsSpawned: 0, deadT: 0, bursts: 0,
+    raiseHands: false, touchCd: 0, slowT: 0, model, cycleIdx: 0, dropsSpawned: 0, deadT: 0, bursts: 0, enraged: false,
     groundY: G.stage.ground[0].top, slamY: G.stage.ground[0].top + 1.2,
   };
 }
@@ -484,7 +537,7 @@ function resetBoss() {
   const b = G.boss; if (!b) return;
   if (b.state === 'dead') return;
   b.active = false; b.state = 'dormant'; b.sub = ''; b.hp = b.maxHp; b.iframe = 0; b.hurtFlash = 0;
-  b.squash = 0; b.tilt = 0; b.vx = 0; b.vy = 0; b.raiseHands = false; b.touchCd = 0; b.slowT = 0;
+  b.squash = 0; b.tilt = 0; b.vx = 0; b.vy = 0; b.raiseHands = false; b.touchCd = 0; b.slowT = 0; b.enraged = false;
   b.x = G.stage.arena.bossSpawn[0]; b.y = G.stage.arena.bossSpawn[1]; b.baseY = G.stage.arena.bossSpawn[1];
   b.model.group.visible = false;
   b.model.setExpr('idle');
@@ -609,6 +662,32 @@ function inCone(ox, oy, facing, tx, ty, range, spread) {
   return dy < spread + Math.max(0, dx) * 0.34;
 }
 
+// ---------- 발버둥 둥실(길게 눌러 발버둥 상승) ----------
+function doFlutterPulse(p, vyTarget, isTap) {
+  if (p.floatMeter <= 0) return false;
+  if (p.puffY0 == null) p.puffY0 = p.y;
+  // 소프트 상한: puffing 진입 지점보다 너무 높이 오르지 않게
+  if (p.y > p.puffY0 + PUFF_MAX_RISE - PUFF_CEIL_MARGIN) return false;
+  p.vy = Math.max(p.vy, vyTarget);
+  p.floatMeter = Math.max(0, p.floatMeter - (isTap ? 0.16 : 0.04));
+  p.puffPulses++;
+  p.puffKick = 1;
+  G.puffRingCount++;
+  const col = p.ability && ABILITY_INFO[p.ability] ? ABILITY_INFO[p.ability].accent : 0xfff0fa;
+  fx.puffRing(p.x, p.y + 0.08, col);
+  audio.sfx('flutter', 45);
+  return true;
+}
+function endPuff(p, deflate) {
+  if (!p.puffing) return;
+  p.puffing = false; p.floating = false; p.puffT = 0;
+  if (deflate) {
+    // 버튼을 떼면 공기방울을 풉 하며 뱉고 자연스럽게 하강
+    fx.burst({ x: p.x, y: p.y + 0.5, color: 0xffffff, count: 6, speed: 2.4, size: 0.13, life: 0.32, g: -1.5 });
+    audio.sfx('puffOut', 60);
+  }
+}
+
 function updatePlayer(dt, t, k) {
   const p = G.player, world = G.world;
   const solids = world.solids;
@@ -618,6 +697,12 @@ function updatePlayer(dt, t, k) {
   if (p.breathCd > 0) p.breathCd = Math.max(0, p.breathCd - dt);
   if (p.ringCd > 0) p.ringCd = Math.max(0, p.ringCd - dt);
   if (p.hurtT > 0) p.hurtT -= dt;
+  if (p.puffKick > 0) p.puffKick = Math.max(0, p.puffKick - dt * 7);
+  if (p.superCd > 0) p.superCd = Math.max(0, p.superCd - dt);
+  if ((p.ability === 'dragon_flare' || p.ability === 'mega_blade') && p.superT > 0) {
+    p.superT -= dt;
+    if (p.superT <= 0) { p.superT = 0; endSuperAbility('time'); }
+  }
 
   if (p.dead) {
     p.deadT -= dt;
@@ -657,6 +742,8 @@ function updatePlayer(dt, t, k) {
     else if (ability === 'sword' && p.slashT <= 0 && p.slashCd <= 0) startSlash();
     else if (ability === 'acorn' && p.rollT <= 0 && p.rollCd <= 0) startRoll();
     else if (ability === 'mushroom' && p.ringCd <= 0) sporeRing();
+    else if (ability === 'dragon_flare' && p.superCd <= 0) startSuperAttack('dragon_flare');
+    else if (ability === 'mega_blade' && p.superCd <= 0) startSuperAttack('mega_blade');
   }
   if (k.down && p.held) swallowHeld();
 
@@ -685,7 +772,7 @@ function updatePlayer(dt, t, k) {
     p.inhaling = false;
   }
 
-  // ---- 점프 / 둥실 ----
+  // ---- 점프 / 발버둥 둥실 ----
   if (p.rollT > 0) {
     // 구르기 중: 자동 이동
     p.rollT -= dt;
@@ -694,25 +781,43 @@ function updatePlayer(dt, t, k) {
   } else if (p.hurtT <= 0) {
     if (jumpBuf > 0 && (p.onGround || p.coyote > 0)) {
       jumpBuf = 0;
-      p.vy = ability === 'mushroom' ? JUMP_V_MUSH : JUMP_V;
-      p.onGround = false; p.coyote = 0; p.riding = null; p.airTime = 0; p.floatMeter = 2.2; p.floating = false;
+      // 머금은 상태에서는 둥실 불가 · 묵직한 점프
+      p.vy = (ability === 'mushroom' ? JUMP_V_MUSH : JUMP_V) * (p.held ? 0.9 : 1);
+      p.onGround = false; p.coyote = 0; p.riding = null; p.airTime = 0; p.floatMeter = PUFF_STAMINA;
+      p.floating = false; p.puffing = false; p.puffT = 0; p.puffY0 = null; p.puffPulses = 0; p.puffKick = 0;
       audio.sfx(ability === 'mushroom' ? 'bounce' : 'jump');
       fx.puff(p.x, p.y + 0.1, 0xffffff, 0.3);
       if (p.inhaling) p.inhaling = false;
     }
   }
   // 짧은 점프(버튼 떼면 상승 감소)
-  if (!k.jumpHeld && p.vy > 0 && !p.onGround) p.vy -= 34 * dt;
-  // 둥실(공중에서 점프 홀드)
-  p.floating = false;
-  if (!p.onGround && p.rollT <= 0 && k.jumpHeld && p.vy < -0.4 && p.airTime > 0.05 && p.floatMeter > 0 && p.hurtT <= 0) {
-    p.floating = true;
-    if (p.vy < -FLOAT_SPEED) p.vy = Math.min(-FLOAT_SPEED, p.vy + 70 * dt);
-    else p.vy = -FLOAT_SPEED;
-    p.floatMeter -= dt;
-    p.puffT -= dt;
-    if (p.puffT <= 0) { p.puffT = 0.085; fx.puff(p.x, p.y + 0.15, 0xffffff, 0.3); audio.sfx('puff', 150); }
+  if (!k.jumpHeld && p.vy > 0 && !p.onGround && !p.puffing) p.vy -= 34 * dt;
+
+  // ---- 발버둥 둥실: 공중에서 점프를 꾹 누르면 볼이 빵빵해지며 발버둥 상승 ----
+  p.floating = p.puffing;
+  // 1) 공중에서 다시 탭(연타): 누를 때마다 즉시 파닥 상승 펄스 1회
+  if (k.jump && !p.onGround && p.rollT <= 0 && p.hurtT <= 0 && !p.held && p.airTime > 0.06 && p.floatMeter > 0 && !p.puffing) {
+    doFlutterPulse(p, PUFF_TAP_VY, true);
   }
+  // 2) 꾹 누르기: 정점 부근에서 puffing 진입 → 일정 리듬(0.24초)으로 둥실 상승 펄스
+  const canHoldPuff = !p.onGround && p.rollT <= 0 && p.hurtT <= 0 && !p.dead && !p.held && p.floatMeter > 0 && k.jumpHeld;
+  if (!p.puffing && canHoldPuff && p.airTime > 0.08 && p.vy <= PUFF_ENTER_VY) {
+    p.puffing = true; p.puffT = 0; p.puffY0 = p.y; p.puffPulses = 0; p.puffKick = 0;
+  }
+  if (p.puffing) {
+    if (!canHoldPuff) {
+      endPuff(p, !k.jumpHeld && !p.onGround);
+    } else {
+      p.floatMeter = Math.max(0, p.floatMeter - dt);
+      p.puffT -= dt;
+      if (p.puffT <= 0) {
+        p.puffT += PUFF_INTERVAL;
+        doFlutterPulse(p, PUFF_VY, false);
+      }
+      if (p.floatMeter <= 0) endPuff(p, false);
+    }
+  }
+  p.floating = p.puffing;
   // 중력
   if (!p.onGround) {
     p.vy -= GRAV * dt;
@@ -752,7 +857,8 @@ function updatePlayer(dt, t, k) {
   if (p.vy <= 0) {
     for (const m of world.mushrooms) {
       if (Math.abs(p.x - m.x) < m.w + 0.18 && prevY >= m.top - 0.04 && p.y <= m.top && p.y > m.top - 0.5) {
-        p.y = m.top; p.vy = 20.8; p.onGround = false; p.riding = null; p.floatMeter = 2.2; p.airTime = 0;
+        p.y = m.top; p.vy = 20.8; p.onGround = false; p.riding = null; p.floatMeter = PUFF_STAMINA; p.airTime = 0;
+        p.puffing = false; p.puffY0 = null; p.puffT = 0; p.floating = false;
         m.sq = 1;
         audio.sfx('bounce');
         fx.ring(m.x, m.top - 0.1, 0xffd0d8, 1.5, 0.3);
@@ -765,7 +871,8 @@ function updatePlayer(dt, t, k) {
   p.onGround = false; p.riding = null;
   resolveVertical(p, solids);
   if (p.onGround) {
-    p.floatMeter = 2.2;
+    p.floatMeter = PUFF_STAMINA;
+    p.puffing = false; p.floating = false; p.puffY0 = null; p.puffT = 0; p.puffKick = 0;
     if (!wasGround && impactVy < -6) {
       popo.onLand(-impactVy);
       if (impactVy < -13) audio.sfx('land');
@@ -829,11 +936,24 @@ function dropAbility() {
   if (!p.ability) return;
   const color = ABILITY_INFO[p.ability] ? ABILITY_INFO[p.ability].color : 0xffffff;
   p.ability = null; p.breathType = null; p.breathT = 0; p.slashT = 0; p.rollT = 0;
+  p.superT = 0; p.superUses = 0; p.superCd = 0;
   popo.setAbility(null);
   fx.ring(p.x, p.y + 0.5, color, 1.6, 0.3);
   fx.burst({ x: p.x, y: p.y + 0.5, color, count: 10, speed: 3.5, size: 0.14, life: 0.35, g: 4 });
   audio.sfx('release');
   updateHUD();
+}
+
+// 능력 장착(일반 5종 / 슈퍼 2종)
+function equipAbility(name) {
+  const p = G.player;
+  const info = ABILITY_INFO[name];
+  if (!info) return;
+  p.ability = name;
+  p.superT = info.super ? SUPER_TIME : 0;
+  p.superUses = info.super ? SUPER_USES : 0;
+  p.superCd = 0;
+  popo.setAbility(name);
 }
 
 function spitHeld() {
@@ -862,17 +982,17 @@ function swallowHeld() {
     return;
   }
   const info = ABILITY_INFO[h.ability];
-  p.ability = h.ability;
-  popo.setAbility(h.ability);
-  G.hitstop = 0.17;
-  p.invuln = Math.max(p.invuln, 1.05);
-  G.shake = Math.max(G.shake, 0.32);
-  audio.sfx('transform');
-  fx.ring(p.x, p.y + 0.5, info.color, 2.8, 0.45);
-  fx.ring(p.x, p.y + 0.5, 0xffffff, 1.7, 0.3);
-  fx.burst({ x: p.x, y: p.y + 0.5, color: info.color, count: 20, speed: 6, size: 0.18, life: 0.55, g: 6 });
-  fx.burst({ x: p.x, y: p.y + 0.5, color: info.accent, count: 10, speed: 4, size: 0.16, life: 0.5, g: 2, shape: 'star' });
-  showBanner(`${info.name} 변신!`, 1400, info.ui);
+  equipAbility(h.ability);
+  G.hitstop = info.super ? 0.26 : 0.17;
+  p.invuln = Math.max(p.invuln, info.super ? 1.4 : 1.05);
+  G.shake = Math.max(G.shake, info.super ? 0.5 : 0.32);
+  audio.sfx(info.super ? 'superTransform' : 'transform');
+  fx.ring(p.x, p.y + 0.5, info.color, info.super ? 4.0 : 2.8, 0.45);
+  fx.ring(p.x, p.y + 0.5, info.super ? 0x8a7cff : 0xffffff, info.super ? 2.8 : 1.7, 0.3);
+  if (info.super) fx.ring(p.x, p.y + 0.5, 0xffe27a, 5.2, 0.55);
+  fx.burst({ x: p.x, y: p.y + 0.5, color: info.color, count: info.super ? 30 : 20, speed: info.super ? 8 : 6, size: 0.18, life: 0.55, g: 6 });
+  fx.burst({ x: p.x, y: p.y + 0.5, color: info.accent, count: info.super ? 18 : 10, speed: 4, size: 0.16, life: 0.5, g: 2, shape: 'star' });
+  showBanner(info.super ? info.banner : `${info.name} 변신!`, info.super ? 1800 : 1400, info.ui);
   updateHUD();
 }
 
@@ -938,6 +1058,104 @@ function sporeRing() {
   audio.sfx('ring');
   fx.ring(cx, cy, 0xd8ff9a, 1.8, 0.32);
   G.shake = Math.max(G.shake, 0.12);
+}
+
+// ---------- 슈퍼 변신: 화염 용오름 / 별빛 대검 ----------
+function endSuperAbility() {
+  const p = G.player;
+  if (!p || !p.ability) return;
+  dropAbility();
+}
+
+function startSpeedLines(ms = 620) {
+  const el = document.getElementById('speedLines');
+  if (!el) return;
+  el.classList.remove('hidden', 'run');
+  void el.offsetWidth;
+  el.classList.add('run');
+  if (startSpeedLines._t) clearTimeout(startSpeedLines._t);
+  startSpeedLines._t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('run'); startSpeedLines._t = null; }, ms);
+}
+
+function superSweep(x0, y0, w, h, bossDmg) {
+  const p = G.player;
+  for (const b of G.world.blocks) {
+    if (!b.alive) continue;
+    if (overlapBox(x0, y0, w, h, b.x0, b.y0, 1, 1)) breakBlock(b, 'super');
+  }
+  for (const e of G.enemies) {
+    if (!e.alive || e.state === 'pulled' || e.state === 'kicked') continue;
+    if (overlapBox(x0, y0, w, h, e.x - e.hw, e.y - e.hh, e.hw * 2, e.hh * 2)) killEnemy(e, 'super');
+  }
+  if (G.boss && G.boss.active && G.boss.state !== 'dead' && overlapBox(x0, y0, w, h, G.boss.x - 1.55, G.boss.y - 1.15, 3.1, 2.3)) {
+    damageBoss(bossDmg, p.x);
+  }
+}
+
+function startSuperAttack(kind) {
+  const p = G.player, dir = p.facing;
+  if (p.superUses <= 0) { endSuperAbility(); return; }
+  p.superUses = Math.max(0, p.superUses - 1);
+  p.superCd = SUPER_CD;
+  G.superUseCount++;
+  if (kind === 'dragon_flare') {
+    // 화염 용오름: 짧은 히트스톱 + 카메라 줌/흔들림 + 거대 불꽃 기둥·별 불꽃이 앞쪽을 쓸어버린다
+    G.hitstop = 0.15; G.shake = Math.max(G.shake, 0.55); G.camKick = 0.38;
+    audio.sfx('dragonFlare');
+    const bx = p.x + dir * 0.7, by = p.y;
+    const flameCols = [0xff4a1e, 0xff6a1e, 0xff9a2a, 0xffd24a, 0xffe97a];
+    // 궁뚤거리며 솟아오르는 거대 불꽃 기둥
+    for (let i = 0; i < 54; i++) {
+      const u = Math.random();
+      const dx = u * 7.4;
+      const swirl = Math.sin(u * 7.5 + i) * 0.55;
+      fx._push({
+        kind: 'flame', x: bx + dir * dx, y: by - 0.3 + Math.random() * 5.4 + u * 0.3 + swirl * 0.5, z: 0.2 + Math.random() * 0.6,
+        vx: dir * (2.2 + Math.random() * 3.6), vy: 2.6 + Math.random() * 3.8, g: -3.4,
+        life: 0.42 + Math.random() * 0.4, s0: 0.4 + Math.random() * 0.3, s1: 1.35 + Math.random() * 1.2,
+        color: flameCols[Math.floor(Math.random() * flameCols.length)], opacity: 0.93,
+      });
+    }
+    // 휘쓸리는 큰 반투명 별 불꽃들
+    for (let i = 0; i < 6; i++) {
+      fx._push({
+        kind: 'star', x: bx + dir * (1.0 + i * 1.15), y: by + 0.7 + (i % 3) * 0.95 + Math.random() * 0.5, z: 0.42 + i * 0.02,
+        vx: dir * 2.6, vy: 0.7 + Math.random() * 1.1, rz: Math.random() * 6.28, spin: 4.2 * dir,
+        life: 0.5 + Math.random() * 0.16, s0: 0.65, s1: 1.55 + (i % 2) * 0.5,
+        color: i % 2 ? 0xffc84a : 0xff7a3a, opacity: 0.8,
+      });
+    }
+    fx.ring(p.x + dir * 1.1, p.y + 0.7, 0xffb04a, 4.4, 0.45);
+    fx.ring(p.x + dir * 2.2, p.y + 0.9, 0x8a7cff, 5.8, 0.5);
+    fx.burst({ x: p.x + dir * 2.6, y: p.y + 1.0, color: 0xffd24a, count: 22, speed: 9.5, size: 0.24, life: 0.55, g: 2 });
+    const x0 = dir > 0 ? p.x - 0.8 : p.x - 7.6;
+    superSweep(x0, p.y - 1.4, 8.6, 7.8, 3);
+  } else {
+    // 별빛 대검: 초대형 하늘빛 3D 대검을 위에서 아래로 크게 내려치기
+    G.hitstop = 0.22; G.shake = Math.max(G.shake, 0.8); G.camKick = 0.5;
+    audio.sfx('megaBlade');
+    startSpeedLines(900);
+    G.superFx = { type: 'mega_blade', t: 0, dur: 0.5, x: p.x, y: p.y, facing: dir };
+    for (let i = 0; i < 4; i++) {
+      fx._push({
+        kind: 'slash', x: p.x + dir * (1.5 + i * 1.15), y: p.y + 0.8 + i * 0.55, z: 0.34 + i * 0.02,
+        vx: dir * 2.8, rz: dir > 0 ? -Math.PI * 0.575 : Math.PI * 0.575,
+        s0: 1.3 + i * 0.4, s1: 3.2 + i * 0.55, life: 0.3 + i * 0.02,
+        color: i === 1 ? 0xffffff : (i % 2 ? 0xa8f0ff : 0x8fdcff), opacity: 0.92, spin: 2 * dir,
+      });
+    }
+    fx.ring(p.x + dir * 1.5, p.y + 0.9, 0x9fe8ff, 5.4, 0.42);
+    fx.ring(p.x + dir * 1.5, p.y + 0.9, 0xd8c8ff, 3.6, 0.32);
+    fx.burst({ x: p.x + dir * 2.4, y: p.y + 1.0, color: 0xa8f0ff, count: 24, speed: 10.5, size: 0.22, life: 0.5, g: 2, shape: 'star' });
+    const x0 = dir > 0 ? p.x - 0.8 : p.x - 8.4;
+    superSweep(x0, p.y - 1.4, 9.4, 7.8, 3);
+  }
+  updateHUD();
+  if (p.superUses <= 0) {
+    // 마지막 한 방 뒤에는 여운을 주고 해제
+    p.superT = 0;
+    setTimeout(() => { if (G.player === p && p.superUses <= 0 && (p.ability === 'dragon_flare' || p.ability === 'mega_blade')) endSuperAbility(); }, 0);
+  }
 }
 
 function breathTick(dt, type) {
@@ -1100,7 +1318,7 @@ function updateEnemies(dt, t) {
     // 일반 AI
     model.group.scale.setScalar(1);
     if (e.flying) {
-      if (e.type === 'blade') {
+      if (e.type === 'blade' || e.type === 'super_blade') {
         e.x = e.baseX + Math.sin(t * 1.5 + e.phase) * e.range;
         e.y = e.baseY + Math.sin(t * 3.1 + e.phase) * 0.4;
         e.dir = Math.cos(t * 1.5 + e.phase) >= 0 ? 1 : -1;
@@ -1113,11 +1331,11 @@ function updateEnemies(dt, t) {
       e.x += e.dir * e.speed * dt;
       if (e.x > e.baseX + e.range) { e.x = e.baseX + e.range; e.dir = -1; }
       if (e.x < e.baseX - e.range) { e.x = e.baseX - e.range; e.dir = 1; }
-      if (e.type === 'mushroom' || e.type === 'fire') {
+      if (e.type === 'mushroom' || e.type === 'fire' || e.type === 'super_fire') {
         e.hopT -= dt;
         if (e.hopT <= 0 && e.y <= e.baseY + 0.02 && e.vy === 0) {
           e.vy = e.type === 'mushroom' ? 10.0 : 7.5;
-          e.hopT = e.type === 'mushroom' ? 1.25 : 1.9;
+          e.hopT = e.type === 'mushroom' ? 1.25 : (e.type === 'super_fire' ? 1.5 : 1.9);
         }
         if (e.y > e.baseY + 0.01 || e.vy > 0) {
           e.vy -= GRAV * dt; e.y += e.vy * dt;
@@ -1219,13 +1437,13 @@ function updateProjectiles(dt) {
 
 function chooseBossPattern(b) {
   const p = G.player;
-  const opts = b.hp <= b.maxHp / 2 ? ['jump', 'rain', 'charge', 'rain'] : ['jump', 'rain', 'charge'];
+  const opts = b.enraged ? ['jump', 'rain', 'charge', 'rain', 'charge'] : ['jump', 'rain', 'charge'];
   const pat = opts[b.cycleIdx % opts.length];
   b.cycleIdx++;
-  if (pat === 'jump') { b.state = 'jump'; b.sub = 'crouch'; b.timer = 0.3; b.squash = 0.35; b.expr = 'angry'; b.model.setExpr('angry'); }
+  if (pat === 'jump') { b.state = 'jump'; b.sub = 'crouch'; b.timer = b.enraged ? 0.24 : 0.3; b.squash = 0.35; b.expr = 'angry'; b.model.setExpr('angry'); }
   else if (pat === 'rain') { b.state = 'rain'; b.timer = 1.15; b.dropsSpawned = 0; b.expr = 'cast'; b.model.setExpr('cast'); }
   else {
-    b.state = 'charge'; b.sub = 'windup'; b.timer = 0.55; b.dir = p.x >= b.x ? 1 : -1; b.charges = b.hp <= b.maxHp / 2 ? 3 : 2;
+    b.state = 'charge'; b.sub = 'windup'; b.timer = b.enraged ? 0.42 : 0.55; b.dir = p.x >= b.x ? 1 : -1; b.charges = b.enraged ? 3 : 2;
     b.expr = 'charge'; b.model.setExpr('charge');
   }
 }
@@ -1255,6 +1473,15 @@ function updateBoss(dt, t) {
     return;
   }
   const spd = b.slowT > 0 ? 0.55 : 1;
+  // 후반 페이즈(HP 절반 이하): 분노 모드 — 색·속도·공격이 더 격렬해진다
+  if (!b.enraged && b.hp <= b.maxHp / 2) {
+    b.enraged = true;
+    showBanner('👑 구름대왕 분노!', 1500, '#e0457a');
+    fx.ring(b.x, b.y, 0xff6a8a, 4.2, 0.5);
+    fx.burst({ x: b.x, y: b.y, color: 0xff6a8a, count: 18, speed: 6, size: 0.2, life: 0.6 });
+    G.shake = Math.max(G.shake, 0.45);
+    audio.sfx('bossSlam', 0);
+  }
   b.lookX = clamp((p.x - b.x) / 5, -1, 1);
   b.lookY = clamp((p.y + 0.5 - b.y) / 4, -1, 1);
   if (b.state !== 'intro' && b.touchCd <= 0 && !p.dead) {
@@ -1267,7 +1494,7 @@ function updateBoss(dt, t) {
       b.timer -= dt;
       b.expr = 'angry'; b.raiseHands = false;
       b.y += (b.baseY - b.y) * Math.min(1, dt * 4);
-      if (b.timer <= 0) { b.state = 'idle'; b.timer = 0.8; }
+      if (b.timer <= 0) { b.state = 'idle'; b.timer = b.enraged ? 0.55 : 0.8; }
       break;
     }
     case 'idle': {
@@ -1277,8 +1504,7 @@ function updateBoss(dt, t) {
       b.y += (b.baseY - b.y) * Math.min(1, dt * 6);
       if (b.timer <= 0) chooseBossPattern(b);
       break;
-    }
-    case 'jump': {
+    }    case 'jump': {
       if (b.sub === 'crouch') {
         b.timer -= dt * spd;
         b.squash = Math.max(b.squash, 0.42 * (1 - Math.max(0, b.timer) / 0.3));
@@ -1300,7 +1526,7 @@ function updateBoss(dt, t) {
         }
       } else {
         b.timer -= dt * spd;
-        if (b.timer <= 0) { b.state = 'idle'; b.timer = 0.75; }
+        if (b.timer <= 0) { b.state = 'idle'; b.timer = b.enraged ? 0.5 : 0.75; }
       }
       break;
     }
@@ -1319,7 +1545,7 @@ function updateBoss(dt, t) {
           audio.sfx('bossJump', 60);
         }
       }
-      if (b.timer <= 0) { b.state = 'idle'; b.timer = 0.85; b.raiseHands = false; }
+      if (b.timer <= 0) { b.state = 'idle'; b.timer = b.enraged ? 0.58 : 0.85; b.raiseHands = false; }
       break;
     }
     case 'charge': {
@@ -1361,6 +1587,7 @@ function damagePlayer(dmg, fromX) {
   if (p.rollT > 0) return;
   p.hp -= dmg;
   p.invuln = 1.4; p.hurtT = 0.28; p.inhaling = false; p.breathType = null; p.breathT = 0; p.slashT = 0;
+  p.puffing = false; p.floating = false; p.puffY0 = null; p.puffKick = 0;
   G.shake = Math.max(G.shake, 0.28);
   audio.sfx('hurt');
   fx.burst({ x: p.x, y: p.y + 0.5, color: 0xff6fa8, count: 10, speed: 4.5, size: 0.15, life: 0.4 });
@@ -1377,6 +1604,7 @@ function diePlayer() {
   if (p.dead) return;
   p.dead = true; p.deadT = 1.15; p.vy = 10; p.vx = 0;
   p.held = null; p.breathType = null; p.breathT = 0; p.slashT = 0; p.rollT = 0;
+  p.puffing = false; p.floating = false;
   G.lives = Math.max(0, G.lives - 1);
   G.shake = Math.max(G.shake, 0.4);
   audio.sfx('die');
@@ -1389,7 +1617,7 @@ function respawnOrGameover() {
   if (G.lives > 0) {
     p.dead = false; p.x = p.spawn[0]; p.y = p.spawn[1]; p.vx = 0; p.vy = 0;
     p.hp = p.maxHp; p.invuln = 1.8; p.hurtT = 0; p.facing = 1; p.onGround = false; p.riding = null;
-    p.airTime = 0; p.floatMeter = 2.2; p.floatT = 0;
+    p.airTime = 0; p.floatMeter = PUFF_STAMINA; p.puffing = false; p.floating = false; p.puffY0 = null; p.puffT = 0; p.puffKick = 0;
     popo.root.rotation.z = 0; popo.rollAngle = 0;
     if (G.boss) resetBoss();
     for (const e of G.enemies) if (e.alive && e.state === 'pulled') e.state = 'idle';
@@ -1450,15 +1678,25 @@ function checkGoal() {
 
 function completeStageSave() {
   const idx = G.stageIndex;
-  if (idx < 2) save.cleared[idx] = true;
-  if (idx === 2) save.cleared[2] = true;
+  if (idx >= 0 && idx < STAGE_COUNT) save.cleared[idx] = true;
   for (let i = 0; i < 3; i++) if (G.gearTaken[i]) save.gears[idx][i] = true;
   save.bestStars[idx] = Math.max(save.bestStars[idx], G.starCount);
   writeSave();
 }
+function overallGearCount() {
+  let n = 0;
+  for (let i = 0; i < STAGE_COUNT; i++) {
+    if (i === G.stageIndex && G.gearTaken) n += G.gearTaken.filter(Boolean).length;
+    else n += (save.gears[i] || []).filter(Boolean).length;
+  }
+  return n;
+}
 function statsHTML() {
   const g = G.gearTaken.filter(Boolean).length;
-  return `<div class="stat">별 <b>★ ${G.starCount}</b></div><div class="stat">톱니바퀴 <b>⚙ ${g}/3</b></div><div class="stat">남은 목숨 <b>× ${G.lives}</b></div>`;
+  const clearedN = save.cleared.filter(Boolean).length;
+  const totalG = overallGearCount();
+  return `<div class="stat">별 <b>★ ${G.starCount}</b></div><div class="stat">톱니바퀴 <b>⚙ ${g}/3</b></div><div class="stat">남은 목숨 <b>× ${G.lives}</b></div>`
+    + `<div class="stat">전체 클리어 <b>${clearedN}/${STAGE_COUNT}</b></div><div class="stat">전체 톱니바퀴 <b>⚙ ${totalG}/${STAGE_COUNT * 3}</b></div>`;
 }
 
 function stageClear() {
@@ -1524,7 +1762,8 @@ function updateCamera(dt) {
   if (G.mode === 'play' && G.player) tiltY = clamp(G.player.vy * 0.045, -0.8, 0.9);
   let sx = 0, sy = 0;
   if (G.shake > 0.001) { sx = (Math.random() - 0.5) * G.shake * 1.5; sy = (Math.random() - 0.5) * G.shake * 1.5; }
-  const zTarget = bossFightOn() ? 16.8 : CAM_Z;
+  const zTarget = (bossFightOn() ? 16.8 : CAM_Z) - G.camKick * 3.2;
+  if (G.camKick > 0) G.camKick = Math.max(0, G.camKick - dt * 1.5);
   cam.z += (zTarget - cam.z) * Math.min(1, dt * 2.2);
   camera.position.set(cam.x + sx, cam.y + CAM_LIFT + sy, cam.z);
   camera.lookAt(cam.x + sx * 0.4, cam.y + 0.4 + tiltY + sy * 0.4, 0);
@@ -1535,7 +1774,7 @@ function updateCamera(dt) {
   rimLight.position.set(cam.x - 10, cam.y + 9, -12);
 }
 
-const popoState = { onGround: true, vx: 0, vy: 0, facing: 1, inhaling: false, held: false, ability: null, rolling: false, airFloat: false, slashT: 0 };
+const popoState = { onGround: true, vx: 0, vy: 0, facing: 1, inhaling: false, held: false, ability: null, rolling: false, airFloat: false, puffing: false, puffKick: 0, slashT: 0 };
 function updateVisuals(dt) {
   const p = G.player;
   if (!p || !popo) return;
@@ -1543,7 +1782,7 @@ function updateVisuals(dt) {
   if (G.mode === 'title') {
     popoState.onGround = true; popoState.vx = 0; popoState.vy = 0; popoState.facing = -1;
     popoState.inhaling = false; popoState.held = false; popoState.ability = null;
-    popoState.rolling = false; popoState.airFloat = false; popoState.slashT = 0;
+    popoState.rolling = false; popoState.airFloat = false; popoState.puffing = false; popoState.puffKick = 0; popoState.slashT = 0;
     popo.root.visible = true;
     popo.update(dt, popoState);
     return;
@@ -1551,8 +1790,11 @@ function updateVisuals(dt) {
   popoState.onGround = p.onGround;
   popoState.vx = p.vx; popoState.vy = p.vy; popoState.facing = p.facing;
   popoState.inhaling = p.inhaling; popoState.held = !!p.held; popoState.ability = p.ability;
-  popoState.rolling = p.rollT > 0; popoState.airFloat = p.floating && !p.onGround;
+  popoState.rolling = p.rollT > 0; popoState.airFloat = p.puffing && !p.onGround;
+  popoState.puffing = p.puffing && !p.onGround; popoState.puffKick = p.puffKick;
   popoState.slashT = p.ability === 'sword' ? Math.max(0, p.slashT) : 0;
+  // 슈퍼 무기 이펙트(별빛 대검 3D 메쉬)
+  updateSuperFxVisual(dt);
   // 무적 깜빡임
   popo.root.visible = !(p.invuln > 0 && !p.dead && Math.floor(G.visTime * 16) % 2 === 0);
   if (p.dead) popo.root.rotation.z += dt * 9;
@@ -1581,9 +1823,15 @@ function updateHUD() {
   els.starScore.textContent = String(G.starCount);
   const info = p.ability ? ABILITY_INFO[p.ability] : null;
   els.abilityBadge.classList.toggle('hidden', !info);
+  els.abilityBadge.classList.toggle('super', !!(info && info.super));
   if (info) {
-    els.abilityBadgeName.textContent = info.name;
-    els.abilityBadge.style.background = info.ui;
+    if (info.super) {
+      els.abilityBadgeName.textContent = `${info.label} ×${p.superUses} · ${Math.ceil(p.superT)}s`;
+      els.abilityBadge.style.background = '';
+    } else {
+      els.abilityBadgeName.textContent = info.name;
+      els.abilityBadge.style.background = info.ui;
+    }
     els.abilityName.textContent = info.name;
     els.faceIcon.style.background = `radial-gradient(circle at 35% 28%, rgba(255,255,255,.8), ${info.ui} 55%, rgba(50,20,50,.35) 100%)`;
   } else {
@@ -1593,6 +1841,13 @@ function updateHUD() {
   els.hpFill.style.width = Math.round(clamp(p.hp / p.maxHp, 0, 1) * 100) + '%';
   els.hpFill.classList.toggle('low', p.hp <= 3);
   els.hpNum.textContent = String(Math.max(0, p.hp));
+  if (els.puffFill) {
+    els.puffFill.style.width = Math.round(clamp(p.floatMeter / PUFF_STAMINA, 0, 1) * 100) + '%';
+    els.puffFill.classList.toggle('empty', p.floatMeter <= 0.01);
+    els.puffFill.classList.toggle('active', p.puffing);
+  }
+  if (els.stagePill) els.stagePill.textContent = `${G.stageIndex + 1}/${STAGE_COUNT}`;
+  if (els.gearTotal) els.gearTotal.textContent = `${overallGearCount()}/${STAGE_COUNT * 3}`;
   updateBossHUD();
 }
 
@@ -1609,6 +1864,71 @@ function updateHUDLive(dt) {
   }
   G.hudT -= dt;
   if (G.hudT <= 0) { G.hudT = 0.1; updateHUD(); }
+}
+
+// ================= 슈퍼 무기 3D 이펙트(별빛 대검) =================
+let superSwordGroup = null;
+function buildSuperSword() {
+  const g = new THREE.Group();
+  g.visible = false;
+  const bladeMat = new THREE.MeshPhysicalMaterial({ color: 0xa8f0ff, emissive: 0x4ac8ff, emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.9, clearcoat: 1 });
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd24a, metalness: 0.7, roughness: 0.25, emissive: 0xffa000, emissiveIntensity: 0.6 });
+  const gripMat = new THREE.MeshStandardMaterial({ color: 0x3a4a9a, roughness: 0.6 });
+  const wingMat = new THREE.MeshBasicMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false });
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(1.15, 8.4, 0.24), bladeMat);
+  blade.position.y = 4.9; g.add(blade);
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.26, 8.2, 0.32), edgeMat);
+  ridge.position.y = 4.9; g.add(ridge);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.82, 1.8, 4), bladeMat);
+  tip.position.y = 10.0; tip.rotation.y = Math.PI / 4; tip.scale.set(1, 1, 0.35); g.add(tip);
+  for (const sx of [-1, 1]) {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.3, 7.4, 0.06), wingMat);
+    wing.position.set(sx * 0.72, 4.9, 0); g.add(wing);
+  }
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.42, 0.55), goldMat);
+  guard.position.y = 0.55; g.add(guard);
+  const guardGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), new THREE.MeshStandardMaterial({ color: 0x8ff0ff, emissive: 0x4ac8ff, emissiveIntensity: 1.0, roughness: 0.1 }));
+  guardGem.position.set(0, 0.55, 0.32); g.add(guardGem);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 2.0, 12), gripMat);
+  grip.position.y = -0.6; g.add(grip);
+  const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), goldMat);
+  pommel.position.y = -1.75; g.add(pommel);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0x8fe8ff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.scale.set(11, 16, 1); glow.position.y = 5.2; g.add(glow);
+  g.userData = { bladeMat, edgeMat, wingMat, glowMat: glow.material };
+  scene.add(g);
+  superSwordGroup = g;
+}
+function updateSuperFxVisual(dt) {
+  const sf = G.superFx;
+  if (!sf) { if (superSwordGroup && superSwordGroup.visible) superSwordGroup.visible = false; return; }
+  sf.t += dt;
+  const u = clamp(sf.t / sf.dur, 0, 1);
+  if (superSwordGroup) {
+    const g = superSwordGroup;
+    g.visible = u < 1;
+    let ang, yy, xoff;
+    if (u < 0.26) {
+      const k = u / 0.26;
+      ang = -0.35 - k * 0.1; yy = 2.5; xoff = 0.7;
+    } else if (u < 0.58) {
+      const k = (u - 0.26) / 0.32;
+      const e = 1 - Math.pow(1 - k, 2);
+      ang = -0.45 - e * 1.95; yy = 2.5 - e * 1.0; xoff = 0.7 + e * 1.5;
+    } else {
+      ang = -2.4; yy = 1.5; xoff = 2.2;
+    }
+    const fade = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : 1;
+    g.scale.set(1, 1, 1);
+    g.position.set(sf.x + sf.facing * xoff, sf.y + yy, 0.42);
+    g.rotation.z = sf.facing * ang;
+    g.userData.bladeMat.opacity = 0.9 * fade;
+    g.userData.wingMat.opacity = 0.42 * fade;
+    g.userData.edgeMat.opacity = 0.85 * fade;
+    g.userData.glowMat.opacity = 0.6 * fade;
+  }
+  if (u >= 1) G.superFx = null;
 }
 
 // ================= 배너 =================
@@ -1641,12 +1961,12 @@ function showScreenForMode() {
 }
 function updateTitleBest() {
   const c = save.cleared.filter(Boolean).length;
-  const g = save.gears.flat().filter(Boolean).length;
+  const g = totalSavedGears();
   const s = save.bestStars.reduce((a, b) => a + b, 0);
-  els.titleBest.textContent = `기록 · 클리어 ${c}/3 · 별 ★ ${s} · 톱니바퀴 ⚙ ${g}/9`;
+  els.titleBest.textContent = `기록 · 클리어 ${c}/${STAGE_COUNT} · 별 ★ ${s} · 톱니바퀴 ⚙ ${g}/${STAGE_COUNT * 3}`;
 }
 function refreshStageList() {
-  const emoji = ['🌿', '❄️', '🌙'];
+  const emoji = ['🌿', '❄️', '🌋', '🍰', '🏛️', '🏰'];
   els.stageList.innerHTML = STAGES.map((st, i) => {
     const locked = !stageUnlocked(i);
     const cleared = save.cleared[i];
@@ -1738,7 +2058,7 @@ function bindUI() {
   els.btnClearStages.addEventListener('click', () => { audio.sfx('ui'); openStageSelect(); });
   els.btnRetry.addEventListener('click', () => { audio.sfx('ui'); startStage(G.stageIndex, { mode: 'play' }); });
   els.btnGoStages.addEventListener('click', () => { audio.sfx('ui'); openStageSelect(); });
-  els.btnEndingAgain.addEventListener('click', () => { audio.sfx('ui'); startStage(2, { mode: 'play' }); });
+  els.btnEndingAgain.addEventListener('click', () => { audio.sfx('ui'); startStage(STAGES.length - 1, { mode: 'play' }); });
   els.btnEndingStages.addEventListener('click', () => { audio.sfx('ui'); openStageSelect(); });
 
   // 오버레이 바깥을 눌러도 게임 입력이 새지 않도록
@@ -1771,11 +2091,11 @@ function frame(now) {
     while (G.acc >= DT && n < 8) { simulate(DT); G.acc -= DT; n++; }
     if (G.acc > DT * 8) G.acc = 0;
   }
-  if (G.world) G.world.animate(dt, G.visTime);
-  if (fx) fx.update(dt);
-  updateVisuals(dt);
-  updateCamera(dt);
-  updateHUDLive(dt);
+  if (G.world) G.world.animate(G.freezeVis ? 0 : dt, G.visTime);
+  if (fx) fx.update(G.freezeVis ? 0 : dt);
+  updateVisuals(G.freezeVis ? 0 : dt);
+  updateCamera(G.freezeVis ? 0 : dt);
+  updateHUDLive(G.freezeVis ? 0 : dt);
   if (!contextLost()) renderer.render(scene, camera);
 }
 
@@ -1788,6 +2108,7 @@ function boot() {
     return;
   }
   fx = new FX(scene);
+  buildSuperSword();
   audio.setBgm(save.bgm);
   audio.setSfx(save.sfx);
   bindUI();
@@ -1810,25 +2131,52 @@ function boot() {
 }
 
 // ================= 테스트/검증 API =================
+function apiPose() {
+  if (!popo) return null;
+  const r = (m) => (m ? +m.rotation.z.toFixed(3) : 0);
+  const f = (m) => (m ? [+m.position.x.toFixed(3), +m.position.y.toFixed(3), +m.position.z.toFixed(3), +m.rotation.x.toFixed(3)] : null);
+  return {
+    armZL: r(popo.arms[0]), armZR: r(popo.arms[1]),
+    armYL: +popo.arms[0].position.y.toFixed(3), armYR: +popo.arms[1].position.y.toFixed(3),
+    footL: f(popo.feet[0]), footR: f(popo.feet[1]),
+    bodyScale: [+popo.bodyPivot.scale.x.toFixed(3), +popo.bodyPivot.scale.y.toFixed(3)],
+    cheekScale: popo.cheeks && popo.cheeks[0] ? +popo.cheeks[0].scale.x.toFixed(3) : 0,
+    puffAmt: +popo.puffAmt.toFixed(3),
+  };
+}
+
 function apiState() {
   const p = G.player;
   const b = G.boss;
   return {
+    version: '1.1.0',
     mode: G.mode, paused: G.paused, manual: G.manual, stageIndex: G.stageIndex, stageKey: G.stage ? G.stage.key : null,
+    stageName: G.stage ? G.stage.name : null, stageTheme: G.stage ? G.stage.theme : null, stageCount: STAGES.length,
+    stageInfo: G.stage && G.world ? {
+      gears: G.world.gears.length, stars: G.world.stars.length, enemies: (G.stage.enemies || []).length,
+      platforms: G.stage.platforms.length, clouds: G.stage.clouds.length, mushrooms: G.stage.mushrooms.length,
+      hasGoal: !!G.stage.goal, hasBoss: !!G.stage.arena,
+    } : null,
     time: G.simTime,
     player: p ? {
       x: p.x, y: p.y, vx: p.vx, vy: p.vy, facing: p.facing, onGround: p.onGround, hp: p.hp, maxHp: p.maxHp,
       invuln: p.invuln, ability: p.ability, held: p.held ? { type: p.held.type, ability: p.held.ability, star: !!p.held.star } : null,
       inhaling: p.inhaling, rolling: p.rollT > 0, slashT: p.slashT, breath: p.breathType, floating: p.floating,
+      puffing: p.puffing, puffMeter: +p.floatMeter.toFixed(3), puffPulses: p.puffPulses, puffKick: +p.puffKick.toFixed(3), puffY0: p.puffY0,
+      superT: +p.superT.toFixed(2), superUses: p.superUses, superCd: +p.superCd.toFixed(2),
       dead: p.dead, lives: G.lives,
     } : null,
-    stars: G.starCount, gears: G.gearTaken.slice(), gearCount: G.gearCount,
+    pose: apiPose(),
+    stars: G.starCount, gears: G.gearTaken.slice(), gearCount: G.gearCount, puffRings: G.puffRingCount, superUsesTotal: G.superUseCount,
     enemies: G.enemies.filter((e) => e.alive).map((e) => ({ type: e.type, x: +e.x.toFixed(2), y: +e.y.toFixed(2), state: e.state, frozen: e.freezeT > 0 })),
     blocksAlive: G.world ? G.world.blocks.filter((b2) => b2.alive).length : 0,
     drops: G.drops.filter((d) => d.alive).map((d) => ({ x: +d.x.toFixed(2), y: +d.y.toFixed(2), landed: d.landed, state: d.state })),
     projectiles: G.projectiles.filter((pr) => pr.alive).length,
-    boss: b ? { active: b.active, state: b.state, sub: b.sub, hp: b.hp, maxHp: b.maxHp, x: b.x, y: b.y } : null,
+    boss: b ? { active: b.active, state: b.state, sub: b.sub, hp: b.hp, maxHp: b.maxHp, x: b.x, y: b.y, enraged: !!b.enraged } : null,
+    superFx: G.superFx ? { type: G.superFx.type, t: +G.superFx.t.toFixed(3) } : null,
+    superSword: !!(superSwordGroup && superSwordGroup.visible),
     fxCount: fx ? fx.list.length : 0,
+    fxKinds: fx ? fx.list.reduce((m, e) => { m[e.kind] = (m[e.kind] || 0) + 1; return m; }, {}) : {},
     render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles },
   };
 }
@@ -1852,18 +2200,19 @@ function apiStep(sec, inp) {
 }
 
 window.__POPO3D__ = {
-  version: '1.0.0',
+  version: '1.1.0',
   ready: () => G.ready,
   state: apiState,
+  pose: apiPose,
   setManual(v) { G.manual = !!v; G.acc = 0; },
   startStage(i, mode) { startStage(i || 0, { mode: mode === 'title' ? 'title' : 'play' }); return apiState(); },
   step: apiStep,
   press(act) { if (act in edge) triggerEdge(act); return apiState(); },
   inputs() { return { ...input }; },
   clearInput() { resetInput(); },
-  teleport(x, y) { const p = G.player; p.x = x; p.y = y; p.vx = 0; p.vy = 0; p.onGround = false; p.riding = null; camSnap(); return apiState(); },
+  teleport(x, y) { const p = G.player; p.x = x; p.y = y; p.vx = 0; p.vy = 0; p.onGround = false; p.riding = null; p.puffing = false; p.puffY0 = null; camSnap(); return apiState(); },
   setFacing(f) { G.player.facing = f >= 0 ? 1 : -1; return apiState(); },
-  giveAbility(name) { const p = G.player; p.ability = name || null; popo.setAbility(p.ability); updateHUD(); return apiState(); },
+  giveAbility(name) { equipAbility(name || null); updateHUD(); return apiState(); },
   setHeld(type) {
     const p = G.player;
     if (!type) p.held = null;
@@ -1880,8 +2229,10 @@ window.__POPO3D__ = {
   collectAllStars() { for (const s of G.world.stars) if (!s.taken) collectStar(s); return apiState(); },
   setQuality(q) { save.quality = q === 'low' ? 'low' : 'high'; applyQuality(); writeSave(); return save.quality; },
   renderNow() { if (contextLost()) return 0; if (G.world) G.world.animate(0.016, G.visTime); updateVisuals(0.016); updateCamera(0); renderer.render(scene, camera); return renderer.info.render.calls; },
+  freezeVisuals(v) { G.freezeVis = !!v; return G.freezeVis; },
   togglePause(force) { togglePause(force); return G.paused; },
   save: () => JSON.parse(JSON.stringify(save)),
+  reloadSave() { save = loadSave(); updateTitleBest(); return JSON.parse(JSON.stringify(save)); },
   webgl() {
     const gl = renderer.getContext();
     return {

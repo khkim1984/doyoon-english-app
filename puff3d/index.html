@@ -34,6 +34,8 @@
       <span class="gear-slot"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14.39 2h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L3.15 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.61.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.49.42h3.84c.23 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.21.1.48.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.4A3.4 3.4 0 1 1 12 8.6a3.4 3.4 0 0 1 0 6.8z"/></svg></span>
       <span class="gear-slot"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14.39 2h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L3.15 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.61.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.49.42h3.84c.23 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.21.1.48.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.4A3.4 3.4 0 1 1 12 8.6a3.4 3.4 0 0 1 0 6.8z"/></svg></span>
     </div>
+    <div class="pill stage-pill" id="stagePill" title="스테이지">1/6</div>
+    <div class="pill gear-total-pill" title="전체 톱니바퀴">⚙ <span id="gearTotal">0/18</span></div>
     <div class="pill lives-pill"><span class="popo-dot"></span><span id="lives">×3</span></div>
     <div class="pill star-pill"><span class="star-glyph">★</span><span id="starScore">0</span></div>
     <div class="pill ability-pill hidden" id="abilityBadge"><span id="abilityBadgeName">변신</span></div>
@@ -47,6 +49,7 @@
     <div class="face" id="faceIcon"><i></i><i></i></div>
     <div class="hp-wrap">
       <div class="hp-bar"><div id="hpFill"></div></div>
+      <div class="puff-bar" title="발버둥 스태미나"><div id="puffFill"></div></div>
       <div class="name-row"><span id="abilityName">포포</span><span id="hpNum">8</span></div>
     </div>
   </div>
@@ -57,6 +60,7 @@
   <div id="hint" class="hidden">▼ 변신!</div>
 </div>
 <div id="banner" class="hidden"></div>
+<div id="speedLines" class="hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <!-- ================= 터치 컨트롤 ================= -->
 <div id="touch" class="hidden">
@@ -78,13 +82,13 @@
     <div class="title-kicker">POPO 3D ADVENTURE</div>
     <div class="title-logo">포포 <span>3D</span></div>
     <div class="title-sub">별빛 대모험</div>
-    <p class="title-desc">분홍 별젤리 친구 <b>포포</b>와 함께<br>5가지 변신으로 별빛 톱니바퀴를 찾아라!</p>
+    <p class="title-desc">분홍 별젤리 친구 <b>포포</b>와 함께<br>5가지 변신과 발버둥 둥실로 별빛 톱니바퀴를 찾아라!<br><b>6개 스테이지 · 톱니바퀴 18개</b></p>
     <div class="title-btns">
       <button id="btnStart" class="big-btn primary">모험 시작</button>
       <button id="btnStages" class="big-btn">스테이지 선택</button>
     </div>
     <div class="title-best" id="titleBest"></div>
-    <div class="title-keys">키보드: ←→ 이동 · ↑/Space 점프(꾹=둥실) · Z 흡입/공격 · ↓ 변신 · X 해제 · P 일시정지</div>
+    <div class="title-keys">키보드: ←→ 이동 · ↑/Space 점프(꾹=발버둥 둥실) · Z 흡입/공격 · ↓ 변신 · X 해제 · P 일시정지</div>
   </div>
 </div>
 
@@ -143,7 +147,7 @@
   <div class="panel ending-panel">
     <div class="ending-crown">👑</div>
     <h2>별빛을 되찾았어! ✨</h2>
-    <p class="panel-desc">구름대왕을 물리치고 별빛 왕의 성에<br>평화가 돌아왔어요!</p>
+    <p class="panel-desc">구름대왕을 물리치고 6개 스테이지 별빛 왕의 성에<br>평화가 돌아왔어요!</p>
     <div id="endingStats" class="stats"></div>
     <div class="pause-btns row">
       <button id="btnEndingAgain" class="big-btn primary">다시 하기</button>

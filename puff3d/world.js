@@ -31,6 +31,60 @@ export const THEMES = {
     weather: 'snow', bgType: 'frost',
     cloud: { color: 0xffffff, emissive: 0xe2f2ff, emissiveIntensity: 0.85, opacity: 0.94 },
   },
+  // Stage 3: 노을 화산 절벽 — 자주·주황 노을 하늘 + 빛나는 용암 바다 + 현무암 기둥·황금 틈
+  volcano: {
+    skyTop: 0x3a1252, skyMid: 0xd94a52, skyBottom: 0xffc06a,
+    sun: { color: 0xfff0b0, glow: 0xff7a3a, size: 36, frac: 0.52, y: 21, z: -95 },
+    sea: { deep: 0x7a1406, shallow: 0xff6a14, spark: 0xffec9a },
+    lava: true,
+    pillar: { main: 0x3c2c3a, light: 0x6c4c5a, dark: 0x211826, accent: 0xffa63a },
+    hill: 0x5e2130, hill2: 0x42182a,
+    hemi: { sky: 0xffc890, ground: 0x7a2a20, intensity: 1.12 },
+    sunLight: { color: 0xffc890, intensity: 2.35 },
+    rim: { color: 0xff7a4a, intensity: 1.25 },
+    seaY: -3.4,
+    dirt: 0x4a2e38, dirtDark: 0x2c1c26, cap: 0x6a4050, capLight: 0xffa64a,
+    groundLayer: { color: 0x241620, y: -0.78, h: 0.4 },
+    weather: 'embers', bgType: 'volcano',
+    cloud: { color: 0xffb48c, emissive: 0xff5a2a, emissiveIntensity: 0.55, opacity: 0.6 },
+    bridge: { log: 0x4a3440, dark: 0x241620, rope: 0xffb04a, ring: '#d9a066|#8a5a32|#a8703e|#5a3418' },
+    pad: { cap: 0xff7a2a, dot: 0xffe08a, stem: 0x4a2c30 },
+  },
+  // Stage 4: 달콤 구름 디저트 섬 — 파스텔 딸기우유 하늘 + 크림 바다 + 캔디 기둥
+  dessert: {
+    skyTop: 0xff9fce, skyMid: 0xffcfe8, skyBottom: 0xfff6fb,
+    sun: { color: 0xfff8e8, glow: 0xffc4e4, size: 26, frac: 0.72, y: 26, z: -95 },
+    sea: { deep: 0xff8cc0, shallow: 0xffe4f2, spark: 0xffffff },
+    pillar: { main: 0xff8ab8, light: 0xffffff, dark: 0xd9508e, stripe: true },
+    hill: 0xffd0e8, hill2: 0xf7a8d0,
+    hemi: { sky: 0xffeaf6, ground: 0xffc0d8, intensity: 1.26 },
+    sunLight: { color: 0xfff2e4, intensity: 2.45 },
+    rim: { color: 0xffb8e0, intensity: 1.1 },
+    seaY: -3.4,
+    dirt: 0xdca46a, dirtDark: 0x8a5a30, cap: 0xfff2f8, capLight: 0xffb8d8,
+    groundLayer: { color: 0x8a5430, y: -0.76, h: 0.36 },
+    weather: 'sprinkles', bgType: 'dessert',
+    cloud: { color: 0xfff6fb, emissive: 0xffd0ec, emissiveIntensity: 0.7, opacity: 0.94 },
+    bridge: { log: 0xffe0b0, dark: 0xc98a54, rope: 0xffffff, ring: '#f7dca8|#c98a4a|#e0b070|#a86a34' },
+  },
+  // Stage 5: 황금 별빛 신전 — 청금석·황혼 하늘 + 황금 대리석 신전 기둥·아치·별빛 촛대
+  temple: {
+    skyTop: 0x101a56, skyMid: 0x2a49a8, skyBottom: 0xffb064,
+    sun: { color: 0xfff0c0, glow: 0xffb45a, size: 30, frac: 0.5, y: 22, z: -95 },
+    sea: { deep: 0x1a2a70, shallow: 0x6a8ae0, spark: 0xffe6a0 },
+    pillar: { main: 0xf0d27a, light: 0xfff6d0, dark: 0xa87e2e },
+    hill: 0x2e3672, hill2: 0x20285a,
+    hemi: { sky: 0xb8c8ff, ground: 0x8a7440, intensity: 1.14 },
+    sunLight: { color: 0xfff0c8, intensity: 2.4 },
+    rim: { color: 0xffd070, intensity: 1.3 },
+    seaY: -3.4,
+    dirt: 0x8a7448, dirtDark: 0x5a4a28, cap: 0xffe08a, capLight: 0xfff6d0,
+    groundLayer: { color: 0xc89a3a, y: -0.75, h: 0.32 },
+    weather: 'stars', bgType: 'temple',
+    cloud: { color: 0xfff0c4, emissive: 0xffc860, emissiveIntensity: 0.7, opacity: 0.85 },
+    bridge: { log: 0xf4d884, dark: 0xa87a2a, rope: 0xfff4c8, ring: '#f0cf78|#c79a3a|#dcb45a|#8a6a22' },
+    pad: { cap: 0xffd24a, dot: 0xfff6d0, stem: 0xf0e6c8 },
+  },
   night: {
     skyTop: 0x0c1040, skyMid: 0x282270, skyBottom: 0x6a4fa8,
     sun: { color: 0xfdf6d8, glow: 0xbfd0ff, size: 22, frac: 0.2, y: 27, z: -95 },
@@ -223,29 +277,65 @@ function crackFaceTexture() {
   });
 }
 
-function woodRingTexture() {
-  return canvasTex('woodring', 128, 128, (g, w, h) => {
-    g.fillStyle = '#e2ad68'; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
+function woodRingTexture(pal) {
+  const key = 'woodring|' + (pal || '');
+  const [base, r1, r2, dot] = (pal || '#e2ad68|#b97a3d|#cf9552|#9c6532').split('|');
+  return canvasTex(key, 128, 128, (g, w, h) => {
+    g.fillStyle = base; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
     for (let i = 5; i >= 1; i--) {
-      g.strokeStyle = i % 2 ? '#b97a3d' : '#cf9552';
+      g.strokeStyle = i % 2 ? r1 : r2;
       g.lineWidth = 4;
       g.beginPath(); g.arc(64 + i, 65 - i * 0.4, i * 10.5, 0, Math.PI * 2); g.stroke();
     }
-    g.fillStyle = '#9c6532'; g.beginPath(); g.arc(64, 64, 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dot; g.beginPath(); g.arc(64, 64, 4, 0, Math.PI * 2); g.fill();
   });
 }
 
 function pillarTexture(colors) {
-  return canvasTex('pillar' + colors.main, 128, 256, (g, w, h) => {
+  const key = 'pillar' + colors.main + '|' + (colors.accent || 0) + (colors.stripe ? 'S' : '');
+  return canvasTex(key, 128, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, w, 0);
     const c1 = '#' + coloursHex(colors.light), c2 = '#' + coloursHex(colors.main), c3 = '#' + coloursHex(colors.dark);
     gr.addColorStop(0, c3); gr.addColorStop(0.28, c2); gr.addColorStop(0.5, c1);
     gr.addColorStop(0.68, c2); gr.addColorStop(1, c3);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.globalAlpha = 0.18; g.strokeStyle = c3; g.lineWidth = 5;
-    for (let x = 16; x < w; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 3, h); g.stroke(); }
-    g.globalAlpha = 0.25; g.fillStyle = '#ffffff';
-    g.fillRect(w * 0.42, 0, 6, h);
+    if (colors.stripe) {
+      // 캔디 줄무늬(대각선 크림색)
+      g.save(); g.globalAlpha = 0.85; g.fillStyle = c1;
+      for (let y = -h; y < h * 2; y += 44) {
+        g.beginPath();
+        g.moveTo(0, y); g.lineTo(w, y + 54); g.lineTo(w, y + 74); g.lineTo(0, y + 20); g.closePath(); g.fill();
+      }
+      g.restore();
+    } else {
+      g.globalAlpha = 0.18; g.strokeStyle = c3; g.lineWidth = 5;
+      for (let x = 16; x < w; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 3, h); g.stroke(); }
+      g.globalAlpha = 0.25; g.fillStyle = '#ffffff';
+      g.fillRect(w * 0.42, 0, 6, h);
+    }
+    if (colors.accent) {
+      // 현무암 틈 사이로 빛나는 황금·용암 균열
+      const ac = '#' + coloursHex(colors.accent);
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = ac; g.shadowColor = ac; g.shadowBlur = 9;
+      for (let k = 0; k < 4; k++) {
+        g.lineWidth = 2 + (k % 2) * 1.6;
+        g.beginPath();
+        let y = 14 + k * 62;
+        g.moveTo(w * 0.22, y);
+        g.lineTo(w * 0.46, y + 16);
+        g.lineTo(w * 0.36, y + 34);
+        g.lineTo(w * 0.66, y + 48);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(w * 0.46, y + 16); g.lineTo(w * 0.78, y + 8); g.stroke();
+      }
+      g.restore();
+    }
+    if (!colors.stripe) {
+      g.globalAlpha = 0.22; g.fillStyle = '#ffffff';
+      g.fillRect(w * 0.42, 0, 5, h);
+    }
     g.globalAlpha = 1;
   });
 }
@@ -356,9 +446,10 @@ export class StageWorld {
         shallow: { value: new THREE.Color(t.sea.shallow) },
         spark: { value: new THREE.Color(t.sea.spark) },
         uHorizon: { value: new THREE.Color(t.skyMid) },
+        uHot: { value: t.lava ? 1.0 : 0.0 },
       },
       vertexShader: `varying vec3 vWorld; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform float uTime; uniform vec3 deep; uniform vec3 shallow; uniform vec3 spark; uniform vec3 uHorizon; varying vec3 vWorld;
+      fragmentShader: `uniform float uTime; uniform vec3 deep; uniform vec3 shallow; uniform vec3 spark; uniform vec3 uHorizon; uniform float uHot; varying vec3 vWorld;
         void main(){
           vec2 p = vWorld.xz;
           float w1 = sin(p.x * 0.42 + p.y * 0.55 + uTime * 1.1) * 0.5 + 0.5;
@@ -367,7 +458,12 @@ export class StageWorld {
           float w = w1 * 0.4 + w2 * 0.35 + w3 * 0.25;
           vec3 col = mix(deep, shallow, smoothstep(0.3, 0.86, w));
           float sp = pow(max(0.0, sin(p.x * 0.8 + sin(p.y * 0.75 + uTime) * 1.9 + uTime * 1.5)), 40.0);
-          col += spark * sp * 0.55;
+          col += spark * sp * (0.55 + uHot * 0.9);
+          if (uHot > 0.5) {
+            // 용암: 밝게 타오르는 물결과 반짝이는 붉은 기운
+            float pulse = 0.5 + 0.5 * sin(p.x * 0.8 + p.y * 0.55 + uTime * 2.4);
+            col = col * (1.22 + 0.18 * pulse) + vec3(0.3, 0.07, 0.0) * pow(w, 1.5);
+          }
           float far = smoothstep(-32.0, -110.0, vWorld.z);
           col = mix(col, uHorizon, far * 0.8);
           gl_FragColor = vec4(col, 1.0);
@@ -415,45 +511,19 @@ export class StageWorld {
       this.disposables.push(g);
     }
 
-    // 분홍 기암 기둥(또는 성탑)
+    // 배경: 성탑 / 현무암 기둥+화산 / 캔디 기둥+디저트 / 황금 신전 / 기암 기둥
     if (t.bgType === 'castle') {
       this._buildCastle();
+    } else if (t.bgType === 'volcano') {
+      this._buildPillars();
+      this._buildVolcanoBg();
+    } else if (t.bgType === 'dessert') {
+      this._buildPillars();
+      this._buildDessertBg();
+    } else if (t.bgType === 'temple') {
+      this._buildTemple();
     } else {
-      const ptex = pillarTexture(t.pillar);
-      const mat = stdMat(t.pillar.main, { map: ptex, roughness: 0.8, emissive: t.pillar.main, emissiveIntensity: 0.12 });
-      // map을 가진 재질은 캐시 키에 map 이 없으므로 직접 생성
-      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: ptex, roughness: 0.82, emissive: t.pillar.main, emissiveIntensity: 0.16 });
-      this.disposables.push(pillarMat);
-      const makePillar = (x, R, H, z) => {
-        const g = new THREE.CapsuleGeometry(R, H, 5, 14);
-        const m = new THREE.Mesh(g, pillarMat);
-        m.position.set(x, t.seaY - 1.2 + H / 2 + R, z);
-        this.root.add(m);
-        this.disposables.push(g);
-        // 굵은 마디 링 2개
-        for (const k of [0.32, 0.68]) {
-          const rg = new THREE.TorusGeometry(R + 0.07, 0.14, 8, 22);
-          const rm = new THREE.Mesh(rg, stdMat(t.pillar.dark, { roughness: 0.85 }));
-          rm.rotation.x = Math.PI / 2;
-          rm.position.set(x, t.seaY - 1.2 + H * k, z);
-          this.root.add(rm);
-          this.disposables.push(rg);
-        }
-        // 꼭대기 밝은 띠
-        const capG = new THREE.SphereGeometry(R * 0.72, 14, 10);
-        const capM = new THREE.Mesh(capG, stdMat(t.pillar.light, { roughness: 0.7, emissive: t.pillar.light, emissiveIntensity: 0.18 }));
-        capM.scale.set(1, 0.45, 1);
-        capM.position.set(x, t.seaY - 1.2 + H + R * 1.72, z);
-        this.root.add(capM);
-        this.disposables.push(capG);
-      };
-      for (let x = -10; x < W + 16; x += 6.4 + rnd() * 2.4) {
-        makePillar(x + rnd() * 2, 1.0 + rnd() * 1.3, 6 + rnd() * 9, -11 - rnd() * 12);
-      }
-      // 가까운 작은 기둥 몇 개
-      for (let i = 0; i < Math.ceil(W / 26); i++) {
-        makePillar(rnd() * W, 0.65 + rnd() * 0.4, 3 + rnd() * 3, -6.5 - rnd() * 2);
-      }
+      this._buildPillars();
     }
 
     // 하늘을 가로지르는 구름 리본(아치)
@@ -499,6 +569,165 @@ export class StageWorld {
     }
   }
 
+  _buildPillars() {
+    const t = this.theme, rnd = this.rand, W = this.width;
+    const ptex = pillarTexture(t.pillar);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: ptex, roughness: 0.82, emissive: t.pillar.main, emissiveIntensity: 0.16 });
+    this.disposables.push(pillarMat);
+    const makePillar = (x, R, H, z) => {
+      const g = new THREE.CapsuleGeometry(R, H, 5, 14);
+      const m = new THREE.Mesh(g, pillarMat);
+      m.position.set(x, t.seaY - 1.2 + H / 2 + R, z);
+      this.root.add(m);
+      this.disposables.push(g);
+      // 굵은 마디 링 2개
+      for (const k of [0.32, 0.68]) {
+        const rg = new THREE.TorusGeometry(R + 0.07, 0.14, 8, 22);
+        const rm = new THREE.Mesh(rg, stdMat(t.pillar.dark, { roughness: 0.85 }));
+        rm.rotation.x = Math.PI / 2;
+        rm.position.set(x, t.seaY - 1.2 + H * k, z);
+        this.root.add(rm);
+        this.disposables.push(rg);
+      }
+      // 꼭대기 밝은 띠
+      const capG = new THREE.SphereGeometry(R * 0.72, 14, 10);
+      const capM = new THREE.Mesh(capG, stdMat(t.pillar.light, { roughness: 0.7, emissive: t.pillar.light, emissiveIntensity: 0.18 }));
+      capM.scale.set(1, 0.45, 1);
+      capM.position.set(x, t.seaY - 1.2 + H + R * 1.72, z);
+      this.root.add(capM);
+      this.disposables.push(capG);
+    };
+    for (let x = -10; x < W + 16; x += 6.4 + rnd() * 2.4) {
+      makePillar(x + rnd() * 2, 1.0 + rnd() * 1.3, 6 + rnd() * 9, -11 - rnd() * 12);
+    }
+    // 가까운 작은 기둥 몇 개
+    for (let i = 0; i < Math.ceil(W / 26); i++) {
+      makePillar(rnd() * W, 0.65 + rnd() * 0.4, 3 + rnd() * 3, -6.5 - rnd() * 2);
+    }
+  }
+
+  // 화산 절벽 배경: 멀리 보이는 화산 능선과 빛나는 분화구
+  _buildVolcanoBg() {
+    const t = this.theme, rnd = this.rand, W = this.width;
+    const coneMat = stdMat(0x321a2c, { roughness: 1, emissive: 0x5a1808, emissiveIntensity: 0.45 });
+    const coneMat2 = stdMat(0x47202e, { roughness: 1, emissive: 0x6a1a0a, emissiveIntensity: 0.35 });
+    const coneGeo = cachedGeo('volcCone', () => new THREE.ConeGeometry(1, 1, 18, 1, true));
+    const craterGeo = cachedGeo('volcCrater', () => new THREE.CylinderGeometry(0.24, 0.34, 0.3, 14));
+    const glowMat = new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff7a2a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.disposables.push(glowMat);
+    for (let i = 0; i < 5; i++) {
+      const x = W * (0.08 + i * 0.21) + (rnd() - 0.5) * 16;
+      const r = 12 + rnd() * 8, h = 13 + rnd() * 11, z = -48 - rnd() * 16;
+      const cone = new THREE.Mesh(coneGeo, i % 2 ? coneMat : coneMat2);
+      cone.scale.set(r, h, r);
+      cone.position.set(x, t.seaY + h / 2 - 1.2, z);
+      this.root.add(cone);
+      const crater = new THREE.Mesh(craterGeo, basicMat(0xffa63a));
+      crater.scale.set(r, 1, r);
+      crater.position.set(x, t.seaY + h - 1.55, z);
+      this.root.add(crater);
+      const glow = new THREE.Sprite(glowMat);
+      glow.scale.set(r * 1.7, r * 1.1, 1);
+      glow.position.set(x, t.seaY + h - 0.7, z + 0.6);
+      this.root.add(glow);
+    }
+  }
+
+  // 디저트 배경: 공중에 둥둥 떠 있는 거대 마카롱·롤리팝·컵케이크
+  _buildDessertBg() {
+    const rnd = this.rand, W = this.width;
+    const sph = cachedGeo('cloudS', () => new THREE.SphereGeometry(1, 16, 12));
+    const disc = cachedGeo('dessertDisc', () => new THREE.CylinderGeometry(1, 1, 1, 20));
+    const pastel = [0xffb8d8, 0xb8e8ff, 0xfff0b8, 0xd8ffc8, 0xe8c8ff];
+    for (let i = 0; i < 8; i++) {
+      const x = 10 + i * ((W - 20) / 7) + (rnd() - 0.5) * 8;
+      const y = 10 + rnd() * 7;
+      const z = -36 - rnd() * 14;
+      const g = new THREE.Group();
+      const kind = i % 3;
+      if (kind === 0) {
+        // 마카롱: 윗 껍질 + 크림 + 아랫 껍질
+        const c1 = pastel[i % pastel.length], c2 = pastel[(i + 2) % pastel.length];
+        const top = new THREE.Mesh(sph, stdMat(c1, { roughness: 0.8, emissive: c1, emissiveIntensity: 0.2 }));
+        top.scale.set(2.4, 0.85, 2.4); top.position.y = 0.75; g.add(top);
+        const cream = new THREE.Mesh(disc, stdMat(0xfff6e8, { roughness: 0.6 }));
+        cream.scale.set(2.25, 0.5, 2.25); g.add(cream);
+        const bot = new THREE.Mesh(sph, stdMat(c2, { roughness: 0.8, emissive: c2, emissiveIntensity: 0.2 }));
+        bot.scale.set(2.4, 0.8, 2.4); bot.position.y = -0.7; g.add(bot);
+      } else if (kind === 1) {
+        // 롤리팝: 막대 + 소용돌이 사탕 원반
+        const stick = new THREE.Mesh(disc, stdMat(0xffffff, { roughness: 0.6 }));
+        stick.scale.set(0.22, 5.2, 0.22); stick.position.y = -1.4; g.add(stick);
+        const c1 = pastel[(i + 1) % pastel.length];
+        const candy = new THREE.Mesh(disc, stdMat(c1, { roughness: 0.35, emissive: c1, emissiveIntensity: 0.25 }));
+        candy.scale.set(2.3, 0.5, 2.3); candy.rotation.x = Math.PI / 2; candy.position.y = 1.4; g.add(candy);
+        const swirl = new THREE.Mesh(disc, stdMat(0xffffff, { roughness: 0.4 }));
+        swirl.scale.set(1.2, 0.56, 1.2); swirl.rotation.x = Math.PI / 2; swirl.position.y = 1.4; g.add(swirl);
+      } else {
+        // 컵케이크: 컵 + 크림 소용돌이 + 체리
+        const cup = new THREE.Mesh(disc, stdMat(0xf7c98a, { roughness: 0.7 }));
+        cup.scale.set(1.7, 1.6, 1.7); cup.position.y = -0.9; g.add(cup);
+        const c1 = pastel[i % pastel.length];
+        for (let k = 0; k < 3; k++) {
+          const s = new THREE.Mesh(sph, stdMat(c1, { roughness: 0.6, emissive: c1, emissiveIntensity: 0.2 }));
+          const rr = 1.7 - k * 0.45;
+          s.scale.set(rr, rr * 0.55, rr); s.position.y = 0.2 + k * 0.7; g.add(s);
+        }
+        const cherry = new THREE.Mesh(sph, stdMat(0xff4a6a, { roughness: 0.3, emissive: 0xc81a3a, emissiveIntensity: 0.4 }));
+        cherry.scale.set(0.42, 0.42, 0.42); cherry.position.y = 2.15; g.add(cherry);
+      }
+      g.position.set(x, y, z);
+      this.root.add(g);
+    }
+  }
+
+  // 황금 별빛 신전 배경: 황금 대리석 기둥·아치·별빛 촛대
+  _buildTemple() {
+    const t = this.theme, rnd = this.rand, W = this.width;
+    const marble = stdMat(t.pillar.main, { roughness: 0.42, metalness: 0.25, emissive: 0x8a6a1a, emissiveIntensity: 0.32 });
+    const marbleLight = stdMat(t.pillar.light, { roughness: 0.38, metalness: 0.2, emissive: 0xffe6a0, emissiveIntensity: 0.28 });
+    const marbleDark = stdMat(t.pillar.dark, { roughness: 0.5, metalness: 0.3, emissive: 0x6a4a10, emissiveIntensity: 0.3 });
+    const shaft = cachedGeo('templeShaft', () => new THREE.CylinderGeometry(0.68, 0.78, 1, 14));
+    const baseG = roundedBoxGeo(2.0, 0.6, 2.0, 0.12);
+    const capG = roundedBoxGeo(2.15, 0.55, 2.15, 0.14);
+    const capTop = roundedBoxGeo(1.5, 0.3, 1.5, 0.1);
+    const archG = cachedGeo('templeArch', () => new THREE.TorusGeometry(3.75, 0.28, 8, 24, Math.PI));
+    const step = 7.5;
+    const colH = 14;
+    for (let x = 2; x < W + 8; x += step) {
+      const z = -17 - rnd() * 5;
+      const h = colH + rnd() * 2;
+      const col = new THREE.Mesh(shaft, marble);
+      col.scale.set(1, h, 1); col.position.set(x, t.seaY + h / 2 + 0.2, z); this.root.add(col);
+      const base = new THREE.Mesh(baseG, marbleLight); base.position.set(x, t.seaY + 0.3, z); this.root.add(base);
+      const cap = new THREE.Mesh(capG, marbleLight); cap.position.set(x, t.seaY + h + 0.35, z); this.root.add(cap);
+      const cap2 = new THREE.Mesh(capTop, marbleDark); cap2.position.set(x, t.seaY + h + 0.75, z); this.root.add(cap2);
+      if (x + step < W + 8) {
+        const arch = new THREE.Mesh(archG, marbleDark);
+        arch.position.set(x + step / 2, t.seaY + h - 0.3, z);
+        this.root.add(arch);
+      }
+    }
+    // 기둥보다 앞쪽: 부유석 위 별빛 촛대
+    const rockG = cachedGeo('templeRock', () => new THREE.CylinderGeometry(1.5, 0.85, 0.55, 8));
+    const candleG = cachedGeo('templeCandle', () => new THREE.CylinderGeometry(0.14, 0.2, 0.8, 8));
+    const flameG = cachedGeo('templeFlame', () => new THREE.SphereGeometry(0.22, 10, 8));
+    const flameMat = basicMat(0xffe884);
+    const candleMat = stdMat(0xfff6d8, { roughness: 0.5, emissive: 0xffe6a0, emissiveIntensity: 0.4 });
+    const glowMat = new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffd870, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.disposables.push(glowMat);
+    for (let i = 0; i < Math.ceil(W / 13); i++) {
+      const x = 4 + i * 13 + rnd() * 6;
+      const y = 8.5 + rnd() * 6;
+      const z = -9 - rnd() * 4;
+      const rock = new THREE.Mesh(rockG, marbleDark);
+      rock.scale.set(1, 1, 0.75); rock.position.set(x, y, z); this.root.add(rock);
+      const candle = new THREE.Mesh(candleG, candleMat); candle.position.set(x, y + 0.65, z); this.root.add(candle);
+      const flame = new THREE.Mesh(flameG, flameMat); flame.position.set(x, y + 1.25, z); this.root.add(flame);
+      const glow = new THREE.Sprite(glowMat); glow.scale.set(2.8, 2.8, 1); glow.position.set(x, y + 1.25, z + 0.15); this.root.add(glow);
+    }
+  }
+
   _buildCastle() {
     const t = this.theme, rnd = this.rand;
     const wallMat = stdMat(0x2b2760, { roughness: 0.9, emissive: 0x1a1748, emissiveIntensity: 0.5 });
@@ -538,8 +767,8 @@ export class StageWorld {
 
   _buildWeather() {
     const t = this.theme;
-    if (t.weather === 'snow') {
-      const N = 320;
+    if (t.weather === 'snow' || t.weather === 'sprinkles') {
+      const N = t.weather === 'snow' ? 320 : 170;
       const pos = new Float32Array(N * 3);
       for (let i = 0; i < N; i++) {
         pos[i * 3] = Math.random() * (this.width + 30) - 10;
@@ -548,11 +777,34 @@ export class StageWorld {
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const m = new THREE.PointsMaterial({ size: 0.28, map: dotTexture(), transparent: true, opacity: 0.9, depthWrite: false, color: 0xffffff });
+      const m = new THREE.PointsMaterial({
+        size: t.weather === 'snow' ? 0.28 : 0.24, map: dotTexture(), transparent: true, opacity: 0.9, depthWrite: false,
+        color: t.weather === 'snow' ? 0xffffff : 0xffb4dc,
+      });
       const pts = new THREE.Points(g, m);
       pts.frustumCulled = false;
       this.root.add(pts);
-      this.weather = { type: 'snow', pts, speeds: Array.from({ length: N }, () => 0.8 + Math.random() * 1.4) };
+      this.weather = { type: t.weather, pts, speeds: Array.from({ length: N }, () => 0.8 + Math.random() * 1.4) };
+      this.disposables.push(g, m);
+    } else if (t.weather === 'embers') {
+      // 화산: 아래에서 위로 떠오르는 불티·용암 파편
+      const N = 150;
+      const pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        pos[i * 3] = Math.random() * (this.width + 30) - 10;
+        pos[i * 3 + 1] = -3 + Math.random() * 21;
+        pos[i * 3 + 2] = -8 + Math.random() * 14;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const m = new THREE.PointsMaterial({
+        size: 0.26, map: dotTexture(), transparent: true, opacity: 0.92, depthWrite: false,
+        color: 0xffb04a, blending: THREE.AdditiveBlending,
+      });
+      const pts = new THREE.Points(g, m);
+      pts.frustumCulled = false;
+      this.root.add(pts);
+      this.weather = { type: 'embers', pts, speeds: Array.from({ length: N }, () => 1.2 + Math.random() * 1.8) };
       this.disposables.push(g, m);
     } else if (t.weather === 'stars') {
       const N = 260;
@@ -614,6 +866,92 @@ export class StageWorld {
         cm.position.set(dx, top + s * 1.1, 0.75 + rnd() * 0.15);
         cm.rotation.z = (rnd() - 0.5) * 0.5;
         this.root.add(cm);
+        continue;
+      }
+      if (t.bgType === 'volcano') {
+        // 현무암 바위 + 황금빛으로 빛나는 용암 결정
+        if (kind < 0.5) {
+          const rk = new THREE.Mesh(cachedGeo('volcRock', () => new THREE.DodecahedronGeometry(1, 0)), stdMat(rnd() < 0.5 ? 0x3a2834 : 0x4a323e, { roughness: 0.95, flatShading: true }));
+          const s = 0.16 + rnd() * 0.2;
+          rk.scale.set(s * 1.35, s * 0.9, s);
+          rk.position.set(dx, top + s * 0.45, 0.55 + rnd() * 0.2);
+          rk.rotation.y = rnd() * 3;
+          this.root.add(rk);
+        } else {
+          const cr = new THREE.Mesh(cachedGeo('volcSpike', () => new THREE.ConeGeometry(1, 1, 5)), stdMat(rnd() < 0.5 ? 0xff9a3a : 0xffc24a, { roughness: 0.3, emissive: 0xff6a1a, emissiveIntensity: 0.9 }));
+          const s = 0.07 + rnd() * 0.07;
+          cr.scale.set(s, s * (2.2 + rnd()), s);
+          cr.position.set(dx, top + s * 1.2, 0.8 + rnd() * 0.1);
+          cr.rotation.z = (rnd() - 0.5) * 0.5;
+          this.root.add(cr);
+        }
+        continue;
+      }
+      if (t.bgType === 'dessert') {
+        // 롤리팝 · 딸기 덤불 · 프로스팅 소용돌이
+        if (kind < 0.34) {
+          const fg = new THREE.Group();
+          const stickM = stdMat(0xffffff, { roughness: 0.6 });
+          const stick = new THREE.Mesh(cachedGeo('lolliStick', () => new THREE.CylinderGeometry(0.035, 0.035, 0.62, 6)), stickM);
+          stick.position.y = 0.31; fg.add(stick);
+          const cols = [0xff5c92, 0x5cc8ff, 0xffd24a, 0x9fe07a, 0xc9a0ff];
+          const col = cols[Math.floor(rnd() * cols.length)];
+          const candy = new THREE.Mesh(cachedGeo('lolliCandy', () => new THREE.CylinderGeometry(0.23, 0.23, 0.09, 16)), stdMat(col, { roughness: 0.35, emissive: col, emissiveIntensity: 0.22 }));
+          candy.rotation.x = Math.PI / 2; candy.position.y = 0.74; fg.add(candy);
+          const swirl = new THREE.Mesh(cachedGeo('lolliSwirl', () => new THREE.CylinderGeometry(0.11, 0.11, 0.1, 12)), stickM);
+          swirl.rotation.x = Math.PI / 2; swirl.position.y = 0.74; fg.add(swirl);
+          fg.position.set(dx, top, 0.82); fg.rotation.y = (rnd() - 0.5) * 0.6;
+          this.root.add(fg);
+        } else if (kind < 0.68) {
+          // 딸기 덤불
+          const leafM = stdMat(0x58c86a, { roughness: 0.8 });
+          for (let k = 0; k < 3; k++) {
+            const b = new THREE.Mesh(cachedGeo('bushS', () => new THREE.SphereGeometry(1, 12, 9)), leafM);
+            const s = 0.2 + rnd() * 0.14;
+            b.scale.set(s, s * 0.8, s * 0.8);
+            b.position.set(dx + (k - 1) * 0.24, top + s * 0.6, 0.45 + rnd() * 0.15);
+            this.root.add(b);
+          }
+          const berryM = stdMat(0xff3a5c, { roughness: 0.4, emissive: 0xc81a3a, emissiveIntensity: 0.35 });
+          for (let k = 0; k < 2; k++) {
+            const be = new THREE.Mesh(cachedGeo('berry', () => new THREE.SphereGeometry(0.1, 10, 8)), berryM);
+            be.scale.set(1, 1.15, 1);
+            be.position.set(dx + (k ? 0.2 : -0.16), top + 0.24 + rnd() * 0.08, 0.78);
+            this.root.add(be);
+          }
+        } else {
+          // 프로스팅 크림 소용돌이
+          const fm = stdMat(rnd() < 0.5 ? 0xffffff : 0xffd0e8, { roughness: 0.55, emissive: 0xff9ec8, emissiveIntensity: 0.16 });
+          const fg = new THREE.Group();
+          for (let k = 0; k < 3; k++) {
+            const s = new THREE.Mesh(cachedGeo('creamS', () => new THREE.SphereGeometry(1, 12, 8)), fm);
+            const r = 0.24 - k * 0.06;
+            s.scale.set(r, r * 0.55, r); s.position.y = 0.08 + k * 0.14; fg.add(s);
+          }
+          const berry = new THREE.Mesh(cachedGeo('berry', () => new THREE.SphereGeometry(0.1, 10, 8)), stdMat(0xff5c92, { roughness: 0.4, emissive: 0xc81a5a, emissiveIntensity: 0.3 }));
+          berry.scale.set(0.55, 0.6, 0.55); berry.position.y = 0.44; fg.add(berry);
+          fg.position.set(dx, top, 0.8); this.root.add(fg);
+        }
+        continue;
+      }
+      if (t.bgType === 'temple') {
+        // 황금 별빛 결정 · 별빛 등롯대
+        if (kind < 0.45) {
+          const cr = new THREE.Mesh(cachedGeo('crys', () => new THREE.OctahedronGeometry(1, 0)), stdMat(rnd() < 0.5 ? 0xffe27a : 0xfff2b0, { roughness: 0.28, metalness: 0.3, emissive: 0xffc23a, emissiveIntensity: 0.75 }));
+          const s = 0.11 + rnd() * 0.11;
+          cr.scale.set(s * 0.8, s * 1.7, s * 0.8);
+          cr.position.set(dx, top + s * 1.25, 0.78);
+          cr.rotation.z = (rnd() - 0.5) * 0.4;
+          this.root.add(cr);
+        } else {
+          const post = new THREE.Mesh(cachedGeo('lampPost', () => new THREE.CylinderGeometry(0.05, 0.075, 0.5, 8)), stdMat(0xd8b45a, { roughness: 0.35, metalness: 0.4, emissive: 0x8a6a1a, emissiveIntensity: 0.35 }));
+          post.position.set(dx, top + 0.25, 0.82); this.root.add(post);
+          const orb = new THREE.Mesh(cachedGeo('lampOrb', () => new THREE.SphereGeometry(0.12, 12, 10)), basicMat(0xfff0a0));
+          orb.position.set(dx, top + 0.6, 0.82); this.root.add(orb);
+          const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffd870, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+          glow.scale.set(1.1, 1.1, 1); glow.position.set(dx, top + 0.6, 0.7); this.root.add(glow);
+          this.disposables.push(glow.material);
+        }
         continue;
       }
       if (kind < 0.3) {
@@ -684,6 +1022,14 @@ export class StageWorld {
     cap.position.set(cx, top - 0.26, 0);
     setShadow(cap, true, true);
     this.root.add(cap);
+    // 테마별 층(비스킷/초콜릿 층, 황금 테두리 등)
+    if (t.groundLayer) {
+      const gl = t.groundLayer;
+      const band = new THREE.Mesh(roundedBoxGeo(W + 0.02, gl.h, 2.02, 0.12), stdMat(gl.color, { roughness: 0.85, emissive: gl.color, emissiveIntensity: 0.08 }));
+      band.position.set(cx, top + gl.y, 0);
+      setShadow(band, true, true);
+      this.root.add(band);
+    }
     this._addSpanDecor(x0, x1, top, true);
     this.addSolid(x0, x1 + 1, top - bodyH, top, 'ground');
   }
@@ -747,10 +1093,11 @@ export class StageWorld {
 
   _buildBridges() {
     const t = this.theme;
-    const woodMat = stdMat(0xb5652f, { roughness: 0.85, emissive: 0x5a2c10, emissiveIntensity: 0.12 });
-    const woodDark = stdMat(0x8a4a22, { roughness: 0.9 });
-    const ropeMat = stdMat(0xe0b070, { roughness: 0.9 });
-    const ringTex = woodRingTexture();
+    const br = t.bridge || {};
+    const woodMat = stdMat(br.log == null ? 0xb5652f : br.log, br.log == null ? { roughness: 0.85, emissive: 0x5a2c10, emissiveIntensity: 0.12 } : { roughness: 0.7 });
+    const woodDark = stdMat(br.dark == null ? 0x8a4a22 : br.dark, { roughness: 0.9 });
+    const ropeMat = stdMat(br.rope == null ? 0xe0b070 : br.rope, { roughness: 0.85 });
+    const ringTex = woodRingTexture(br.ring);
     const ringMat = new THREE.MeshStandardMaterial({ map: ringTex, roughness: 0.85 });
     this.disposables.push(ringMat);
     const logGeo = new THREE.CylinderGeometry(0.42, 0.42, 2.3, 14, 1);
@@ -879,12 +1226,29 @@ export class StageWorld {
 
   _buildMushrooms() {
     const t = this.theme;
-    const stemMat = stdMat(0xfff0d8, { roughness: 0.6 });
-    const capMat = stdMat(0xe8485c, { roughness: 0.4, emissive: 0x7a1420, emissiveIntensity: 0.25 });
-    const dotMat = stdMat(0xffffff, { roughness: 0.5 });
+    const padTheme = t.pad || {};
+    const stemMat = stdMat(padTheme.stem == null ? 0xfff0d8 : padTheme.stem, { roughness: 0.6 });
+    const capMat = stdMat(padTheme.cap == null ? 0xe8485c : padTheme.cap, { roughness: 0.4, emissive: padTheme.cap == null ? 0x7a1420 : padTheme.cap, emissiveIntensity: 0.25 });
+    const dotMat = stdMat(padTheme.dot == null ? 0xffffff : padTheme.dot, { roughness: 0.5 });
     for (const m of this.stage.mushrooms || []) {
       const [x, y] = m;
       const g = new THREE.Group();
+      if (t.bgType === 'dessert') {
+        // 디저트 섬: 스프링 마시멜로 점프 패드
+        const base = new THREE.Mesh(cachedGeo('marshBase', () => new THREE.CylinderGeometry(0.4, 0.47, 0.26, 18)), stdMat(0xfff8fc, { roughness: 0.65, emissive: 0xffd0e4, emissiveIntensity: 0.18 }));
+        base.position.y = 0.13; base.castShadow = true; g.add(base);
+        const capGrp = new THREE.Group();
+        capGrp.position.y = 0.26;
+        const top = new THREE.Mesh(cachedGeo('marshTop', () => new THREE.CylinderGeometry(0.46, 0.43, 0.36, 18)), stdMat(0xffc2dc, { roughness: 0.55, emissive: 0xff8ab8, emissiveIntensity: 0.28 }));
+        top.position.y = 0.28; top.castShadow = true; capGrp.add(top);
+        const band = new THREE.Mesh(cachedGeo('marshBand', () => new THREE.TorusGeometry(0.44, 0.055, 8, 22)), stdMat(0xffffff, { roughness: 0.5, emissive: 0xffe0ee, emissiveIntensity: 0.2 }));
+        band.rotation.x = Math.PI / 2; band.position.y = 0.2; capGrp.add(band);
+        g.add(capGrp);
+        g.position.set(x, y, 0);
+        this.root.add(g);
+        this.mushrooms.push({ x, y, w: 0.56, top: y + 0.72, mesh: g, capGrp, sq: 0 });
+        continue;
+      }
       const stem = new THREE.Mesh(cachedGeo('mushStem', () => new THREE.CylinderGeometry(0.2, 0.3, 0.36, 12)), stemMat);
       stem.position.y = 0.18; stem.castShadow = true; g.add(stem);
       const capGrp = new THREE.Group();
@@ -1035,9 +1399,9 @@ export class StageWorld {
         c.position.x = c.userData.baseX + Math.sin(t * 0.12 * c.userData.sp + c.userData.ph) * 3.5;
       }
     }
-    const w = this.weather;
+      const w = this.weather;
     if (w) {
-      if (w.type === 'snow') {
+      if (w.type === 'snow' || w.type === 'sprinkles') {
         const arr = w.pts.geometry.attributes.position.array;
         for (let i = 0; i < arr.length / 3; i++) {
           arr[i * 3 + 1] -= w.speeds[i] * dt;
@@ -1048,6 +1412,18 @@ export class StageWorld {
           }
         }
         w.pts.geometry.attributes.position.needsUpdate = true;
+      } else if (w.type === 'embers') {
+        const arr = w.pts.geometry.attributes.position.array;
+        for (let i = 0; i < arr.length / 3; i++) {
+          arr[i * 3 + 1] += w.speeds[i] * dt;
+          arr[i * 3] += Math.sin(t * 1.7 + i * 1.3) * 0.6 * dt;
+          if (arr[i * 3 + 1] > 19) {
+            arr[i * 3 + 1] = -3;
+            arr[i * 3] = Math.random() * (this.width + 30) - 10;
+          }
+        }
+        w.pts.geometry.attributes.position.needsUpdate = true;
+        w.pts.material.opacity = 0.78 + Math.sin(t * 5.0) * 0.14;
       } else if (w.type === 'stars') {
         w.m.opacity = 0.75 + Math.sin(t * 2.0) * 0.2;
       }

@@ -60,6 +60,63 @@ const TRACKS = {
       76, 71, 67, 64, 69, 0, 0, 0,
     ],
   },
+  // Stage 3: 노을 화산 절벽 — 뜨겁고 박진감 있는 단조 행진
+  volcano: {
+    tempo: 152,
+    wave: 'triangle',
+    chords: [
+      [50, 53, 57], [50, 53, 57], [46, 50, 53], [48, 52, 55],
+      [50, 53, 57], [50, 53, 57], [46, 50, 53], [45, 49, 52],
+    ],
+    melody: [
+      74, 77, 81, 77, 74, 77, 79, 77,
+      74, 77, 81, 84, 81, 79, 77, 0,
+      70, 74, 77, 74, 70, 74, 76, 74,
+      72, 76, 79, 84, 79, 76, 72, 0,
+      74, 77, 81, 86, 84, 81, 77, 81,
+      77, 74, 70, 74, 77, 81, 79, 0,
+      70, 73, 76, 82, 79, 76, 73, 76,
+      69, 73, 76, 81, 76, 0, 0, 0,
+    ],
+  },
+  // Stage 4: 달콤 구름 디저트 섬 — 사탕처럼 통통 튀는 장조 왈츠풍
+  dessert: {
+    tempo: 136,
+    wave: 'sine',
+    chords: [
+      [53, 57, 60], [53, 57, 60], [55, 59, 62], [48, 52, 55],
+      [53, 57, 60], [50, 53, 57], [55, 59, 62], [48, 52, 55],
+    ],
+    melody: [
+      84, 0, 81, 84, 0, 86, 84, 0,
+      81, 84, 0, 88, 86, 84, 0, 81,
+      79, 0, 83, 86, 0, 83, 79, 0,
+      76, 79, 0, 84, 83, 79, 0, 0,
+      84, 84, 0, 81, 84, 0, 86, 88,
+      86, 84, 0, 81, 79, 0, 76, 0,
+      83, 79, 0, 86, 83, 0, 79, 83,
+      84, 79, 76, 72, 77, 0, 0, 0,
+    ],
+  },
+  // Stage 5: 황금 별빛 신전 — 장엄하고 신비로운 느린 성가
+  temple: {
+    tempo: 112,
+    wave: 'triangle',
+    chords: [
+      [50, 54, 57], [47, 50, 54], [50, 54, 57], [45, 49, 52],
+      [50, 54, 57], [52, 55, 59], [47, 50, 54], [50, 54, 57],
+    ],
+    melody: [
+      74, 0, 78, 81, 0, 78, 74, 0,
+      71, 74, 78, 0, 81, 78, 74, 0,
+      74, 78, 81, 86, 0, 81, 78, 81,
+      73, 76, 81, 0, 78, 76, 73, 0,
+      74, 0, 78, 86, 83, 81, 78, 0,
+      76, 79, 83, 0, 86, 83, 79, 0,
+      71, 74, 78, 81, 0, 78, 74, 71,
+      74, 78, 81, 74, 74, 0, 0, 0,
+    ],
+  },
 };
 
 export class AudioEngine {
@@ -169,6 +226,13 @@ export class AudioEngine {
       switch (name) {
         case 'jump': T({ f: 360, f2: 760, dur: 0.16, type: 'sine', vol: 0.28 }); break;
         case 'puff': N({ dur: 0.09, f: 650, f2: 420, vol: 0.14, q: 0.6 }); T({ f: 480, f2: 560, dur: 0.08, vol: 0.08 }); break;
+        case 'flutter':
+          // 발버둥 파닥: 경쾌한 "푸흡·파닥"
+          N({ dur: 0.1, f: 950, f2: 480, vol: 0.2, q: 0.9 });
+          T({ f: 500, f2: 780, dur: 0.09, type: 'sine', vol: 0.11 });
+          T({ f: 260, f2: 390, dur: 0.06, type: 'triangle', vol: 0.07, delay: 0.035 });
+          break;
+        case 'puffOut': N({ dur: 0.16, f: 720, f2: 240, vol: 0.16, q: 0.6 }); T({ f: 430, f2: 200, dur: 0.14, type: 'sine', vol: 0.1 }); break;
         case 'land': T({ f: 140, f2: 80, dur: 0.07, type: 'triangle', vol: 0.14 }); break;
         case 'inhale': N({ dur: 0.34, f: 320, f2: 1300, vol: 0.2, q: 1.4 }); break;
         case 'gulp': T({ f: 330, f2: 150, dur: 0.13, type: 'sine', vol: 0.3 }); break;
@@ -176,6 +240,25 @@ export class AudioEngine {
         case 'transform':
           [523, 659, 784, 1047].forEach((f, i) => T({ f, dur: 0.16, type: 'triangle', vol: 0.24, delay: i * 0.06 }));
           N({ dur: 0.35, f: 5000, vol: 0.09, type: 'highpass', delay: 0.16 });
+          break;
+        case 'superTransform':
+          // 슈퍼 변신 팡파르
+          [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => T({ f, dur: 0.2, type: 'triangle', vol: 0.24, delay: i * 0.055 }));
+          [262, 392, 523].forEach((f) => T({ f, dur: 0.7, type: 'sine', vol: 0.15, delay: 0.14 }));
+          N({ dur: 0.5, f: 5200, vol: 0.1, type: 'highpass', delay: 0.2 });
+          break;
+        case 'dragonFlare':
+          // 화염 용오름: 우르릉 불기둥
+          N({ dur: 0.75, f: 140, f2: 1500, vol: 0.34, q: 0.6 });
+          T({ f: 82, f2: 38, dur: 0.7, type: 'sawtooth', vol: 0.2 });
+          T({ f: 330, f2: 990, dur: 0.5, type: 'sawtooth', vol: 0.11, delay: 0.05 });
+          T({ f: 660, f2: 1320, dur: 0.35, type: 'triangle', vol: 0.12, delay: 0.18 });
+          break;
+        case 'megaBlade':
+          // 별빛 대검: 큼직한 베기 쐬익 + 반짝
+          N({ dur: 0.42, f: 4200, f2: 600, vol: 0.3, q: 1.3 });
+          T({ f: 1480, f2: 220, dur: 0.34, type: 'triangle', vol: 0.16 });
+          [1047, 1320, 1568, 2093].forEach((f, i) => T({ f, dur: 0.2, type: 'sine', vol: 0.14, delay: 0.06 + i * 0.045 }));
           break;
         case 'release': N({ dur: 0.16, f: 500, f2: 200, vol: 0.18 }); T({ f: 420, f2: 190, dur: 0.16, type: 'sine', vol: 0.16 }); break;
         case 'star': T({ f: 1320, dur: 0.07, vol: 0.16, type: 'sine' }); T({ f: 1760, dur: 0.1, vol: 0.16, type: 'sine', delay: 0.06 }); break;

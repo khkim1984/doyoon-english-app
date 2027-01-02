@@ -44,9 +44,11 @@ function iceOverlay(parent, size = 1.0) {
 // ================= 적 모델 =================
 export function buildEnemyModel(type) {
   const group = new THREE.Group();
-  const model = { group, type, parts: {}, frozen: false };
+  const baseType = type === 'super_fire' ? 'fire' : type === 'super_blade' ? 'blade' : type;
+  const isSuper = baseType !== type;
+  const model = { group, visual: group, type, baseType, isSuper, parts: {}, frozen: false };
 
-  if (type === 'acorn') {
+  if (baseType === 'acorn') {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16), mat(0xd9985c, { roughness: 0.55, emissive: 0x6a3a14, emissiveIntensity: 0.15 }));
     body.scale.set(1.0, 0.95, 0.9); body.castShadow = true; group.add(body);
     const capMat = mat(0x7a4a24, { roughness: 0.9, flatShading: true, emissive: 0x3a1f0a, emissiveIntensity: 0.2 });
@@ -64,7 +66,7 @@ export function buildEnemyModel(type) {
     model.radius = 0.36; model.hw = 0.34; model.hh = 0.42;
   }
 
-  else if (type === 'mushroom') {
+  else if (baseType === 'mushroom') {
     const stemMat = mat(0xfff0dc, { roughness: 0.6 });
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.27, 0.4, 14), stemMat);
     stem.position.y = -0.12; stem.castShadow = true; group.add(stem);
@@ -88,7 +90,7 @@ export function buildEnemyModel(type) {
     model.radius = 0.38; model.hw = 0.36; model.hh = 0.42;
   }
 
-  else if (type === 'fire') {
+  else if (baseType === 'fire') {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.31, 20, 16), mat(0xff6a3d, { roughness: 0.45, emissive: 0xc22e00, emissiveIntensity: 0.55 }));
     body.scale.set(1, 0.95, 0.9); body.castShadow = true; group.add(body);
     // 머리 불꽃
@@ -119,7 +121,7 @@ export function buildEnemyModel(type) {
     model.radius = 0.34; model.hw = 0.32; model.hh = 0.38;
   }
 
-  else if (type === 'blade') {
+  else if (baseType === 'blade') {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 14), mat(0x63b36b, { roughness: 0.5, emissive: 0x1e5a2c, emissiveIntensity: 0.25 }));
     body.scale.set(1.35, 0.82, 0.82); body.castShadow = true; group.add(body);
     const segMat = mat(0x3c8a50, { roughness: 0.6 });
@@ -151,7 +153,7 @@ export function buildEnemyModel(type) {
     model.radius = 0.42; model.hw = 0.42; model.hh = 0.32;
   }
 
-  else if (type === 'ice') {
+  else if (baseType === 'ice') {
     const bodyMat = mat(0x9fe0ff, { roughness: 0.12, emissive: 0x4ab4ff, emissiveIntensity: 0.55 });
     const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 1), bodyMat);
     body.castShadow = true; group.add(body);
@@ -173,26 +175,66 @@ export function buildEnemyModel(type) {
     model.cube.visible = v;
     for (const e of model.parts.eyes || []) e.visible = !v;
     if (model.parts.flames) for (const f of model.parts.flames) f.visible = true;
+    if (model.aura) model.aura.visible = !v;
   };
   model.animate = (dt, e, t) => {
     if (model.frozen) return;
-    if (type === 'acorn') {
+    if (baseType === 'acorn') {
       group.rotation.z = Math.sin(t * 9 + e.x) * 0.09;
-      group.position.y = e.y + Math.abs(Math.sin(t * 9 + e.x)) * 0.04;
-    } else if (type === 'mushroom') {
+      group.position.y = Math.abs(Math.sin(t * 9 + e.x)) * 0.04;
+    } else if (baseType === 'mushroom') {
       const s = Math.max(-0.25, Math.min(0.25, e.vy * 0.02));
       group.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
-    } else if (type === 'fire') {
+    } else if (baseType === 'fire') {
       group.rotation.z = Math.sin(t * 10 + e.x) * 0.07;
       for (const f of model.parts.flames) { f.scale.y = 1 + Math.sin(t * 18 + f.userData.baseY * 20) * 0.25; f.rotation.z = Math.sin(t * 12 + f.position.x * 10) * 0.15; }
-    } else if (type === 'blade') {
+    } else if (baseType === 'blade') {
       for (const w of model.parts.wings) w.rotation.z = Math.sin(t * 36) * 0.55;
       group.rotation.z = Math.sin(t * 5 + e.x) * 0.12;
-    } else if (type === 'ice') {
+    } else if (baseType === 'ice') {
       group.rotation.y = t * 0.9 + e.x;
       group.rotation.z = Math.sin(t * 2.2 + e.x) * 0.1;
     }
+    // 슈퍼 적: 무지개·황금 오라가 빙글빙글 + 별방울 궤도 회전
+    if (model.aura) {
+      const a = model.aura;
+      a.rotation.z = t * 2.2 + e.x;
+      a.rotation.y = Math.sin(t * 1.6 + e.x) * 0.5;
+      const pulse = 1 + Math.sin(t * 6 + e.x) * 0.08;
+      a.scale.setScalar(pulse);
+      for (const o of model.orbs) {
+        const ang = t * 3.0 + o.userData.off;
+        const rr = o.userData.r;
+        o.position.set(Math.cos(ang) * rr, Math.sin(ang * 1.3) * rr * 0.55, Math.sin(ang) * rr * 0.6);
+      }
+      model.glow.material.opacity = 0.55 + Math.sin(t * 5 + e.x) * 0.2;
+    }
   };
+  if (isSuper) {
+    // 슈퍼 적: 몸집이 크고, 무지개·황금빛 3D 오라가 둘둘 감긴다
+    const root = new THREE.Group();
+    root.add(group);
+    group.scale.setScalar(1.42);
+    const aura = new THREE.Group();
+    root.add(aura);
+    const ringGold = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.055, 8, 30), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const ringPink = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 8, 26), new THREE.MeshBasicMaterial({ color: 0xff7ad8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ringPink.rotation.x = 1.1; ringGold.rotation.x = 0.55;
+    aura.add(ringGold); aura.add(ringPink);
+    const orbCols = [0xff6a8a, 0xffd24a, 0x7fe8a8, 0x6ad0ff, 0xb07cff, 0xffffff];
+    model.orbs = [];
+    for (let i = 0; i < 6; i++) {
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshBasicMaterial({ color: orbCols[i], transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+      o.userData.off = (i / 6) * Math.PI * 2; o.userData.r = 0.82;
+      aura.add(o); model.orbs.push(o);
+    }
+    model.glow = new THREE.Sprite(new THREE.SpriteMaterial({ color: isSuper && baseType === 'fire' ? 0xffc24a : 0x9fe8ff, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+    model.glow.scale.set(3.0, 3.0, 1); model.glow.position.z = -0.3;
+    root.add(model.glow);
+    model.aura = aura;
+    model.hw = model.hw * 1.25; model.hh = model.hh * 1.25;
+    model.group = root;
+  }
   return model;
 }
 
@@ -338,10 +380,14 @@ export function buildBossModel() {
     });
     model.crown.rotation.y = Math.sin(t * 0.9) * 0.12;
     model.crown.position.y = 1.42 + Math.sin(t * 2.2 + 0.4) * 0.05;
-    // 피격 깜빡임
+    // 피격 깜빡임 / 분노 페이즈 색 변조
     const hurt = boss.hurtFlash > 0;
-    model.cloudMat.emissive.setHex(hurt ? 0xff6a8a : 0x8f88ff);
-    model.cloudMat2.emissive.setHex(hurt ? 0xff6a8a : 0x6a62d8);
+    const enr = !!boss.enraged;
+    const ep = enr ? (0.5 + 0.5 * Math.sin(t * 6.5)) : 0;
+    model.cloudMat.emissive.setHex(hurt ? 0xff6a8a : (enr ? 0xff5a70 : 0x8f88ff));
+    model.cloudMat2.emissive.setHex(hurt ? 0xff6a8a : (enr ? 0xd83a5a : 0x6a62d8));
+    model.cloudMat.emissiveIntensity = 0.28 + (enr ? 0.35 + ep * 0.25 : 0);
+    model.cloudMat2.emissiveIntensity = 0.25 + (enr ? 0.35 + ep * 0.2 : 0);
   };
   model.setExpr('idle');
   return model;

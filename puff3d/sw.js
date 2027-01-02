@@ -1,5 +1,5 @@
-// 포포 3D: 별빛 대모험 — Service Worker (offline-first, cache popo-3d-v1.0.0)
-const CACHE = 'popo-3d-v1.0.0';
+// 포포 3D: 별빛 대모험 — Service Worker (offline-first, cache popo-3d-v1.1.0)
+const CACHE = 'popo-3d-v1.1.0';
 const SCOPE = new URL('./', self.location.href);
 const ASSETS = [
   './',
